@@ -1133,6 +1133,8 @@
   .active-subtasks .subtask-add input::placeholder { color: inherit; opacity: .7; }
   .active-subtasks .subtask-add button { color: inherit; background: rgba(255,255,255,0.10); border: 0; border-radius: 50%; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background .15s; }
   .active-subtasks .subtask-add button:hover { background: rgba(255,255,255,0.22); }
+  .pending-subs #pending-subs-due-filter { margin-bottom: 8px; }
+  .pending-subs #pending-subs-label-filter:empty { display: none; }
   .pending-subs-group + .pending-subs-group { margin-top: 12px; }
   .pending-subs-group > h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 13px; }
   .pending-subs-group > h4 .count { color: var(--outline); font-weight: 500; }
@@ -1597,6 +1599,16 @@
   .fab-action .fab-task { background: #f57c00; }
   .fab-action .fab-subtask { background: #7b1fa2; }
   .fab-action .fab-routine { background: #00897b; }
+  .fab-action .fab-log { background: #3949ab; }
+  .fab.open .fab-action:nth-child(4) { transition-delay: .12s; }
+  .fab.open .fab-action:nth-child(5) { transition-delay: .16s; }
+  .fab-log-form { flex-wrap: wrap; }
+  .fab-log-form label { flex: 1 1 45%; display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--outline); min-width: 0; }
+  .fab-log-form input { width: 100%; min-width: 0; }
+  .fab-log-form #fab-log-notes { flex: 1; }
+  .fab-subs .fab-log-item { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; background: none; border: 0; padding: 3px 6px; border-radius: var(--r-sm); font: inherit; color: inherit; cursor: pointer; }
+  .fab-subs .fab-log-item:hover { background: var(--surface-low); }
+  .fab-log-item small { color: var(--outline); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .fab-subs { list-style: none; margin: 0; padding: 0 14px; font-size: 13px; }
   .fab-subs li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--outline-variant); overflow-wrap: anywhere; }
   .fab-subs li:last-child { border-bottom: 0; }
@@ -1762,6 +1774,7 @@
           <button type="button" class="chip-filter" id="pending-subs-done-toggle" aria-pressed="false" style="text-transform:none; letter-spacing:normal; padding:4px 10px; font-size:12px;"><span class="material-icons" style="font-size:16px;">done_all</span>Mostrar completadas</button>
         </h3>
         <div class="chip-row" id="pending-subs-due-filter"></div>
+        <div class="chip-row" id="pending-subs-label-filter" aria-label="Filtrar por etiqueta"></div>
         <div id="pending-subs-list"></div>
       </div>
 
@@ -2041,6 +2054,10 @@
       <li class="fab-action">
         <span class="fab-action-label" id="fab-routine-label">Recurrentes</span>
         <button type="button" class="fab-routine" id="fab-routine" aria-labelledby="fab-routine-label" tabindex="-1"><span class="material-icons">event_repeat</span></button>
+      </li>
+      <li class="fab-action">
+        <span class="fab-action-label" id="fab-log-label">Registro</span>
+        <button type="button" class="fab-log" id="fab-log" aria-labelledby="fab-log-label" tabindex="-1"><span class="material-icons">more_time</span></button>
       </li>
     </ul>
   </div>
@@ -3271,7 +3288,7 @@ function showView(name) {
   renderView_(name);
 }
 
-// mode: null | 'timer' | 'task' | 'subtask'; labelId: undefined = paso de etiquetas, '' = sin etiqueta
+// mode: null | 'timer' | 'task' | 'subtask' | 'routine' | 'log'; labelId: undefined = paso de etiquetas, '' = sin etiqueta
 const fabState = { mode: null, labelId: undefined, taskId: undefined, busy: false, showDone: localStorage.getItem('tasktime_fab_show_done') === '1' };
 const isTaskDone_ = (t) => t.completed === true || String(t.completed || '') === 'true';
 
@@ -3366,8 +3383,26 @@ function renderFabPanel() {
     return;
   }
 
+  if (mode === 'log' && taskId !== undefined) {
+    const t = taskById(taskId);
+    const entries = state.entries.filter(e => e.taskId === taskId && e.endTime)
+      .sort((a, b) => new Date(b.startTime) - new Date(a.startTime)).slice(0, 20);
+    const now = new Date();
+    $('#fab-panel-title').innerHTML = `${dot(labelId)}<span>${escapeHtml(t ? t.name : '')}</span>`;
+    body.innerHTML = `${entries.length
+        ? `<ul class="fab-subs">${entries.map(e => `<li><button type="button" class="fab-log-item" data-edit-entry="${escapeHtml(e.id)}" title="Editar registro"><span>${fmtDate(e.startTime)} · ${fmtTime(e.startTime)}–${fmtTime(e.endTime)} · <b>${fmtHM(Number(e.durationMinutes || 0))}</b></span>${e.notes ? `<small>${escapeHtml(e.notes)}</small>` : ''}</button><button type="button" class="fab-delete" data-delete-entry="${escapeHtml(e.id)}" title="Eliminar registro" aria-label="Eliminar registro"><span class="material-icons">delete</span></button></li>`).join('')}</ul>`
+        : '<div class="fab-empty">Sin registros en el periodo cargado.</div>'}
+      <form class="fab-new fab-log-form" id="fab-log-form">
+        <label>Inicio<input type="datetime-local" id="fab-log-start" required value="${toLocalInput(new Date(now - 30 * 60000))}"></label>
+        <label>Fin<input type="datetime-local" id="fab-log-end" required value="${toLocalInput(now)}"></label>
+        <input id="fab-log-notes" maxlength="500" placeholder="Notas (opcional)" autocomplete="off" aria-label="Notas">
+        <button type="submit" title="Añadir registro" aria-label="Añadir registro"><span class="material-icons">add</span></button>
+      </form>`;
+    return;
+  }
+
   if (labelId === undefined) {
-    $('#fab-panel-title').textContent = mode === 'timer' ? 'Iniciar timer · etiqueta' : mode === 'subtask' ? 'Subtarea · etiqueta' : 'Tarea · etiqueta';
+    $('#fab-panel-title').textContent = mode === 'timer' ? 'Iniciar timer · etiqueta' : mode === 'subtask' ? 'Subtarea · etiqueta' : mode === 'log' ? 'Registro · etiqueta' : 'Tarea · etiqueta';
     const opts = [...state.labels.map(l => ({ id: l.id, name: l.name })), { id: '', name: 'Sin etiqueta' }];
     body.innerHTML = `<div class="fab-list">${opts.map(o => {
       const n = inLabel(o.id).length;
@@ -3377,11 +3412,11 @@ function renderFabPanel() {
   }
 
   $('#fab-panel-title').innerHTML = `${dot(labelId)}<span>${escapeHtml(labelId ? labelName(labelId) : 'Sin etiqueta')}</span>`;
-  if (mode === 'subtask') {
+  if (mode === 'subtask' || mode === 'log') {
     const tasks = listInLabel(labelId);
     body.innerHTML = tasks.length
       ? `<div class="fab-list">${tasks.map(t => {
-          const n = parseSubtasks(t).filter(s => !s.done).length;
+          const n = mode === 'log' ? state.entries.filter(e => e.taskId === t.id && e.endTime).length : parseSubtasks(t).filter(s => !s.done).length;
           return `<button type="button" class="fab-opt${isTaskDone_(t) ? ' done' : ''}" data-tid="${escapeHtml(t.id)}"><span class="fab-opt-name">${escapeHtml(t.name)}</span><span class="fab-opt-count">${n}</span><span class="material-icons">chevron_right</span></button>`;
         }).join('')}</div>`
       : emptyTasks;
@@ -3447,6 +3482,37 @@ async function onFabCreate(e) {
   }
 }
 
+async function onFabLogCreate(e) {
+  e.preventDefault();
+  if (fabState.busy) return;
+  const taskId = fabState.taskId;
+  const startD = parseLocalInput($('#fab-log-start').value), endD = parseLocalInput($('#fab-log-end').value);
+  if (isNaN(startD) || isNaN(endD)) { toast('Inicio/fin inválidos', 'warn'); return; }
+  if (endD <= startD) { toast('El fin debe ser posterior al inicio', 'warn'); return; }
+  fabState.busy = true;
+  try {
+    const created = await call('createEntry', { taskId, startTime: startD.toISOString(), endTime: endD.toISOString(), source: 'manual', notes: $('#fab-log-notes').value, tz: USER_TZ });
+    state.entries = [...state.entries, ...[].concat(created)];
+    refreshAll();
+    toast('Registro añadido');
+    if (fabState.mode === 'log' && fabState.taskId === taskId) renderFabPanel();
+  } catch (err) {
+    toast(err.message, 'warn');
+  } finally {
+    fabState.busy = false;
+  }
+}
+
+async function onFabDeleteEntry(id) {
+  if (!await showConfirm('Eliminar entrada', '¿Eliminar esta entrada de tiempo? Esta acción no se puede deshacer.', 'Eliminar')) return;
+  try {
+    await call('deleteEntry', id);
+    state.entries = state.entries.filter(e => e.id !== id);
+    refreshAll();
+    if (fabState.mode === 'log') renderFabPanel();
+  } catch (err) { toast(err.message, 'warn'); }
+}
+
 function bindFab() {
   const fab = $('#fab');
   if (!fab) return;
@@ -3474,6 +3540,7 @@ function bindFab() {
   $('#fab-task').addEventListener('click', () => openFabPanel('task'));
   $('#fab-subtask').addEventListener('click', () => openFabPanel('subtask'));
   $('#fab-routine').addEventListener('click', () => openFabPanel('routine'));
+  $('#fab-log').addEventListener('click', () => openFabPanel('log'));
   $('#fab-panel-back').addEventListener('click', () => {
     if (fabState.taskId !== undefined) { fabState.taskId = undefined; renderFabPanel(); return; }
     if (fabState.mode === 'routine') { closeFabPanel(); setFabOpen(true); return; }
@@ -3487,9 +3554,13 @@ function bindFab() {
     if (deleteTaskButton) { onFabDeleteTask(deleteTaskButton.dataset.deleteTask); return; }
     const deleteSubtaskButton = e.target.closest('[data-delete-subtask]');
     if (deleteSubtaskButton) { onFabDeleteSubtask(deleteSubtaskButton.dataset.deleteSubtask); return; }
+    const editEntryButton = e.target.closest('[data-edit-entry]');
+    if (editEntryButton) { const id = editEntryButton.dataset.editEntry; closeFabPanel(); openEditEntryModal(id); return; }
+    const deleteEntryButton = e.target.closest('[data-delete-entry]');
+    if (deleteEntryButton) { onFabDeleteEntry(deleteEntryButton.dataset.deleteEntry); return; }
     const opt = e.target.closest('.fab-opt');
     if (!opt) return;
-    if (opt.dataset.tid && fabState.mode === 'subtask') {
+    if (opt.dataset.tid && (fabState.mode === 'subtask' || fabState.mode === 'log')) {
       fabState.taskId = opt.dataset.tid;
       renderFabPanel();
       return;
@@ -3506,6 +3577,7 @@ function bindFab() {
   $('#fab-panel-body').addEventListener('submit', (e) => {
     if (e.target.id === 'fab-new-form') onFabCreate(e);
     if (e.target.id === 'fab-routine-form') onFabRoutineCreate(e);
+    if (e.target.id === 'fab-log-form') onFabLogCreate(e);
   });
   $('#fab-panel-body').addEventListener('change', async (e) => {
     if (e.target.classList.contains('fab-routine-check')) {
@@ -5921,6 +5993,9 @@ function renderDashboard() {
 
 let pendingSubsShowDone = localStorage.getItem('tasktime_pending_subs_done') === '1';
 let pendingSubsDueFilter = localStorage.getItem('tasktime_pending_subs_due') || '';
+// '' = todas las etiquetas; PENDING_SUBS_NO_LABEL = tareas sin etiqueta; otro valor = labelId.
+const PENDING_SUBS_NO_LABEL = '__none__';
+let pendingSubsLabelFilter = localStorage.getItem('tasktime_pending_subs_label') || '';
 const DUE_FILTER_EMPTY = { dated: 'con fecha límite', overdue: 'vencidas', today: 'que venzan hoy', soon: `por vencer en los próximos ${DUE_SOON_DAYS} días` };
 function renderPendingSubtasks() {
   const host = $('#pending-subs-list');
@@ -5962,13 +6037,39 @@ function renderPendingSubtasks() {
     subs.forEach(s => groups.get(lid).push({ t, s }));
   });
   groups.forEach(items => items.sort((a, b) => (!!a.s.done - !!b.s.done) || (a.s.due || '9999').localeCompare(b.s.due || '9999')));
-  if (!groups.size) {
-    host.innerHTML = `<div class="empty-row">No hay subtareas ${pendingSubsDueFilter ? DUE_FILTER_EMPTY[pendingSubsDueFilter] : (pendingSubsShowDone ? '' : 'pendientes')}.</div>`;
+  // Orden de etiquetas como en state.labels; "Sin etiqueta" al final.
+  const allOrder = state.labels.map(l => l.id).filter(id => groups.has(id));
+  if (groups.has('')) allOrder.push('');
+  // Etiqueta guardada que ya no existe → volver a "Todas".
+  if (pendingSubsLabelFilter && pendingSubsLabelFilter !== PENDING_SUBS_NO_LABEL && !labelById(pendingSubsLabelFilter)) {
+    pendingSubsLabelFilter = '';
+    localStorage.removeItem('tasktime_pending_subs_label');
+  }
+  const selectedLid = pendingSubsLabelFilter === PENDING_SUBS_NO_LABEL ? '' : pendingSubsLabelFilter;
+  const lhost = $('#pending-subs-label-filter');
+  if (lhost) {
+    // Siempre mostrar la etiqueta seleccionada aunque ahora no tenga subtareas, para poder quitarla.
+    const chipLids = allOrder.slice();
+    if (pendingSubsLabelFilter && !chipLids.includes(selectedLid)) chipLids.push(selectedLid);
+    const filterValue = lid => lid ? lid : PENDING_SUBS_NO_LABEL;
+    const chip = (value, inner, count) => `<button type="button" class="chip-filter${pendingSubsLabelFilter === value ? ' active' : ''}" data-lid="${escapeHtml(value)}" aria-pressed="${pendingSubsLabelFilter === value}">${inner}${count === undefined ? '' : ` <span class="count">${count}</span>`}</button>`;
+    lhost.innerHTML = chipLids.length > 1 || pendingSubsLabelFilter
+      ? chip('', 'Todas las etiquetas') + chipLids.map(lid => chip(filterValue(lid),
+          `<span class="dot" style="background:${lid ? labelColor(lid) : 'var(--outline)'}"></span>${escapeHtml(lid ? labelName(lid) : 'Sin etiqueta')}`,
+          (groups.get(lid) || []).filter(x => !x.s.done).length)).join('')
+      : '';
+    lhost.querySelectorAll('[data-lid]').forEach(b => b.onclick = () => {
+      pendingSubsLabelFilter = b.dataset.lid;
+      localStorage.setItem('tasktime_pending_subs_label', pendingSubsLabelFilter);
+      renderPendingSubtasks();
+    });
+  }
+  const order = pendingSubsLabelFilter ? allOrder.filter(lid => lid === selectedLid) : allOrder;
+  if (!order.length) {
+    const labelSuffix = pendingSubsLabelFilter ? ` en "${escapeHtml(selectedLid ? labelName(selectedLid) : 'Sin etiqueta')}"` : '';
+    host.innerHTML = `<div class="empty-row">No hay subtareas ${pendingSubsDueFilter ? DUE_FILTER_EMPTY[pendingSubsDueFilter] : (pendingSubsShowDone ? '' : 'pendientes')}${labelSuffix}.</div>`;
     return;
   }
-  // Orden de etiquetas como en state.labels; "Sin etiqueta" al final.
-  const order = state.labels.map(l => l.id).filter(id => groups.has(id));
-  if (groups.has('')) order.push('');
   host.innerHTML = order.map(lid => {
     const items = groups.get(lid);
     const chip = `<span class="chip" style="background:${lid ? labelColor(lid) : 'var(--outline)'}">${escapeHtml(lid ? labelName(lid) : 'Sin etiqueta')}</span>`;
