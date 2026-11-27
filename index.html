@@ -1627,6 +1627,44 @@
   @media (max-width: 1280px) {
     .fab { right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); }
   }
+
+  /* === Clock dial: botón junto a cada datetime-local + selector de hora con esfera === */
+  .dt-dial { position: relative; display: inline-flex; align-items: center; min-width: 0; }
+  .ac-modal-body .dt-dial, .fab-log-form .dt-dial { display: flex; width: 100%; }
+  #manual-form > .dt-dial { min-width: 210px; }
+  .dt-dial > input[type="datetime-local"] { flex: 1; width: 100%; min-width: 0; padding-right: 40px; }
+  .dt-dial > input[type="datetime-local"]::-webkit-calendar-picker-indicator { display: none; }
+  .dt-dial > button.dt-dial-btn {
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
+    background: transparent; color: var(--outline); display: flex; align-items: center; justify-content: center;
+  }
+  .dt-dial > button.dt-dial-btn:hover, .dt-dial > button.dt-dial-btn:focus-visible { background: var(--surface-low); color: var(--primary); outline: none; }
+  .dt-dial > button.dt-dial-btn .material-icons { font-size: 20px; }
+  @media (max-width: 1280px) { form#manual-form .dt-dial { width: 100%; } form#manual-form .dt-dial > button.dt-dial-btn { width: 30px; } }
+
+  .dial-picker { position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center; }
+  .dial-picker[hidden] { display: none; }
+  .dial-picker-overlay { position: absolute; inset: 0; background: rgba(15,23,42,0.35); }
+  .dial-card { position: relative; background: #fff; border-radius: var(--r-lg); box-shadow: var(--shadow-2); width: 300px; max-width: calc(100vw - 24px); overflow: hidden; }
+  .dial-head { background: linear-gradient(135deg, var(--primary), var(--primary-container)); color: var(--on-primary); padding: 14px 18px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .dial-head input[type="date"] { background: rgba(255,255,255,0.14); color: var(--on-primary); border: 1px solid rgba(255,255,255,0.35); border-radius: var(--r-sm); padding: 4px 8px; font-size: 13px; color-scheme: dark; }
+  .dial-time { display: flex; align-items: center; justify-content: center; gap: 2px; font: 600 44px/1 'Hanken Grotesk', system-ui, sans-serif; }
+  .dial-time button.dial-seg { background: transparent; color: rgba(255,255,255,0.6); border: 0; padding: 2px 6px; border-radius: var(--r-sm); font: inherit; }
+  .dial-time button.dial-seg:hover { background: rgba(255,255,255,0.12); }
+  .dial-time button.dial-seg.active { color: var(--on-primary); background: rgba(255,255,255,0.16); }
+  .dial-face { display: block; width: 260px; height: 260px; max-width: 100%; margin: 12px auto 4px; touch-action: none; cursor: pointer; user-select: none; border-radius: 50%; }
+  .dial-face:focus { outline: none; }
+  .dial-face:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .dial-face text { font: 500 14px 'Inter', sans-serif; fill: var(--on-surface); pointer-events: none; }
+  .dial-ampm { display: flex; flex-direction: column; gap: 4px; margin-left: 10px; }
+  .dial-ampm button { background: transparent; color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.35); padding: 2px 8px; border-radius: var(--r-sm); font: 600 12px/1.2 'Inter', sans-serif; }
+  .dial-ampm button:hover { background: rgba(255,255,255,0.12); }
+  .dial-ampm button.active { color: var(--primary); background: var(--on-primary); border-color: var(--on-primary); }
+  .dial-face text.sel { fill: var(--on-primary); }
+  .dial-actions { display: flex; align-items: center; gap: 8px; padding: 8px 12px 12px; }
+  .dial-actions .spacer { flex: 1; }
+  .dial-actions button { padding: 6px 12px; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -3524,7 +3562,7 @@ function bindFab() {
   $('#fab-backdrop').addEventListener('click', (e) => { e.stopPropagation(); setFabOpen(false); closeFabPanel(); });
   // composedPath: el panel se re-renderiza al hacer click, así que e.target puede quedar desconectado
   document.addEventListener('click', (e) => {
-    if (e.composedPath().includes(fab) || e.target.closest('#confirm-modal')) return;
+    if (e.composedPath().includes(fab) || e.target.closest('#confirm-modal') || e.composedPath().includes($('#dial-picker'))) return;
     setFabOpen(false); closeFabPanel();
   });
   document.addEventListener('keydown', (e) => {
@@ -7688,6 +7726,165 @@ function bindAdmin() {
 }
 
 document.querySelectorAll('.pw-toggle').forEach(b => b.innerHTML = ICON_EYE);
+
+// ==== Clock dial: selector de hora con esfera para todos los input datetime-local ====
+const dialPicker = (() => {
+  const p2 = n => String(n).padStart(2, '0');
+  const C = 130, R_OUT = 105;
+  const root = document.createElement('div');
+  root.className = 'dial-picker'; root.id = 'dial-picker'; root.hidden = true;
+  root.innerHTML = `
+    <div class="dial-picker-overlay" data-dial-cancel></div>
+    <div class="dial-card" role="dialog" aria-modal="true" aria-label="Seleccionar hora">
+      <div class="dial-head">
+        <input type="date" class="dial-date" aria-label="Fecha" required>
+        <div class="dial-time">
+          <button type="button" class="dial-seg" data-mode="h" aria-label="Horas"></button><span>:</span><button type="button" class="dial-seg" data-mode="m" aria-label="Minutos"></button>
+          <span class="dial-ampm" role="group" aria-label="AM/PM">
+            <button type="button" data-ampm="am" aria-pressed="false">AM</button>
+            <button type="button" data-ampm="pm" aria-pressed="false">PM</button>
+          </span>
+        </div>
+      </div>
+      <svg class="dial-face" viewBox="0 0 260 260" tabindex="0" role="slider" aria-label="Esfera del reloj"></svg>
+      <div class="dial-actions">
+        <button type="button" class="secondary" data-dial-now>Ahora</button>
+        <span class="spacer"></span>
+        <button type="button" class="secondary" data-dial-cancel>Cancelar</button>
+        <button type="button" data-dial-ok>Aceptar</button>
+      </div>
+    </div>`;
+  document.body.append(root);
+  const face = root.querySelector('.dial-face');
+  const dateEl = root.querySelector('.dial-date');
+  const segH = root.querySelector('[data-mode="h"]'), segM = root.querySelector('[data-mode="m"]');
+  const btnAm = root.querySelector('[data-ampm="am"]'), btnPm = root.querySelector('[data-ampm="pm"]');
+  let target = null, h = 0, m = 0, mode = 'h', dragging = false;
+
+  const pos = (i, r) => { const a = i * Math.PI / 6; return [C + r * Math.sin(a), C - r * Math.cos(a)]; };
+  function render() {
+    const h12 = h % 12 || 12, pm = h >= 12;
+    segH.textContent = p2(h12); segM.textContent = p2(m);
+    segH.classList.toggle('active', mode === 'h'); segM.classList.toggle('active', mode === 'm');
+    btnAm.classList.toggle('active', !pm); btnAm.setAttribute('aria-pressed', !pm);
+    btnPm.classList.toggle('active', pm); btnPm.setAttribute('aria-pressed', pm);
+    let selR, selA, labels = '';
+    if (mode === 'h') {
+      selR = R_OUT; selA = (h % 12) * 30;
+      for (let i = 0; i < 12; i++) {
+        const ho = i === 0 ? 12 : i;
+        const [x, y] = pos(i, R_OUT);
+        labels += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" class="${ho === h12 ? 'sel' : ''}">${ho}</text>`;
+      }
+      face.setAttribute('aria-valuemin', 1); face.setAttribute('aria-valuemax', 12); face.setAttribute('aria-valuenow', h12);
+      face.setAttribute('aria-valuetext', `${h12} ${pm ? 'PM' : 'AM'}`);
+    } else {
+      selR = R_OUT; selA = m * 6;
+      for (let i = 0; i < 12; i++) {
+        const [x, y] = pos(i, R_OUT);
+        labels += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" class="${i * 5 === m ? 'sel' : ''}">${p2(i * 5)}</text>`;
+      }
+      face.setAttribute('aria-valuemin', 0); face.setAttribute('aria-valuemax', 59); face.setAttribute('aria-valuenow', m);
+      face.setAttribute('aria-valuetext', `${p2(m)} minutos`);
+    }
+    const a = selA * Math.PI / 180, sx = C + selR * Math.sin(a), sy = C - selR * Math.cos(a);
+    face.innerHTML = `<circle cx="${C}" cy="${C}" r="128" fill="var(--surface-low)"/>`
+      + `<line x1="${C}" y1="${C}" x2="${sx}" y2="${sy}" stroke="var(--primary)" stroke-width="2"/>`
+      + `<circle cx="${C}" cy="${C}" r="4" fill="var(--primary)"/>`
+      + `<circle cx="${sx}" cy="${sy}" r="18" fill="var(--primary)"/>`
+      + (mode === 'm' && m % 5 ? `<circle cx="${sx}" cy="${sy}" r="3" fill="var(--on-primary)"/>` : '')
+      + labels;
+  }
+  function pick(ev) {
+    const rect = face.getBoundingClientRect();
+    const x = (ev.clientX - rect.left) * 260 / rect.width - C, y = (ev.clientY - rect.top) * 260 / rect.height - C;
+    const deg = (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
+    if (mode === 'h') {
+      h = Math.round(deg / 30) % 12 + (h >= 12 ? 12 : 0);
+    } else {
+      m = Math.round(deg / 6) % 60;
+    }
+    render();
+  }
+  function setMode(md) { mode = md; render(); }
+  function open(input) {
+    target = input;
+    const d = input.value ? parseLocalInput(input.value) : new Date();
+    const base = isNaN(d) ? new Date() : d;
+    dateEl.value = toLocalInput(base).slice(0, 10);
+    h = base.getHours(); m = base.getMinutes(); mode = 'h';
+    render();
+    root.hidden = false;
+    face.focus();
+  }
+  function close(apply) {
+    if (!target) return;
+    const input = target; target = null;
+    root.hidden = true;
+    if (apply && dateEl.value) {
+      input.value = `${dateEl.value}T${p2(h)}:${p2(m)}`;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    input.focus();
+  }
+
+  face.addEventListener('pointerdown', (ev) => { dragging = true; face.setPointerCapture(ev.pointerId); pick(ev); ev.preventDefault(); face.focus(); });
+  face.addEventListener('pointermove', (ev) => { if (dragging) pick(ev); });
+  face.addEventListener('pointerup', (ev) => {
+    if (!dragging) return;
+    dragging = false; pick(ev);
+    if (mode === 'h') setMode('m');
+  });
+  face.addEventListener('pointercancel', () => { dragging = false; });
+  face.addEventListener('keydown', (ev) => {
+    const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[ev.key];
+    if (!step) return;
+    ev.preventDefault();
+    if (mode === 'h') h = (h + step + 24) % 24; else m = (m + step + 60) % 60;
+    render();
+  });
+  segH.addEventListener('click', () => setMode('h'));
+  segM.addEventListener('click', () => setMode('m'));
+  btnAm.addEventListener('click', () => { if (h >= 12) h -= 12; render(); });
+  btnPm.addEventListener('click', () => { if (h < 12) h += 12; render(); });
+  root.querySelector('[data-dial-now]').addEventListener('click', () => {
+    const n = new Date();
+    dateEl.value = toLocalInput(n).slice(0, 10); h = n.getHours(); m = n.getMinutes(); render();
+  });
+  root.querySelector('[data-dial-ok]').addEventListener('click', () => close(true));
+  root.querySelectorAll('[data-dial-cancel]').forEach(el => el.addEventListener('click', () => close(false)));
+  // Capture en window: el selector va por encima de modales/FAB, que también escuchan Escape.
+  window.addEventListener('keydown', (ev) => {
+    if (root.hidden) return;
+    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); close(false); }
+    else if (ev.key === 'Enter' && !ev.target.closest('button')) { ev.preventDefault(); ev.stopImmediatePropagation(); close(true); }
+  }, true);
+
+  const SEL = 'input[type="datetime-local"]:not([data-dial])';
+  function enhance(input) {
+    input.dataset.dial = '1';
+    const wrap = document.createElement('span');
+    wrap.className = 'dt-dial';
+    input.replaceWith(wrap);
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'dt-dial-btn';
+    btn.title = 'Elegir hora con reloj'; btn.setAttribute('aria-label', 'Elegir hora con reloj');
+    btn.innerHTML = '<span class="material-icons">schedule</span>';
+    btn.addEventListener('click', () => open(input));
+    wrap.append(input, btn);
+  }
+  const scan = (node) => {
+    if (node.nodeType !== 1) return;
+    if (node.matches(SEL)) enhance(node);
+    node.querySelectorAll(SEL).forEach(enhance);
+  };
+  scan(document.body);
+  new MutationObserver(muts => muts.forEach(mu => mu.addedNodes.forEach(scan)))
+    .observe(document.body, { childList: true, subtree: true });
+
+  return { root, open };
+})();
 
 init();
 </script>
