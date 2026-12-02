@@ -971,6 +971,22 @@
   .chip-filter .dot { width: 8px; height: 8px; border-radius: 50%; }
   .task-card { background: #fff; border: 1px solid var(--outline-variant); border-radius: var(--r-lg); padding: 14px 18px; margin-bottom: 10px; box-shadow: var(--shadow-1); transition: box-shadow .15s, transform .15s; }
   .task-card:hover { box-shadow: var(--shadow-2); }
+  #task-table-wrap .task-card { position: relative; padding-left: 30px; }
+  .sort-handle { display: inline-flex; align-items: center; justify-content: center; flex: none; padding: 0; border: 0; background: none; color: var(--outline); cursor: grab; touch-action: none; border-radius: var(--r-sm); opacity: .45; transition: opacity .15s, background .15s; }
+  .sort-handle:hover, .sort-handle:focus-visible { opacity: 1; background: var(--surface-low); }
+  .sort-handle:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .sort-handle:active { cursor: grabbing; }
+  .task-card .task-drag { position: absolute; left: 4px; top: 18px; width: 22px; height: 32px; }
+  .task-card .task-drag .material-icons { font-size: 20px; }
+  .subtask-list .subtask-drag { width: 20px; height: 24px; margin-left: -4px; }
+  .subtask-list .subtask-drag .material-icons { font-size: 18px; }
+  .subtask-list li:hover .subtask-drag { opacity: .8; }
+  .active-subtasks .sort-handle { color: inherit; }
+  .active-subtasks .sort-handle:hover, .active-subtasks .sort-handle:focus-visible { background: rgba(255,255,255,0.14); }
+  .sort-active .sort-dragging { opacity: .65; outline: 2px dashed var(--primary); outline-offset: 2px; box-shadow: var(--shadow-2); position: relative; z-index: 1; }
+  .sort-active .sort-dragging .sort-handle { cursor: grabbing; opacity: 1; }
+  body.sort-noselect, body.sort-noselect * { user-select: none; -webkit-user-select: none; cursor: grabbing !important; }
+  @media (hover: none) { .sort-handle { opacity: .7; } }
   .task-head { display: flex; align-items: center; gap: 14px; }
   .task-card .task-name-text { display: inline-block; max-width: 100%; padding: 1px 6px; margin-left: -6px; border-radius: var(--r-sm); cursor: text; overflow-wrap: anywhere; }
   .task-card .task-name-text:hover { background: var(--surface-low); }
@@ -3020,7 +3036,7 @@ async function startApp(boot) {
   $('#nav-admin-mobile').classList.toggle('hidden', !isAdmin);
 
     Object.assign(state, {
-      tasks: boot.tasks || [],
+      tasks: sortTasks_(boot.tasks || []),
       labels: boot.labels || [],
       entries: boot.entries || [],
       activeTimer: boot.activeTimer || null,
@@ -5383,6 +5399,123 @@ function parseSubtasks(t) {
   if (Array.isArray(t.subtasks)) return t.subtasks;
   try { const v = JSON.parse(t.subtasks); return Array.isArray(v) ? v : []; } catch (_) { return []; }
 }
+// ==== Orden manual (drag & drop) ====
+// Tareas: columna Tasks.sortOrder (vacía = posición de fila). state.tasks se mantiene ordenado
+// para que todas las vistas/selectores hereden el orden. Subtareas: el orden del array JSON.
+function sortTasks_(list) {
+  const key = (t, i) => (t.sortOrder === '' || t.sortOrder == null || isNaN(Number(t.sortOrder))) ? i : Number(t.sortOrder);
+  return list.map((t, i) => ({ t, i, k: key(t, i) })).sort((a, b) => (a.k - b.k) || (a.i - b.i)).map(x => x.t);
+}
+// Reordena `full` (ids) colocando `moved` (subconjunto, en su nuevo orden) en los huecos que ya ocupaban.
+function fillSlots_(full, moved) {
+  const set = new Set(moved), queue = [...moved];
+  return full.map(id => set.has(id) ? queue.shift() : id);
+}
+async function reorderTasks_(visibleIds) {
+  const prev = state.tasks;
+  const ids = fillSlots_(prev.map(t => t.id), visibleIds);
+  if (ids.every((id, i) => id === prev[i].id)) return;
+  const byId = new Map(prev.map(t => [t.id, t]));
+  state.tasks = ids.map((id, i) => ({ ...byId.get(id), sortOrder: i }));
+  refreshAll();
+  try { await call('reorderTasks', ids); }
+  catch (e) { state.tasks = prev; refreshAll(); toast(e.message, 'warn'); }
+}
+function reorderSubtasks_(tid, orderedIds) {
+  const list = parseSubtasks(taskById(tid));
+  const ids = fillSlots_(list.map(s => String(s.id)), orderedIds);
+  if (ids.every((id, i) => id === String(list[i].id))) return;
+  const byId = new Map(list.map(s => [String(s.id), s]));
+  saveSubtasks(tid, ids.map(id => byId.get(id)));
+}
+function scrollParent_(el) {
+  for (let n = el && el.parentElement; n && n !== document.body; n = n.parentElement) {
+    const oy = getComputedStyle(n).overflowY;
+    if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight) return n;
+  }
+  return document.scrollingElement || document.documentElement;
+}
+// Arrastre con Pointer Events (ratón, táctil, lápiz; funciona igual en navegador y en WebView2)
+// desde el asa `handle` de cada `item` hijo directo de `container`. Con el asa enfocada,
+// ↑/↓ mueven el elemento (accesible por teclado). onReorder(ids) recibe data-sort-id en el nuevo orden.
+function makeSortable_(container, item, handle, onReorder) {
+  if (!container) return;
+  const items = () => [...container.children].filter(el => el.matches(item));
+  const ids = () => items().map(el => el.dataset.sortId);
+  container.querySelectorAll(handle).forEach(h => {
+    const el = h.closest(item);
+    if (!el || el.parentElement !== container) return;
+    h.onkeydown = e => {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      const sib = e.key === 'ArrowUp' ? el.previousElementSibling : el.nextElementSibling;
+      if (!sib || !sib.matches(item)) return;
+      if (e.key === 'ArrowUp') sib.before(el); else sib.after(el);
+      h.focus();
+      const key = h.dataset.sortKey;
+      onReorder(ids());
+      if (key) setTimeout(() => { const n = document.querySelector(`[data-sort-key="${CSS.escape(key)}"]`); if (n) n.focus(); }, 0);
+    };
+    h.onpointerdown = e => {
+      if (e.button !== 0 || items().length < 2) return;
+      e.preventDefault();
+      const before = ids().join('\n');
+      const scroller = scrollParent_(container);
+      let dragging = false, y = e.clientY, raf = 0;
+      const startY = e.clientY;
+      try { h.setPointerCapture(e.pointerId); } catch (_) {}
+      const place = () => {
+        const others = items().filter(x => x !== el);
+        const next = others.find(x => { const r = x.getBoundingClientRect(); return y < r.top + r.height / 2; });
+        if (next) { if (el.nextElementSibling !== next) next.before(el); }
+        else if (others.length && others[others.length - 1].nextElementSibling !== el) others[others.length - 1].after(el);
+      };
+      const isDoc = scroller === document.scrollingElement || scroller === document.documentElement;
+      const autoScroll = () => {
+        if (!dragging) return;
+        const r = isDoc ? { top: 0, bottom: window.innerHeight } : scroller.getBoundingClientRect();
+        const edge = 48;
+        const dy = y < r.top + edge ? -Math.ceil((r.top + edge - y) / 4) : y > r.bottom - edge ? Math.ceil((y - r.bottom + edge) / 4) : 0;
+        if (dy) { scroller.scrollTop += dy; place(); }
+        raf = requestAnimationFrame(autoScroll);
+      };
+      const move = ev => {
+        y = ev.clientY;
+        if (!dragging) {
+          if (Math.abs(y - startY) < 4) return;
+          dragging = true;
+          el.classList.add('sort-dragging');
+          container.classList.add('sort-active');
+          document.body.classList.add('sort-noselect');
+          raf = requestAnimationFrame(autoScroll);
+        }
+        place();
+      };
+      const end = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', end);
+        window.removeEventListener('pointercancel', end);
+        cancelAnimationFrame(raf);
+        el.classList.remove('sort-dragging');
+        container.classList.remove('sort-active');
+        document.body.classList.remove('sort-noselect');
+        if (!dragging) return;
+        dragging = false;
+        if (!el.isConnected || el.parentElement !== container) return;
+        const after = ids();
+        if (after.join('\n') !== before) onReorder(after);
+      };
+      // En window (no en el asa): si la lista se re-renderiza a mitad del arrastre, el fin se sigue recibiendo.
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', end);
+      window.addEventListener('pointercancel', end);
+    };
+  });
+}
+function sortHandle_(cls, key, label) {
+  return `<button type="button" class="sort-handle ${cls}" data-sort-key="${escapeHtml(key)}" title="Arrastra para reordenar (o usa ↑/↓)" aria-label="${escapeHtml(label)}"><span class="material-icons">drag_indicator</span></button>`;
+}
+
 async function saveSubtasks(tid, list) {
   const t = taskById(tid);
   if (!t) return;
@@ -5417,7 +5550,7 @@ function renderActiveSubtasks(host, allowAdd = true) {
   host.dataset.sig = sig;
   host.hidden = !tid || (!allowAdd && !pending.length);
   host.innerHTML = `<div class="active-subtasks-hdr">Subtareas${pending.length ? ` · ${pending.length} pendiente${pending.length === 1 ? '' : 's'}` : ''}</div>` +
-    `<ul class="subtask-list">${pending.map(s => `<li data-sid="${escapeHtml(s.id)}"><div class="sub-label"><input type="checkbox" class="subtask-check" aria-label="Marcar como hecha">${subTextSpan(s.text, allowAdd)}${allowAdd ? '' : dueBadge(s)}</div>${allowAdd ? dueInput(s) : ''}<button type="button" class="icon-btn subtask-del" title="Eliminar subtarea" aria-label="Eliminar subtarea ${escapeHtml(s.text)}"><span class="material-icons">delete</span></button></li>`).join('')}</ul>` +
+    `<ul class="subtask-list">${pending.map(s => `<li data-sid="${escapeHtml(s.id)}" data-sort-id="${escapeHtml(s.id)}">${allowAdd ? sortHandle_('subtask-drag', `active-sub:${host.id}:${s.id}`, 'Reordenar subtarea ' + s.text) : ''}<div class="sub-label"><input type="checkbox" class="subtask-check" aria-label="Marcar como hecha">${subTextSpan(s.text, allowAdd)}${allowAdd ? '' : dueBadge(s)}</div>${allowAdd ? dueInput(s) : ''}<button type="button" class="icon-btn subtask-del" title="Eliminar subtarea" aria-label="Eliminar subtarea ${escapeHtml(s.text)}"><span class="material-icons">delete</span></button></li>`).join('')}</ul>` +
     (allowAdd ? SUBTASK_ADD_FORM : '');
   host.querySelectorAll('.subtask-check').forEach(cb => cb.onchange = () => {
     const sid = cb.closest('li').dataset.sid;
@@ -5429,6 +5562,7 @@ function renderActiveSubtasks(host, allowAdd = true) {
   });
   host.querySelectorAll('.subtask-due-input').forEach(inp => inp.onchange = () => setSubtaskDue(tid, inp.closest('li').dataset.sid, inp.value));
   bindSubtaskTextEdit(host, li => ({ tid, sid: li.dataset.sid }));
+  if (allowAdd) makeSortable_(host.querySelector('.subtask-list'), 'li', '.subtask-drag', ids => reorderSubtasks_(tid, ids));
   const addForm = host.querySelector('.subtask-add');
   if (addForm) addForm.onsubmit = e => {
     e.preventDefault();
@@ -5591,7 +5725,8 @@ async function renderTasksView() {
     const playTitle = isDone ? 'Tarea completada' : (isActiveTask ? 'Stop timer' : (state.activeTimer ? 'Ya hay un timer activo' : 'Start timer'));
     const subs = parseSubtasks(t);
     const subsDone = subs.filter(s => s.done).length;
-    const subItem = s => `<li class="${s.done ? 'done' : ''}" data-sid="${escapeHtml(s.id)}">
+    const subItem = s => `<li class="${s.done ? 'done' : ''}" data-sid="${escapeHtml(s.id)}" data-sort-id="${escapeHtml(s.id)}">
+                ${sortHandle_('subtask-drag', `sub:${t.id}:${s.id}`, 'Reordenar subtarea ' + s.text)}
                 <input type="checkbox" class="subtask-check" ${s.done ? 'checked' : ''} aria-label="${s.done ? 'Marcar como pendiente' : 'Marcar como hecha'}">
                 <span class="subtask-text" tabindex="0" role="button" title="Clic para editar">${escapeHtml(s.text)}</span>
                 ${s.done ? '' : dueInput(s)}
@@ -5603,7 +5738,8 @@ async function renderTasksView() {
     const doneOpen = showDoneSubs.has(t.id);
     const logsOpen = expandedTasks.has(t.id);
     const notesOpen = notesOpenTasks.has(t.id);
-    html += `<div class="task-card${isActiveTask ? ' active' : ''}${isDone ? ' done' : ''}" data-tid="${t.id}">
+    html += `<div class="task-card${isActiveTask ? ' active' : ''}${isDone ? ' done' : ''}" data-tid="${t.id}" data-sort-id="${t.id}">
+      ${sortHandle_('task-drag', `task:${t.id}`, 'Reordenar tarea ' + t.name)}
       <div class="task-head">
         <button class="task-toggle-done" data-id="${t.id}" title="${isDone ? 'Reabrir tarea' : 'Marcar como completada'}" aria-label="${isDone ? 'Reabrir tarea' : 'Marcar como completada'}"><span class="material-icons">${isDone ? 'undo' : 'check'}</span></button>
         <div class="task-info">
@@ -5646,6 +5782,7 @@ async function renderTasksView() {
     </div>`;
   });
   $('#task-table-wrap').innerHTML = html;
+  makeSortable_($('#task-table-wrap'), '.task-card', '.task-drag', reorderTasks_);
 
   // populate entry sub-views lazily
   visible.forEach(t => {
@@ -5765,6 +5902,7 @@ async function renderTasksView() {
   $$('#task-table-wrap .subtasks').forEach(box => {
     const tid = box.dataset.tid;
     const current = () => parseSubtasks(taskById(tid));
+    box.querySelectorAll('.subtask-list').forEach(ul => makeSortable_(ul, 'li', '.subtask-drag', ids => reorderSubtasks_(tid, ids)));
     box.querySelectorAll('.subtask-check').forEach(cb => cb.onchange = () => {
       const sid = cb.closest('li').dataset.sid;
       saveSubtasks(tid, current().map(s => s.id === sid ? { ...s, done: cb.checked } : s));
