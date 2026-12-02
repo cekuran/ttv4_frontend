@@ -974,7 +974,10 @@
   #task-table-wrap .task-card { position: relative; padding-left: 30px; }
   .sort-handle { display: inline-flex; align-items: center; justify-content: center; flex: none; padding: 0; border: 0; background: none; color: var(--outline); cursor: grab; touch-action: none; border-radius: var(--r-sm); opacity: .45; transition: opacity .15s, background .15s; }
   .sort-handle:hover, .sort-handle:focus-visible { opacity: 1; background: var(--surface-low); }
-  .sort-handle:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .sort-handle:focus-visible { outline: none; }
+  .task-card:has(> .task-drag:focus-visible), .subtask-list li:has(> .subtask-drag:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: var(--r-sm); }
+  .active-subtasks li:has(> .subtask-drag:focus-visible) { outline-color: #fff; }
+  .sort-handle { -webkit-user-select: none; user-select: none; }
   .sort-handle:active { cursor: grabbing; }
   .task-card .task-drag { position: absolute; left: 4px; top: 18px; width: 22px; height: 32px; }
   .task-card .task-drag .material-icons { font-size: 20px; }
@@ -983,9 +986,23 @@
   .subtask-list li:hover .subtask-drag { opacity: .8; }
   .active-subtasks .sort-handle { color: inherit; }
   .active-subtasks .sort-handle:hover, .active-subtasks .sort-handle:focus-visible { background: rgba(255,255,255,0.14); }
-  .sort-active .sort-dragging { opacity: .65; outline: 2px dashed var(--primary); outline-offset: 2px; box-shadow: var(--shadow-2); position: relative; z-index: 1; }
-  .sort-active .sort-dragging .sort-handle { cursor: grabbing; opacity: 1; }
-  body.sort-noselect, body.sort-noselect * { user-select: none; -webkit-user-select: none; cursor: grabbing !important; }
+  /* Arrastre: el elemento real se eleva y sigue al puntero; una línea marca el destino. */
+  #task-table-wrap, .subtask-list { position: relative; --drop-marker-color: var(--primary); }
+  .active-subtasks .subtask-list { --drop-marker-color: #fff; }
+  .task-card, .subtask-list li { transition: box-shadow .18s, scale .18s, opacity .18s; }
+  .sort-lifted { position: relative; z-index: 30; scale: 1.02; pointer-events: none; box-shadow: 0 14px 32px rgba(16,43,138,.18), 0 4px 10px rgba(0,0,0,.10) !important; }
+  .sort-settling { position: relative; z-index: 29; box-shadow: var(--shadow-2); }
+  .sort-lifted .sort-handle { opacity: 1; cursor: grabbing; }
+  .subtask-list li.sort-lifted, .subtask-list li.sort-settling { background: #fff; border-radius: var(--r-sm); border-bottom-color: transparent; }
+  .active-subtasks li.sort-lifted, .active-subtasks li.sort-settling { background: var(--primary); }
+  [data-drop]::before, [data-drop]::after { content: ''; position: absolute; pointer-events: none; z-index: 31; }
+  [data-drop]::after { left: var(--drop-x); top: calc(var(--drop-y) - 1.5px); width: var(--drop-w); height: 3px; border-radius: 3px; background: var(--drop-marker-color); }
+  [data-drop]::before { left: calc(var(--drop-x) - 5px); top: calc(var(--drop-y) - 5px); width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--drop-marker-color); background: #fff; }
+  .active-subtasks [data-drop]::before { background: var(--primary); }
+  :root.sort-grabbing, :root.sort-grabbing * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+  .sort-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (forced-colors: active) { #task-table-wrap, .subtask-list { --drop-marker-color: Highlight; } }
+  @media (prefers-reduced-motion: reduce) { .sort-lifted { scale: none; } .task-card, .subtask-list li { transition: none; } }
   @media (hover: none) { .sort-handle { opacity: .7; } }
   .task-head { display: flex; align-items: center; gap: 14px; }
   .task-card .task-name-text { display: inline-block; max-width: 100%; padding: 1px 6px; margin-left: -6px; border-radius: var(--r-sm); cursor: text; overflow-wrap: anywhere; }
@@ -5435,85 +5452,219 @@ function scrollParent_(el) {
   }
   return document.scrollingElement || document.documentElement;
 }
-// Arrastre con Pointer Events (ratón, táctil, lápiz; funciona igual en navegador y en WebView2)
-// desde el asa `handle` de cada `item` hijo directo de `container`. Con el asa enfocada,
-// ↑/↓ mueven el elemento (accesible por teclado). onReorder(ids) recibe data-sort-id en el nuevo orden.
+// ---- Motor de arrastre ----
+// Pointer Events (ratón, táctil, lápiz; igual en navegador y en WebView2). Durante el arrastre el
+// elemento real se "levanta" y sigue al puntero; los demás no se mueven y una línea marca dónde
+// caerá. Al soltar se mueve una sola vez y todo se anima a su sitio (FLIP). Esc cancela.
+// Con el asa enfocada, ↑/↓ mueven el elemento (también animado).
+const SORT_MS = 240;
+const SORT_EASE = 'cubic-bezier(.2, .8, .2, 1)';
+const sortReducedMotion_ = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sortMoveBefore_(container, node, ref) {
+  if (typeof container.moveBefore === 'function') {
+    try { container.moveBefore(node, ref); return; } catch (_) { /* fallback abajo */ }
+  }
+  container.insertBefore(node, ref);
+}
+// Anima cada elemento desde su rect previo (Map el→DOMRect) a su posición actual. `scrollDelta`
+// descuenta el desplazamiento del contenedor ocurrido entre medias. Usa centros: inmune al scale.
+function sortFlip_(els, before, { lifted = null, scrollDelta = 0 } = {}) {
+  if (sortReducedMotion_()) return Promise.resolve();
+  const done = [];
+  els.forEach(el => {
+    const a = before.get(el);
+    if (!a || !el.isConnected) return;
+    const b = el.getBoundingClientRect();
+    const dx = (a.left + a.width / 2) - (b.left + b.width / 2);
+    const dy = (a.top + a.height / 2 - scrollDelta) - (b.top + b.height / 2);
+    if (el !== lifted && Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+    const kf = el === lifted
+      ? [{ translate: `${dx}px ${dy}px`, scale: '1.02' }, { translate: '0 0', scale: '1' }]
+      : [{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }];
+    done.push(el.animate(kf, { duration: SORT_MS, easing: SORT_EASE }).finished.catch(() => {}));
+  });
+  return Promise.all(done);
+}
+let sortStatusTimer_ = 0;
+function sortAnnounce_(msg) {
+  let s = document.getElementById('sort-status');
+  if (!s) {
+    s = document.createElement('p');
+    s.id = 'sort-status'; s.className = 'sort-visually-hidden'; s.setAttribute('role', 'status');
+    document.body.append(s);
+  }
+  s.textContent = '';
+  clearTimeout(sortStatusTimer_);
+  // Retraso: si no, el re-anuncio del foco tras mover tapa este mensaje en algunos lectores.
+  sortStatusTimer_ = setTimeout(() => { s.textContent = msg; }, 500);
+}
+// onReorder(ids) recibe los data-sort-id de los `item` (hijos directos de `container`) en el nuevo orden.
 function makeSortable_(container, item, handle, onReorder) {
   if (!container) return;
   const items = () => [...container.children].filter(el => el.matches(item));
   const ids = () => items().map(el => el.dataset.sortId);
+  const rects = () => new Map(items().map(el => [el, el.getBoundingClientRect()]));
+  const finishAnims = () => items().forEach(el => el.getAnimations().forEach(a => a.finish()));
+  const nextItem = el => { let n = el.nextElementSibling; while (n && !n.matches(item)) n = n.nextElementSibling; return n; };
+  const describe = el => {
+    const all = items();
+    const name = (el.querySelector(handle) || {}).dataset?.sortName || 'Elemento';
+    return `${name}: posición ${all.indexOf(el) + 1} de ${all.length}`;
+  };
+  const scroller = scrollParent_(container);
+  const isDoc = scroller === document.scrollingElement || scroller === document.documentElement;
+  let kbTimer = 0;
+
   container.querySelectorAll(handle).forEach(h => {
     const el = h.closest(item);
     if (!el || el.parentElement !== container) return;
+
     h.onkeydown = e => {
-      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      if ((e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
-      const sib = e.key === 'ArrowUp' ? el.previousElementSibling : el.nextElementSibling;
+      const up = e.key === 'ArrowUp';
+      const sib = up ? el.previousElementSibling : nextItem(el);
       if (!sib || !sib.matches(item)) return;
-      if (e.key === 'ArrowUp') sib.before(el); else sib.after(el);
-      h.focus();
-      const key = h.dataset.sortKey;
-      onReorder(ids());
-      if (key) setTimeout(() => { const n = document.querySelector(`[data-sort-key="${CSS.escape(key)}"]`); if (n) n.focus(); }, 0);
+      finishAnims();
+      const before = rects();
+      const s0 = scroller.scrollTop;
+      sortMoveBefore_(container, el, up ? sib : sib.nextSibling);
+      if (document.activeElement !== h) h.focus({ preventScroll: true });
+      el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      sortFlip_(items(), before, { scrollDelta: scroller.scrollTop - s0 });
+      sortAnnounce_(describe(el));
+      // Se agrupan pulsaciones seguidas en un solo guardado (y un solo re-render).
+      const order = ids(), key = h.dataset.sortKey;
+      clearTimeout(kbTimer);
+      kbTimer = setTimeout(() => {
+        onReorder(order);
+        if (key) setTimeout(() => {
+          const n = document.querySelector(`[data-sort-key="${CSS.escape(key)}"]`);
+          if (n && document.activeElement !== n) n.focus({ preventScroll: true });
+        }, 0);
+      }, 450);
     };
+
     h.onpointerdown = e => {
-      if (e.button !== 0 || items().length < 2) return;
+      if (!e.isPrimary || e.button !== 0 || items().length < 2) return;
       e.preventDefault();
-      const before = ids().join('\n');
-      const scroller = scrollParent_(container);
-      let dragging = false, y = e.clientY, raf = 0;
-      const startY = e.clientY;
-      try { h.setPointerCapture(e.pointerId); } catch (_) {}
-      const place = () => {
-        const others = items().filter(x => x !== el);
-        const next = others.find(x => { const r = x.getBoundingClientRect(); return y < r.top + r.height / 2; });
-        if (next) { if (el.nextElementSibling !== next) next.before(el); }
-        else if (others.length && others[others.length - 1].nextElementSibling !== el) others[others.length - 1].after(el);
+      finishAnims();
+      const pid = e.pointerId, startY = e.clientY, startScroll = scroller.scrollTop;
+      let dragging = false, y = startY, raf = 0, lastT = 0, acc = 0;
+      let drop = null; // { ref } cuando el destino es distinto del hueco actual
+      try { h.setPointerCapture(pid); } catch (_) {}
+
+      const clearMarker = () => {
+        delete container.dataset.drop;
+        container.style.removeProperty('--drop-y');
+        container.style.removeProperty('--drop-x');
+        container.style.removeProperty('--drop-w');
+        drop = null;
       };
-      const isDoc = scroller === document.scrollingElement || scroller === document.documentElement;
-      const autoScroll = () => {
+      const follow = () => { el.style.translate = `0 ${y - startY + scroller.scrollTop - startScroll}px`; };
+      const computeDrop = () => {
+        const others = items().filter(x => x !== el);
+        const cr = container.getBoundingClientRect();
+        const py = Math.min(Math.max(y, cr.top), cr.bottom);
+        const next = others.find(x => { const r = x.getBoundingClientRect(); return py < r.top + r.height / 2; }) || null;
+        if (next === nextItem(el)) { clearMarker(); return; }
+        const prev = next ? others[others.indexOf(next) - 1] : others[others.length - 1];
+        const pr = prev && prev.getBoundingClientRect(), nr = next && next.getBoundingClientRect();
+        const lineY = pr && nr ? (pr.bottom + nr.top) / 2 : nr ? nr.top - 3 : pr.bottom + 3;
+        const ref = nr || pr;
+        drop = { ref: next ? next : prev.nextSibling };
+        container.dataset.drop = '';
+        container.style.setProperty('--drop-y', `${lineY - cr.top - container.clientTop + container.scrollTop}px`);
+        container.style.setProperty('--drop-x', `${ref.left - cr.left - container.clientLeft}px`);
+        container.style.setProperty('--drop-w', `${ref.width}px`);
+      };
+      const autoScroll = t => {
         if (!dragging) return;
+        const dt = lastT ? Math.min(t - lastT, 50) : 16;
+        lastT = t;
         const r = isDoc ? { top: 0, bottom: window.innerHeight } : scroller.getBoundingClientRect();
-        const edge = 48;
-        const dy = y < r.top + edge ? -Math.ceil((r.top + edge - y) / 4) : y > r.bottom - edge ? Math.ceil((y - r.bottom + edge) / 4) : 0;
-        if (dy) { scroller.scrollTop += dy; place(); }
+        const zone = Math.min(Math.max(el.offsetHeight, 40), 90, (r.bottom - r.top) / 3);
+        let v = 0;
+        if (y < r.top + zone) v = -Math.min((r.top + zone - y) / zone, 2);
+        else if (y > r.bottom - zone) v = Math.min((y - r.bottom + zone) / zone, 2);
+        acc += v * 0.7 * dt;
+        const step = Math.trunc(acc);
+        if (step) {
+          acc -= step;
+          const s0 = scroller.scrollTop;
+          scroller.scrollTop += step;
+          if (scroller.scrollTop !== s0) { follow(); computeDrop(); }
+        }
         raf = requestAnimationFrame(autoScroll);
       };
+      // Vuelve a colocar el elemento (moviéndolo antes si moveFn) y lo anima desde donde se soltó.
+      const settle = moveFn => {
+        el.getAnimations().forEach(a => a.finish());
+        const before = rects();
+        el.style.translate = '';
+        el.classList.remove('sort-lifted');
+        el.classList.add('sort-settling');
+        if (moveFn) moveFn();
+        return sortFlip_(items(), before, { lifted: el }).then(() => {
+          if (!el.classList.contains('sort-lifted')) el.classList.remove('sort-settling');
+        });
+      };
+      const cleanup = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', cancel);
+        window.removeEventListener('keydown', onKey, true);
+        cancelAnimationFrame(raf);
+        document.documentElement.classList.remove('sort-grabbing');
+      };
       const move = ev => {
+        if (ev.pointerId !== pid) return;
         y = ev.clientY;
         if (!dragging) {
           if (Math.abs(y - startY) < 4) return;
           dragging = true;
-          el.classList.add('sort-dragging');
-          container.classList.add('sort-active');
-          document.body.classList.add('sort-noselect');
+          el.classList.remove('sort-settling');
+          el.classList.add('sort-lifted');
+          document.documentElement.classList.add('sort-grabbing');
           raf = requestAnimationFrame(autoScroll);
         }
-        place();
+        follow();
+        computeDrop();
       };
-      const end = () => {
-        window.removeEventListener('pointermove', move);
-        window.removeEventListener('pointerup', end);
-        window.removeEventListener('pointercancel', end);
-        cancelAnimationFrame(raf);
-        el.classList.remove('sort-dragging');
-        container.classList.remove('sort-active');
-        document.body.classList.remove('sort-noselect');
-        if (!dragging) return;
+      const abort = announce => {
+        cleanup();
+        const was = dragging;
         dragging = false;
-        if (!el.isConnected || el.parentElement !== container) return;
-        const after = ids();
-        if (after.join('\n') !== before) onReorder(after);
+        clearMarker();
+        if (!was) return;
+        if (!el.isConnected) { el.style.translate = ''; el.classList.remove('sort-lifted'); return; }
+        settle(null);
+        if (announce) sortAnnounce_('Reordenación cancelada');
       };
+      const up = ev => {
+        if (ev.pointerId !== pid) return;
+        const target = drop;
+        if (!dragging || !target || !el.isConnected || el.parentElement !== container) { abort(false); return; }
+        cleanup();
+        dragging = false;
+        clearMarker();
+        let order;
+        settle(() => { sortMoveBefore_(container, el, target.ref); order = ids(); })
+          .then(() => onReorder(order));
+        sortAnnounce_(describe(el));
+      };
+      const cancel = ev => { if (ev.pointerId === pid) abort(true); };
+      const onKey = ev => { if (ev.key === 'Escape' && dragging) { ev.preventDefault(); ev.stopPropagation(); abort(true); } };
       // En window (no en el asa): si la lista se re-renderiza a mitad del arrastre, el fin se sigue recibiendo.
       window.addEventListener('pointermove', move);
-      window.addEventListener('pointerup', end);
-      window.addEventListener('pointercancel', end);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', cancel);
+      window.addEventListener('keydown', onKey, true);
     };
   });
 }
-function sortHandle_(cls, key, label) {
-  return `<button type="button" class="sort-handle ${cls}" data-sort-key="${escapeHtml(key)}" title="Arrastra para reordenar (o usa ↑/↓)" aria-label="${escapeHtml(label)}"><span class="material-icons">drag_indicator</span></button>`;
+function sortHandle_(cls, key, kind, name) {
+  return `<button type="button" class="sort-handle ${cls}" data-sort-key="${escapeHtml(key)}" data-sort-name="${escapeHtml(name)}" title="Arrastra para reordenar (o usa ↑/↓)" aria-label="Reordenar ${kind} ${escapeHtml(name)}"><span class="material-icons" aria-hidden="true">drag_indicator</span></button>`;
 }
 
 async function saveSubtasks(tid, list) {
@@ -5550,7 +5701,7 @@ function renderActiveSubtasks(host, allowAdd = true) {
   host.dataset.sig = sig;
   host.hidden = !tid || (!allowAdd && !pending.length);
   host.innerHTML = `<div class="active-subtasks-hdr">Subtareas${pending.length ? ` · ${pending.length} pendiente${pending.length === 1 ? '' : 's'}` : ''}</div>` +
-    `<ul class="subtask-list">${pending.map(s => `<li data-sid="${escapeHtml(s.id)}" data-sort-id="${escapeHtml(s.id)}">${allowAdd ? sortHandle_('subtask-drag', `active-sub:${host.id}:${s.id}`, 'Reordenar subtarea ' + s.text) : ''}<div class="sub-label"><input type="checkbox" class="subtask-check" aria-label="Marcar como hecha">${subTextSpan(s.text, allowAdd)}${allowAdd ? '' : dueBadge(s)}</div>${allowAdd ? dueInput(s) : ''}<button type="button" class="icon-btn subtask-del" title="Eliminar subtarea" aria-label="Eliminar subtarea ${escapeHtml(s.text)}"><span class="material-icons">delete</span></button></li>`).join('')}</ul>` +
+    `<ul class="subtask-list">${pending.map(s => `<li data-sid="${escapeHtml(s.id)}" data-sort-id="${escapeHtml(s.id)}">${allowAdd ? sortHandle_('subtask-drag', `active-sub:${host.id}:${s.id}`, 'subtarea', s.text) : ''}<div class="sub-label"><input type="checkbox" class="subtask-check" aria-label="Marcar como hecha">${subTextSpan(s.text, allowAdd)}${allowAdd ? '' : dueBadge(s)}</div>${allowAdd ? dueInput(s) : ''}<button type="button" class="icon-btn subtask-del" title="Eliminar subtarea" aria-label="Eliminar subtarea ${escapeHtml(s.text)}"><span class="material-icons">delete</span></button></li>`).join('')}</ul>` +
     (allowAdd ? SUBTASK_ADD_FORM : '');
   host.querySelectorAll('.subtask-check').forEach(cb => cb.onchange = () => {
     const sid = cb.closest('li').dataset.sid;
@@ -5726,7 +5877,7 @@ async function renderTasksView() {
     const subs = parseSubtasks(t);
     const subsDone = subs.filter(s => s.done).length;
     const subItem = s => `<li class="${s.done ? 'done' : ''}" data-sid="${escapeHtml(s.id)}" data-sort-id="${escapeHtml(s.id)}">
-                ${sortHandle_('subtask-drag', `sub:${t.id}:${s.id}`, 'Reordenar subtarea ' + s.text)}
+                ${sortHandle_('subtask-drag', `sub:${t.id}:${s.id}`, 'subtarea', s.text)}
                 <input type="checkbox" class="subtask-check" ${s.done ? 'checked' : ''} aria-label="${s.done ? 'Marcar como pendiente' : 'Marcar como hecha'}">
                 <span class="subtask-text" tabindex="0" role="button" title="Clic para editar">${escapeHtml(s.text)}</span>
                 ${s.done ? '' : dueInput(s)}
@@ -5739,7 +5890,7 @@ async function renderTasksView() {
     const logsOpen = expandedTasks.has(t.id);
     const notesOpen = notesOpenTasks.has(t.id);
     html += `<div class="task-card${isActiveTask ? ' active' : ''}${isDone ? ' done' : ''}" data-tid="${t.id}" data-sort-id="${t.id}">
-      ${sortHandle_('task-drag', `task:${t.id}`, 'Reordenar tarea ' + t.name)}
+      ${sortHandle_('task-drag', `task:${t.id}`, 'tarea', t.name)}
       <div class="task-head">
         <button class="task-toggle-done" data-id="${t.id}" title="${isDone ? 'Reabrir tarea' : 'Marcar como completada'}" aria-label="${isDone ? 'Reabrir tarea' : 'Marcar como completada'}"><span class="material-icons">${isDone ? 'undo' : 'check'}</span></button>
         <div class="task-info">
