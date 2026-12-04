@@ -41,6 +41,19 @@
   * { box-sizing: border-box; }
   html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
   body { font: 14px/1.5 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; background: var(--surface); color: var(--on-surface); }
+  /* Indicador global de sincronización: mutaciones en vuelo + revalidación en background */
+  .sync-chip { position: fixed; bottom: 16px; left: 16px; z-index: 120; display: flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 999px; background: #fff; color: var(--on-surface-variant);
+    box-shadow: var(--shadow-2); font-size: 12px; font-weight: 500; }
+  .sync-chip[hidden] { display: none; }
+  .sync-chip.connecting::before, .sync-chip.busy::before, .sync-chip.syncing::before { content: ''; width: 10px; height: 10px; border-radius: 50%;
+    border: 2px solid var(--outline-variant); border-top-color: var(--primary); animation: spin 0.9s linear infinite; }
+  .sync-chip.ok { color: var(--secondary); }
+  .sync-chip.error { color: var(--error); }
+  @media (prefers-reduced-motion: reduce) { .sync-chip.connecting::before, .sync-chip.busy::before, .sync-chip.syncing::before { animation: none; } }
+  /* Filas optimistas sin confirmar por el servidor: atenuadas y sin interacción (atributo inert) */
+  .task-card.pending, tr.pending { opacity: .55; }
+  @media (max-width: 1280px) { .sync-chip { bottom: auto; top: 64px; left: 50%; transform: translateX(-50%); } }
   @keyframes pulse { 0%,100% { opacity:1; transform:scale(1);} 50% { opacity:.5; transform:scale(1.15);} }
   main { padding: 20px; margin: 0 auto; }
   .view { display: none; }
@@ -1752,6 +1765,8 @@
 </div>
 
 <div class="app" id="app" hidden>
+  <!-- Estado de sincronización con el backend (mutaciones y revalidación en background) -->
+  <div class="sync-chip" id="sync-chip" hidden role="status" aria-live="polite"></div>
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-logo" id="brand-avatar-initial" role="button" tabindex="0" aria-label="Menú de usuario" aria-haspopup="menu" aria-expanded="false">T</div>
@@ -2722,6 +2737,7 @@ const API_URL = 'https://familiamarquez.ddns.net/tasktime/';
 // ==== Auth ====
 const AUTH_TOKEN_KEY = 'tasktime_auth_token';
 const SESSION_KEY = 'tasktime_session';
+const BOOT_CACHE_KEY = 'tasktime_boot_cache';
 
 function authToken() { return localStorage.getItem(AUTH_TOKEN_KEY) || ''; }
 function setAuthToken(t) { if (t) localStorage.setItem(AUTH_TOKEN_KEY, t); else localStorage.removeItem(AUTH_TOKEN_KEY); }
@@ -2729,7 +2745,22 @@ function readSession() {
   try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; }
 }
 function writeSession(s) { if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s)); else localStorage.removeItem(SESSION_KEY); }
-function clearSession() { setAuthToken(''); writeSession(null); }
+function clearSession() { setAuthToken(''); writeSession(null); localStorage.removeItem(BOOT_CACHE_KEY); }
+
+// Caché local del bootstrap (stale-while-revalidate): pinta al instante con la última copia
+// conocida y refresca en background, así el cold-start de Apps Script deja de bloquear la
+// pantalla. La validez del token la confirma el bootstrap en background (si responde
+// "No autenticado" se cierra la sesión). La copia se descarta si es de otro usuario.
+function readBootCache_() {
+  try {
+    const c = JSON.parse(localStorage.getItem(BOOT_CACHE_KEY) || 'null');
+    const s = readSession();
+    return c && c.sesion && c.sesion.user && s && s.user === c.sesion.user ? c : null;
+  } catch (e) { return null; }
+}
+function writeBootCache_(boot) {
+  try { localStorage.setItem(BOOT_CACHE_KEY, JSON.stringify(boot)); } catch (e) { /* cuota llena: sin caché */ }
+}
 
 // Cold-start de Apps Script: la 1.ª petición puede agotar el timeout del proxy
 // (o devolver 5xx / cortar la conexión) mientras el runtime arranca. Sólo las
@@ -2748,7 +2779,7 @@ const WARM_WINDOW_MS = 4 * 60 * 1000; // sin tráfico durante más → el conten
 let _lastOkAt = 0;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function rawCallImpl(fn, args, attempt) {
+async function rawCallImpl(fn, args, attempt, priority = 'auto') {
   const body = JSON.stringify({ action: fn, args, token: authToken() });
   const canRetry = RETRY_SAFE_ACTIONS.has(fn) && attempt < RETRY_DELAYS_MS.length;
   let response;
@@ -2757,17 +2788,18 @@ async function rawCallImpl(fn, args, attempt) {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // GAS rejects application/json on doPost
       body,
+      priority,
       redirect: 'follow'
     });
   } catch (err) {
     // Error de red / respuesta sin CORS (p. ej. 5xx de Cloudflare): típico de cold-start.
-    if (canRetry) { await sleep(RETRY_DELAYS_MS[attempt]); return rawCallImpl(fn, args, attempt + 1); }
+    if (canRetry) { await sleep(RETRY_DELAYS_MS[attempt]); return rawCallImpl(fn, args, attempt + 1, priority); }
     throw new Error('No se pudo contactar la API (' + API_URL + '): ' + err.message);
   }
   const text = await response.text();
   // 5xx del proxy/Apps Script → reintento (acciones seguras) o mensaje accionable.
   if (TRANSIENT_STATUS.has(response.status)) {
-    if (canRetry) { await sleep(RETRY_DELAYS_MS[attempt]); return rawCallImpl(fn, args, attempt + 1); }
+    if (canRetry) { await sleep(RETRY_DELAYS_MS[attempt]); return rawCallImpl(fn, args, attempt + 1, priority); }
     const msg = (text || '').trim() || `HTTP ${response.status}`;
     if (/timeout/i.test(msg) || response.status === 504) {
       throw new Error('El backend está arrancando (cold-start). Espera unos segundos y vuelve a intentarlo.');
@@ -2777,7 +2809,7 @@ async function rawCallImpl(fn, args, attempt) {
   let payload;
   try { payload = JSON.parse(text); }
   catch (e) {
-    if (canRetry) { await sleep(RETRY_DELAYS_MS[attempt]); return rawCallImpl(fn, args, attempt + 1); }
+    if (canRetry) { await sleep(RETRY_DELAYS_MS[attempt]); return rawCallImpl(fn, args, attempt + 1, priority); }
     throw new Error('La API devolvió HTML en lugar de JSON (' + (response.url || API_URL) + '). Revisa que API_URL apunte al Web App correcto (/exec) y que el deploy esté publicado como Anyone.');
   }
   _lastOkAt = Date.now();
@@ -2800,9 +2832,62 @@ function ensureWarm() {
   return _warming;
 }
 
+// ==== Indicador global de sincronización ====
+// Lo que no está en RETRY_SAFE_ACTIONS es una mutación: se cuenta en vuelo y se refleja
+// en el chip. La revalidación en background del bootstrap lo usa con 'syncing'.
+const SYNC_LABELS = { connecting: 'Conectando…', busy: 'Guardando…', syncing: 'Actualizando…', ok: 'Sincronizado', error: 'Sin conexión con el backend' };
+let _mutationsInFlight = 0;
+let _mutationRevision = 0;
+let _mutationBatchFailed = false;
+let _syncOkTimer = null;
+function setSync(kind) {
+  const chip = $('#sync-chip');
+  if (!chip) return;
+  clearTimeout(_syncOkTimer);
+  chip.hidden = !kind;
+  chip.className = 'sync-chip' + (kind ? ' ' + kind : '');
+  chip.textContent = kind ? SYNC_LABELS[kind] : '';
+  if (kind === 'ok') _syncOkTimer = setTimeout(() => setSync(null), 1800);
+}
+
 async function rawCall(fn, ...args) {
-  if (!RETRY_SAFE_ACTIONS.has(fn)) await ensureWarm();
-  return rawCallImpl(fn, args, 0);
+  if (RETRY_SAFE_ACTIONS.has(fn)) return rawCallImpl(fn, args, 0);
+  if (_mutationsInFlight === 0) _mutationBatchFailed = false;
+  _mutationsInFlight++;
+  _mutationRevision++;
+  setSync(_mutationsInFlight === 1 ? 'connecting' : 'busy');
+  try {
+    await ensureWarm();
+    setSync('busy');
+    return await rawCallImpl(fn, args, 0);
+  } catch (e) {
+    _mutationBatchFailed = true;
+    throw e;
+  } finally {
+    if (--_mutationsInFlight === 0) setSync(_mutationBatchFailed ? 'error' : 'ok');
+  }
+}
+
+// Id temporal de las filas optimistas: se sustituye por el id real cuando responde el servidor.
+const tmpId_ = () => 'tmp-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+// Borrado optimista de una entrada: desaparece al instante y se restaura si el servidor falla.
+async function deleteEntryOptimistic_(id) {
+  const removedAt = state.entries.findIndex(e => e.id === id);
+  const removed = removedAt < 0 ? null : state.entries[removedAt];
+  state.entries = state.entries.filter(e => e.id !== id);
+  refreshAll();
+  try { await call('deleteEntry', id); return true; }
+  catch (err) {
+    if (removed && !state.entries.some(e => e.id === id)) {
+      const restored = state.entries.slice();
+      restored.splice(Math.min(removedAt, restored.length), 0, removed);
+      state.entries = restored;
+    }
+    refreshAll();
+    toast(err.message, 'warn');
+    return false;
+  }
 }
 
 // Keep-alive: mientras la pestaña está visible, un ping ligero cada ~4 min evita
@@ -2816,6 +2901,10 @@ function startKeepAlive() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') ensureWarm().catch(() => {});
   });
+  // Precalienta con la primera interacción tras un rato inactivo: la mutación que venga
+  // después (crear tarea, entrada…) ya no paga el cold-start. No-op si sigue caliente.
+  ['pointerdown', 'keydown'].forEach(ev =>
+    document.addEventListener(ev, () => { ensureWarm().catch(() => {}); }, { capture: true, passive: true }));
 }
 
 // Lecturas idempotentes: si ya hay una petición idéntica en vuelo se reutiliza
@@ -2853,6 +2942,7 @@ function populateTaskSelect(sel, placeholder) {
   const prev = sel.value;
   sel.innerHTML = placeholder ? `<option value="">${placeholder}</option>` : '';
   state.tasks.forEach(t => {
+    if (t._pending) return; // aún sin id del servidor: no seleccionable
     const o = document.createElement('option');
     o.value = t.id; o.textContent = t.name;
     sel.appendChild(o);
@@ -2890,6 +2980,7 @@ function populateManualTaskSelect() {
   const sel = $('#manual-task');
   const prev = sel.value;
   const visible = state.tasks.filter(t => {
+    if (t._pending) return false; // aún sin id del servidor: no seleccionable
     if (t.completed === true || String(t.completed || '') === 'true') return false;
     if (!filter) return true;
     return filter === MANUAL_NO_LABEL ? !t.labelId : t.labelId === filter;
@@ -2972,6 +3063,17 @@ async function init() {
     $('#boot-retry').hidden = false;
   };
 
+  // 0) Copia local del último bootstrap: pinta al instante y revalida en background,
+  //    así el cold-start no deja la pantalla en negro.
+  const cached = authToken() ? readBootCache_() : null;
+  if (cached) {
+    clearTimeout(coldStartTimer);
+    hideBoot();
+    startApp(cached);
+    revalidateBoot_();
+    return;
+  }
+
   // 1) Camino rápido con token guardado: bootstrap valida la sesión y trae los
   // datos en UNA petición. Antes eran 3 viajes (ping + authStatus + bootstrap);
   // en cold-start de Apps Script cada viaje extra puede costar ~30 s.
@@ -3009,6 +3111,50 @@ async function init() {
 
 function hideBoot() { $('#boot-screen').hidden = true; }
 
+// Revalida en background el bootstrap pintado desde caché. No pisa el estado local si hay
+// una mutación en vuelo (el usuario está editando y el servidor todavía no lo sabe).
+async function revalidateBoot_() {
+  const revisionAtStart = _mutationRevision;
+  const pendingBefore = _mutationsInFlight;
+  if (!pendingBefore) setSync('syncing');
+  try {
+    const boot = await rawCallImpl('bootstrap', [], 0, 'low');
+    if (pendingBefore || _mutationRevision !== revisionAtStart || _mutationsInFlight) return;
+    const s = readSession() || {};
+    // Cambio de rol o de hojas vinculadas: cambia el shell (nav) → recarga con la copia ya fresca.
+    if (!!boot.sin_hojas !== state.sinHojas || (boot.sesion && boot.sesion.rol !== s.rol)) {
+      writeBootCache_(boot);
+      location.reload();
+      return;
+    }
+    writeBootCache_(boot);
+    applyFreshBoot_(boot);
+    setSync('ok');
+  } catch (e) {
+    if (e && e.serverError && /No autenticado/.test(e.message)) { clearSession(); showLogin(); return; }
+    if (!pendingBefore && _mutationRevision === revisionAtStart && !_mutationsInFlight) {
+      setSync('error'); // red / cold-start: se queda la copia local, avisando en el chip
+    }
+  }
+}
+
+// Aplica un bootstrap fresco sobre el estado ya pintado, sin resetear la vista activa
+// ni las cachés de semanas de rutinas que el usuario ya haya recorrido.
+function applyFreshBoot_(boot) {
+  state.tasks = sortTasks_(boot.tasks || []);
+  state.labels = boot.labels || [];
+  state.entries = boot.entries || [];
+  state.routines = boot.routines || [];
+  state.routineStatus = boot.routineStatus || { today: [], week: [], month: [] };
+  state.activeTimer = boot.activeTimer || null;
+  if (Array.isArray(boot.routineWeek) && boot.routineWeek.length) {
+    state.routineWeek = boot.routineWeek;
+    state.routineWeekCache.set(0, boot.routineWeek);
+  }
+  if (state.activeTimer) startTicker(); else { stopTicker(); clearTaskLiveTicks(); }
+  refreshAll();
+}
+
 function showSetup(reason) {
   $('#app').hidden = true;
   $('#login-screen').hidden = true;
@@ -3031,8 +3177,8 @@ async function startApp(boot) {
   $('#boot-screen').hidden = true;
   $('#app').hidden = false;
   try {
-    // boot precargado (init fast-path) o fetch fresco (login normal).
-    if (!boot) boot = await call('bootstrap');
+    // boot precargado (init fast-path / caché local) o fetch fresco (login normal).
+    if (!boot) { boot = await call('bootstrap'); writeBootCache_(boot); }
     // La sesión autoritativa viene del backend: bootstrap ya valida el token y
     // devuelve sesion {user, rol} — no hace falta el round-trip de authStatus.
     if (boot.sesion && boot.sesion.user) writeSession({ user: boot.sesion.user, rol: boot.sesion.rol || 'basico' });
@@ -3538,15 +3684,20 @@ async function onFabCreate(e) {
   }
   fabState.busy = true;
   input.disabled = true;
+  // Optimista: la tarea aparece ya (inert hasta confirmar) y el panel se cierra sin esperar.
+  const tmp = { id: tmpId_(), name, labelId: labelId || '', createdAt: new Date().toISOString(), sortOrder: state.tasks.length, _pending: true };
+  state.tasks = [...state.tasks, tmp];
+  closeFabPanel();
+  refreshAll();
   try {
     const created = await call('createTask', name, labelId || '');
-    state.tasks = [...state.tasks, created];
-    closeFabPanel();
+    state.tasks = state.tasks.map(t => t === tmp ? created : t);
     refreshAll();
     if (mode === 'timer') startTimerFor(created.id);
     else toast(`Tarea "${name}" creada`);
   } catch (err) {
-    input.disabled = false;
+    state.tasks = state.tasks.filter(t => t !== tmp);
+    refreshAll();
     toast(err.message, 'warn');
   } finally {
     fabState.busy = false;
@@ -3561,13 +3712,22 @@ async function onFabLogCreate(e) {
   if (isNaN(startD) || isNaN(endD)) { toast('Inicio/fin inválidos', 'warn'); return; }
   if (endD <= startD) { toast('El fin debe ser posterior al inicio', 'warn'); return; }
   fabState.busy = true;
+  // Optimista: el registro aparece ya (inert hasta confirmar) con la duración calculada en local.
+  const notes = $('#fab-log-notes').value;
+  const tmp = { id: tmpId_(), taskId, startTime: startD.toISOString(), endTime: endD.toISOString(),
+    durationMinutes: Math.max(1, Math.round((endD - startD) / 60000)), source: 'manual', notes,
+    createdAt: endD.toISOString(), _pending: true };
+  state.entries = [...state.entries, tmp];
+  refreshAll();
+  if (fabState.mode === 'log' && fabState.taskId === taskId) renderFabPanel();
   try {
-    const created = await call('createEntry', { taskId, startTime: startD.toISOString(), endTime: endD.toISOString(), source: 'manual', notes: $('#fab-log-notes').value, tz: USER_TZ });
-    state.entries = [...state.entries, ...[].concat(created)];
+    const created = await call('createEntry', { taskId, startTime: tmp.startTime, endTime: tmp.endTime, source: 'manual', notes, tz: USER_TZ });
+    state.entries = [...state.entries.filter(e => e !== tmp), ...[].concat(created)];
     refreshAll();
     toast('Registro añadido');
-    if (fabState.mode === 'log' && fabState.taskId === taskId) renderFabPanel();
   } catch (err) {
+    state.entries = state.entries.filter(e => e !== tmp);
+    refreshAll();
     toast(err.message, 'warn');
   } finally {
     fabState.busy = false;
@@ -3576,12 +3736,7 @@ async function onFabLogCreate(e) {
 
 async function onFabDeleteEntry(id) {
   if (!await showConfirm('Eliminar entrada', '¿Eliminar esta entrada de tiempo? Esta acción no se puede deshacer.', 'Eliminar')) return;
-  try {
-    await call('deleteEntry', id);
-    state.entries = state.entries.filter(e => e.id !== id);
-    refreshAll();
-    if (fabState.mode === 'log') renderFabPanel();
-  } catch (err) { toast(err.message, 'warn'); }
+  if (await deleteEntryOptimistic_(id) && fabState.mode === 'log') renderFabPanel();
 }
 
 function bindFab() {
@@ -5113,15 +5268,8 @@ async function onEntryDetailsDelete() {
   $('#entry-details-modal').hidden = true;
   const ok = await showConfirm('Eliminar entrada', '¿Eliminar esta entrada de tiempo? Esta acción no se puede deshacer.', 'Eliminar');
   if (!ok) { openEntryDetails(entry); return; }
-  try {
-    await call('deleteEntry', entry.id);
-    state.entries = state.entries.filter(e => e.id !== entry.id);
-    toast('Entrada eliminada');
-    refreshAll();
-  } catch (e) {
-    toast(e.message, 'warn');
-    openEntryDetails(entry);
-  }
+  if (await deleteEntryOptimistic_(entry.id)) toast('Entrada eliminada');
+  else openEntryDetails(entry);
 }
 
 // ponytail: pinta el card del modal con el color de la etiqueta; sin etiqueta → vuelve al gradiente default
@@ -5257,7 +5405,7 @@ function renderLogs() {
     : null;
   if (!groupBy) {
     if (liveRowHtml) html += liveRowHtml;
-    filtered.forEach(e => { html += `<tr>${rowCells(e)}</tr>`; });
+    filtered.forEach(e => { html += `<tr${e._pending ? ' class="pending" inert' : ''}>${rowCells(e)}</tr>`; });
   } else {
     const groups = new Map();
     filtered.forEach(e => {
@@ -5287,7 +5435,7 @@ function renderLogs() {
       }
       html += `<tr class="grp-hdr" data-gid="${gid}"><td colspan="8" class="grp-hdr-cell"><button class="fold-btn icon-btn" aria-label="Plegar grupo">▾</button> <span class="grp-name">${escapeHtml(grpName)}</span>${dot} <span style="color:#5f6368; font-weight:normal">· ${fmtHM(grpTotal)} · ${list.length} entr${list.length===1?'y':'ies'}</span></td></tr>`;
       if (key === liveGroupKey) html += liveRowHtml.replace('id="log-live-row"', `id="log-live-row" data-gid="${gid}"`);
-      list.forEach(e => { html += `<tr class="grp-row" data-gid="${gid}">${rowCells(e)}</tr>`; });
+      list.forEach(e => { html += `<tr class="grp-row${e._pending ? ' pending' : ''}" data-gid="${gid}"${e._pending ? ' inert' : ''}>${rowCells(e)}</tr>`; });
     });
   }
 
@@ -5298,9 +5446,7 @@ function renderLogs() {
   if (liveStop) liveStop.onclick = onStop;
   $$('#log-summary .del').forEach(b => b.onclick = async () => {
     if (!await showConfirm('Eliminar entrada', '¿Eliminar esta entrada de tiempo? Esta acción no se puede deshacer.', 'Eliminar')) return;
-    await call('deleteEntry', b.dataset.id);
-    state.entries = state.entries.filter(e => e.id !== b.dataset.id);
-    renderLogs();
+    await deleteEntryOptimistic_(b.dataset.id);
   });
   $$('#log-summary .edit-entry').forEach(b => b.onclick = () => openEditEntryModal(b.dataset.id));
   $$('#log-summary .grp-hdr').forEach(hdr => hdr.onclick = () => {
@@ -5319,8 +5465,10 @@ function renderLogs() {
   });
 }
 
+let manualEntryPending = false;
 async function onManualSubmit(e) {
   e.preventDefault();
+  if (manualEntryPending) return;
   const taskId = $('#manual-task').value;
   const start  = $('#manual-start').value;
   const end    = $('#manual-end').value;
@@ -5329,15 +5477,30 @@ async function onManualSubmit(e) {
   const startD = parseLocalInput(start), endD = parseLocalInput(end);
   if (isNaN(startD) || isNaN(endD)) { alert('Invalid start/end time'); return; }
   if (endD <= startD) { alert('End must be after start'); return; }
+  // Optimista: aparece ya (inert hasta confirmar) y se revierte si el servidor falla.
+  const tmp = { id: tmpId_(), taskId, startTime: startD.toISOString(), endTime: endD.toISOString(),
+    durationMinutes: Math.max(1, Math.round((endD - startD) / 60000)), source: 'manual', notes,
+    createdAt: endD.toISOString(), _pending: true };
+  manualEntryPending = true;
+  const controls = [...$('#manual-form').querySelectorAll('input, select, button')];
+  controls.forEach(control => { control.disabled = true; });
+  state.entries = [...state.entries, tmp];
+  renderLogs();
   try {
-    const created = await call('createEntry', { taskId, startTime: startD.toISOString(), endTime: endD.toISOString(), source: 'manual', notes, tz: USER_TZ });
-    // conserva label/tarea elegidos; renderLogs repone las fechas por defecto
+    const created = await call('createEntry', { taskId, startTime: tmp.startTime, endTime: tmp.endTime, source: 'manual', notes, tz: USER_TZ });
+    state.entries = [...state.entries.filter(e => e !== tmp), ...[].concat(created)];
     $('#manual-start').value = '';
     $('#manual-end').value = '';
     $('#manual-notes').value = '';
-    state.entries = [...state.entries, ...[].concat(created)];
     renderLogs();
-  } catch (err) { alert(err.message); }
+  } catch (err) {
+    state.entries = state.entries.filter(e => e !== tmp);
+    renderLogs();
+    alert(err.message);
+  } finally {
+    manualEntryPending = false;
+    controls.forEach(control => { control.disabled = false; });
+  }
 }
 
 // ==== Tasks ====
@@ -5889,7 +6052,7 @@ async function renderTasksView() {
     const doneOpen = showDoneSubs.has(t.id);
     const logsOpen = expandedTasks.has(t.id);
     const notesOpen = notesOpenTasks.has(t.id);
-    html += `<div class="task-card${isActiveTask ? ' active' : ''}${isDone ? ' done' : ''}" data-tid="${t.id}" data-sort-id="${t.id}">
+    html += `<div class="task-card${isActiveTask ? ' active' : ''}${isDone ? ' done' : ''}${t._pending ? ' pending' : ''}" data-tid="${t.id}" data-sort-id="${t.id}"${t._pending ? ' inert' : ''}>
       ${sortHandle_('task-drag', `task:${t.id}`, 'tarea', t.name)}
       <div class="task-head">
         <button class="task-toggle-done" data-id="${t.id}" title="${isDone ? 'Reabrir tarea' : 'Marcar como completada'}" aria-label="${isDone ? 'Reabrir tarea' : 'Marcar como completada'}"><span class="material-icons">${isDone ? 'undo' : 'check'}</span></button>
@@ -6108,14 +6271,33 @@ async function renderTasksView() {
   });
 }
 
+let taskCreationPending = false;
 async function onTaskCreate(e) {
   e.preventDefault();
+  if (taskCreationPending) return;
   const name = $('#task-name').value.trim();
   if (!name) return;
-  const created = await call('createTask', name, $('#task-label').value);
-  $('#task-name').value = '';
-  state.tasks = [...state.tasks, created];
+  const labelId = $('#task-label').value;
+  taskCreationPending = true;
+  const controls = [...$('#task-form').querySelectorAll('input, select, button')];
+  controls.forEach(control => { control.disabled = true; });
+  // Optimista: la tarea aparece ya (inert hasta que el servidor confirme) y se revierte si falla.
+  const tmp = { id: tmpId_(), name, labelId: labelId || '', createdAt: new Date().toISOString(), sortOrder: state.tasks.length, _pending: true };
+  state.tasks = [...state.tasks, tmp];
   refreshAll();
+  try {
+    const created = await call('createTask', name, labelId);
+    state.tasks = state.tasks.map(t => t === tmp ? created : t);
+    $('#task-name').value = '';
+    refreshAll();
+  } catch (err) {
+    state.tasks = state.tasks.filter(t => t !== tmp);
+    refreshAll();
+    toast(err.message, 'warn');
+  } finally {
+    taskCreationPending = false;
+    controls.forEach(control => { control.disabled = false; });
+  }
 }
 
 // ==== Labels (folded into Tasks) ====
