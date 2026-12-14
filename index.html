@@ -1648,13 +1648,47 @@
   .fab-action .fab-log { background: #3949ab; }
   .fab.open .fab-action:nth-child(4) { transition-delay: .12s; }
   .fab.open .fab-action:nth-child(5) { transition-delay: .16s; }
-  .fab-log-form { flex-wrap: wrap; }
-  .fab-log-form label { flex: 1 1 45%; display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--outline); min-width: 0; }
-  .fab-log-form input { width: 100%; min-width: 0; }
-  .fab-log-form #fab-log-notes { flex: 1; }
-  .fab-subs .fab-log-item { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; background: none; border: 0; padding: 3px 6px; border-radius: var(--r-sm); font: inherit; color: inherit; cursor: pointer; }
+  .fab-panel.fab-panel-wide { width: 360px; max-height: min(72vh, 560px); }
+  .fab-opt-hours { font-size: 12px; font-weight: 600; color: var(--primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* Registros: lista agrupada por día */
+  .fab-log-top { position: sticky; top: -6px; z-index: 1; display: flex; align-items: center; gap: 10px; padding: 6px 14px 8px; margin-top: -6px; background: #fff; border-bottom: 1px solid var(--outline-variant); }
+  .fab-log-add { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px 7px 10px; border-radius: 999px; font-size: 13px; }
+  .fab-log-add .material-icons { font-size: 18px; }
+  .fab-log-total { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+  .fab-log-group { padding: 2px 0 4px; }
+  .fab-log-day { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; padding: 8px 14px 4px; font-size: 13px; font-weight: 700; color: var(--on-surface); }
+  .fab-log-day small { font-weight: 500; color: var(--outline); margin-left: 4px; }
+  .fab-log-day > span:last-child { font-size: 12px; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+  .fab-subs li.fab-log-row { gap: 6px; padding: 2px 0; }
+  .fab-subs li.fab-log-row.pending { opacity: .55; pointer-events: none; }
+  .fab-subs .fab-log-item { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: left; background: none; border: 0; padding: 5px 6px; border-radius: var(--r-sm); font: inherit; color: inherit; cursor: pointer; font-weight: 400; }
   .fab-subs .fab-log-item:hover { background: var(--surface-low); }
-  .fab-log-item small { color: var(--outline); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fab-log-range { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .2px; }
+  .fab-log-range sup { font-size: 10px; color: var(--error); margin-left: 2px; }
+  .fab-log-sep { color: var(--outline); margin: 0 4px; font-weight: 400; }
+  .fab-log-item small { color: var(--outline); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+  .fab-log-dur { flex: none; padding: 3px 8px; border-radius: 999px; background: rgba(57,73,171,0.10); color: #283593; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* Registros: formulario de alta en vista aparte */
+  .fab-log-form { display: flex; flex-direction: column; gap: 10px; padding: 8px 14px 12px; }
+  .fab-log-task { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--on-surface-variant); min-width: 0; }
+  .fab-log-task span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fab-log-quick { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fab-log-quick button.fab-log-chip { flex: 1; padding: 6px 4px; white-space: nowrap; border-radius: 999px; font-size: 12px; background: #fff; color: var(--primary); border: 1px solid var(--outline-variant); }
+  .fab-log-quick button.fab-log-chip:hover { border-color: var(--primary); background: var(--surface-low); }
+  .fab-log-quick button.fab-log-chip.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+  .fab-log-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .fab-log-field > span { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--on-surface-variant); }
+  .fab-log-field > span .material-icons { font-size: 16px; color: var(--outline); }
+  .fab-log-field input { width: 100%; min-width: 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .fab-log-preview { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px; border-radius: var(--r-md, 10px); background: rgba(57,73,171,0.08); text-align: center; }
+  .fab-log-preview-dur { font-size: 22px; font-weight: 700; color: #283593; font-variant-numeric: tabular-nums; }
+  .fab-log-preview-range { font-size: 12px; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+  .fab-log-preview.invalid { flex-direction: row; justify-content: center; gap: 6px; background: rgba(198,40,40,0.08); color: var(--error); font-size: 13px; }
+  .fab-log-preview.invalid .material-icons { font-size: 18px; }
+  .fab-log-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .fab-log-actions button { padding: 8px 16px; border-radius: 999px; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+  .fab-log-actions .material-icons { font-size: 18px; }
+  .fab-log-actions button:disabled { opacity: .5; cursor: not-allowed; }
   .fab-subs { list-style: none; margin: 0; padding: 0 14px; font-size: 13px; }
   .fab-subs li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--outline-variant); overflow-wrap: anywhere; }
   .fab-subs li:last-child { border-bottom: 0; }
@@ -3523,6 +3557,7 @@ function openFabPanel(mode) {
   fabState.mode = mode;
   fabState.labelId = undefined;
   fabState.taskId = undefined;
+  fabState.logNew = false;
   setFabOpen(false);
   $('#fab').classList.add('panel-open');
   $('#fab-main').setAttribute('aria-expanded', 'true');
@@ -3540,6 +3575,7 @@ function closeFabPanel() {
   fabState.mode = null;
   fabState.labelId = undefined;
   fabState.taskId = undefined;
+  fabState.logNew = false;
   const fab = $('#fab');
   if (!fab) return;
   fab.classList.remove('panel-open');
@@ -3551,6 +3587,7 @@ function renderFabPanel() {
   const { mode, labelId, taskId, showDone } = fabState;
   if (!mode) return;
   const body = $('#fab-panel-body');
+  $('#fab-panel').classList.toggle('fab-panel-wide', mode === 'log');
   if (mode === 'routine') {
     $('#fab-panel-title').textContent = 'Recurrentes';
     const groups = [
@@ -3577,7 +3614,7 @@ function renderFabPanel() {
   const dot = (lid) => `<span class="fab-dot" style="background:${escapeHtml(lid ? labelColor(lid) : '#9aa0a6')}"></span>`;
   $('#fab-panel-back').setAttribute('aria-label', labelId === undefined ? 'Volver al menú' : taskId !== undefined ? 'Volver a tareas' : 'Volver a etiquetas');
   const doneBtn = $('#fab-panel-done');
-  doneBtn.hidden = mode === 'timer' || labelId === undefined;
+  doneBtn.hidden = mode === 'timer' || labelId === undefined || (mode === 'log' && taskId !== undefined);
   doneBtn.setAttribute('aria-pressed', String(showDone));
   doneBtn.title = showDone ? 'Ocultar completadas' : 'Mostrar completadas';
   doneBtn.setAttribute('aria-label', doneBtn.title);
@@ -3602,19 +3639,61 @@ function renderFabPanel() {
 
   if (mode === 'log' && taskId !== undefined) {
     const t = taskById(taskId);
-    const entries = state.entries.filter(e => e.taskId === taskId && e.endTime)
-      .sort((a, b) => new Date(b.startTime) - new Date(a.startTime)).slice(0, 20);
-    const now = new Date();
-    $('#fab-panel-title').innerHTML = `${dot(labelId)}<span>${escapeHtml(t ? t.name : '')}</span>`;
-    body.innerHTML = `${entries.length
-        ? `<ul class="fab-subs">${entries.map(e => `<li><button type="button" class="fab-log-item" data-edit-entry="${escapeHtml(e.id)}" title="Editar registro"><span>${fmtDate(e.startTime)} · ${fmtTime(e.startTime)}–${fmtTime(e.endTime)} · <b>${fmtHM(Number(e.durationMinutes || 0))}</b></span>${e.notes ? `<small>${escapeHtml(e.notes)}</small>` : ''}</button><button type="button" class="fab-delete" data-delete-entry="${escapeHtml(e.id)}" title="Eliminar registro" aria-label="Eliminar registro"><span class="material-icons">delete</span></button></li>`).join('')}</ul>`
-        : '<div class="fab-empty">Sin registros en el periodo cargado.</div>'}
-      <form class="fab-new fab-log-form" id="fab-log-form">
-        <label>Inicio<input type="datetime-local" id="fab-log-start" required value="${toLocalInput(new Date(now - 30 * 60000))}"></label>
-        <label>Fin<input type="datetime-local" id="fab-log-end" required value="${toLocalInput(now)}"></label>
-        <input id="fab-log-notes" maxlength="500" placeholder="Notas (opcional)" autocomplete="off" aria-label="Notas">
-        <button type="submit" title="Añadir registro" aria-label="Añadir registro"><span class="material-icons">add</span></button>
+    const taskName = escapeHtml(t ? t.name : '');
+    if (fabState.logNew) {
+      const now = new Date();
+      $('#fab-panel-back').setAttribute('aria-label', 'Volver a registros');
+      $('#fab-panel-title').innerHTML = `${dot(labelId)}<span>Nuevo registro</span>`;
+      body.innerHTML = `<form class="fab-log-form" id="fab-log-form">
+        <div class="fab-log-task">${dot(labelId)}<span>${taskName}</span></div>
+        <div class="fab-log-quick" role="group" aria-label="Duración rápida (termina ahora)">
+          ${[15, 30, 60, 120].map(m => `<button type="button" class="fab-log-chip${m === 30 ? ' active' : ''}" data-quick-min="${m}">${m < 60 ? `${m} min` : `${m / 60} h`}</button>`).join('')}
+        </div>
+        <label class="fab-log-field"><span><span class="material-icons">play_circle</span>Inicio</span><input type="datetime-local" id="fab-log-start" required value="${toLocalInput(new Date(now - 30 * 60000))}"></label>
+        <label class="fab-log-field"><span><span class="material-icons">stop_circle</span>Fin</span><input type="datetime-local" id="fab-log-end" required value="${toLocalInput(now)}"></label>
+        <div class="fab-log-preview" id="fab-log-preview" aria-live="polite"></div>
+        <label class="fab-log-field"><span><span class="material-icons">notes</span>Notas</span><input id="fab-log-notes" maxlength="500" placeholder="Opcional" autocomplete="off"></label>
+        <div class="fab-log-actions">
+          <button type="button" class="secondary" data-log-cancel>Cancelar</button>
+          <button type="submit" class="fab-log-save"><span class="material-icons">check</span>Guardar</button>
+        </div>
       </form>`;
+      updateFabLogPreview_();
+      return;
+    }
+    const entries = state.entries.filter(e => e.taskId === taskId && e.endTime)
+      .sort((a, b) => new Date(b.startTime) - new Date(a.startTime)).slice(0, 30);
+    const groups = [];
+    entries.forEach(e => {
+      const key = fmtDate(e.startTime);
+      let g = groups[groups.length - 1];
+      if (!g || g.key !== key) groups.push(g = { key, date: new Date(e.startTime), items: [], total: 0 });
+      g.items.push(e);
+      g.total += Number(e.durationMinutes || 0);
+    });
+    const total = groups.reduce((s, g) => s + g.total, 0);
+    const row = (e) => {
+      const crosses = fmtDate(e.endTime) !== fmtDate(e.startTime);
+      return `<li class="fab-log-row${e._pending ? ' pending' : ''}">
+        <button type="button" class="fab-log-item" data-edit-entry="${escapeHtml(e.id)}" title="Editar registro">
+          <span class="fab-log-range">${fmtTime(e.startTime)}<span class="fab-log-sep">–</span>${fmtTime(e.endTime)}${crosses ? '<sup title="Termina al día siguiente">+1</sup>' : ''}</span>
+          ${e.notes ? `<small>${escapeHtml(e.notes)}</small>` : ''}
+        </button>
+        <span class="fab-log-dur">${fmtHM(Number(e.durationMinutes || 0))}</span>
+        <button type="button" class="fab-delete" data-delete-entry="${escapeHtml(e.id)}" title="Eliminar registro" aria-label="Eliminar registro"><span class="material-icons">delete</span></button>
+      </li>`;
+    };
+    $('#fab-panel-title').innerHTML = `${dot(labelId)}<span>${taskName}</span>`;
+    body.innerHTML = `<div class="fab-log-top">
+        <button type="button" class="fab-log-add" data-log-new><span class="material-icons">add</span>Nuevo registro</button>
+        ${entries.length ? `<span class="fab-log-total" title="Total de los registros mostrados">${fmtHM(total)}</span>` : ''}
+      </div>
+      ${groups.length
+        ? groups.map(g => `<section class="fab-log-group">
+            <h3 class="fab-log-day"><span>${fabDayLabel_(g.date)}</span><span>${fmtHM(g.total)}</span></h3>
+            <ul class="fab-subs">${g.items.map(row).join('')}</ul>
+          </section>`).join('')
+        : '<div class="fab-empty">Sin registros en el periodo cargado.</div>'}`;
     return;
   }
 
@@ -3634,7 +3713,8 @@ function renderFabPanel() {
     body.innerHTML = tasks.length
       ? `<div class="fab-list">${tasks.map(t => {
           const n = mode === 'log' ? state.entries.filter(e => e.taskId === t.id && e.endTime).length : parseSubtasks(t).filter(s => !s.done).length;
-          return `<button type="button" class="fab-opt${isTaskDone_(t) ? ' done' : ''}" data-tid="${escapeHtml(t.id)}"><span class="fab-opt-name">${escapeHtml(t.name)}</span><span class="fab-opt-count">${n}</span><span class="material-icons">chevron_right</span></button>`;
+          const mins = mode === 'log' ? state.entries.filter(e => e.taskId === t.id && e.endTime).reduce((s, e) => s + Number(e.durationMinutes || 0), 0) : 0;
+          return `<button type="button" class="fab-opt${isTaskDone_(t) ? ' done' : ''}" data-tid="${escapeHtml(t.id)}"><span class="fab-opt-name">${escapeHtml(t.name)}</span>${mode === 'log' && n ? `<span class="fab-opt-hours">${fmtHM(mins)}</span>` : ''}<span class="fab-opt-count">${n}</span><span class="material-icons">chevron_right</span></button>`;
         }).join('')}</div>`
       : emptyTasks;
     return;
@@ -3669,6 +3749,38 @@ function renderFabPanel() {
     });
     input.focus();
   }
+}
+
+// "Hoy" / "Ayer" / "Lunes, 14 dic" (con año si no es el actual)
+function fabDayLabel_(d) {
+  const day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const diff = Math.round((today - day) / 86400000);
+  const opts = { weekday: 'long', day: 'numeric', month: 'short' };
+  if (d.getFullYear() !== today.getFullYear()) opts.year = 'numeric';
+  const txt = d.toLocaleDateString('es-ES', opts);
+  if (diff === 0) return `Hoy <small>${escapeHtml(txt)}</small>`;
+  if (diff === 1) return `Ayer <small>${escapeHtml(txt)}</small>`;
+  return escapeHtml(txt.charAt(0).toUpperCase() + txt.slice(1));
+}
+
+function updateFabLogPreview_() {
+  const out = $('#fab-log-preview');
+  if (!out) return;
+  const s = parseLocalInput($('#fab-log-start').value), en = parseLocalInput($('#fab-log-end').value);
+  const save = $('#fab-log-form .fab-log-save');
+  const valid = !isNaN(s) && !isNaN(en) && en > s;
+  if (save) save.disabled = !valid;
+  out.classList.toggle('invalid', !valid);
+  if (!valid) {
+    out.innerHTML = `<span class="material-icons">error_outline</span><span>${isNaN(s) || isNaN(en) ? 'Fecha u hora incompleta' : 'El fin debe ser posterior al inicio'}</span>`;
+    return;
+  }
+  const mins = Math.max(1, Math.round((en - s) / 60000));
+  const sameDay = fmtDate(s) === fmtDate(en);
+  const dayTxt = (d) => d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+  out.innerHTML = `<span class="fab-log-preview-dur">${fmtHM(mins)}</span>
+    <span class="fab-log-preview-range">${escapeHtml(dayTxt(s))} · ${fmtTime(s)} → ${sameDay ? '' : escapeHtml(dayTxt(en)) + ' · '}${fmtTime(en)}</span>`;
 }
 
 async function onFabCreate(e) {
@@ -3718,6 +3830,7 @@ async function onFabLogCreate(e) {
     durationMinutes: Math.max(1, Math.round((endD - startD) / 60000)), source: 'manual', notes,
     createdAt: endD.toISOString(), _pending: true };
   state.entries = [...state.entries, tmp];
+  fabState.logNew = false;
   refreshAll();
   if (fabState.mode === 'log' && fabState.taskId === taskId) renderFabPanel();
   try {
@@ -3755,6 +3868,7 @@ function bindFab() {
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if (fabState.logNew) { fabState.logNew = false; renderFabPanel(); return; }
     if (fabState.mode && fabState.taskId !== undefined) { fabState.taskId = undefined; renderFabPanel(); return; }
     if (fabState.mode && fabState.labelId !== undefined) { fabState.labelId = undefined; renderFabPanel(); return; }
     setFabOpen(false); closeFabPanel();
@@ -3768,12 +3882,26 @@ function bindFab() {
   $('#fab-routine').addEventListener('click', () => openFabPanel('routine'));
   $('#fab-log').addEventListener('click', () => openFabPanel('log'));
   $('#fab-panel-back').addEventListener('click', () => {
+    if (fabState.logNew) { fabState.logNew = false; renderFabPanel(); return; }
     if (fabState.taskId !== undefined) { fabState.taskId = undefined; renderFabPanel(); return; }
     if (fabState.mode === 'routine') { closeFabPanel(); setFabOpen(true); return; }
     if (fabState.labelId === undefined) { setFabOpen(true); return; }
     fabState.labelId = undefined; renderFabPanel();
   });
   $('#fab-panel-body').addEventListener('click', (e) => {
+    if (e.target.closest('[data-log-new]')) { fabState.logNew = true; renderFabPanel(); $('#fab-log-notes')?.focus(); return; }
+    if (e.target.closest('[data-log-cancel]')) { fabState.logNew = false; renderFabPanel(); return; }
+    const quick = e.target.closest('[data-quick-min]');
+    if (quick) {
+      const endIn = $('#fab-log-end');
+      const end = parseLocalInput(endIn.value);
+      const base = isNaN(end) ? new Date() : end;
+      if (isNaN(end)) endIn.value = toLocalInput(base);
+      $('#fab-log-start').value = toLocalInput(new Date(base - Number(quick.dataset.quickMin) * 60000));
+      $$('.fab-log-chip').forEach(c => c.classList.toggle('active', c === quick));
+      updateFabLogPreview_();
+      return;
+    }
     const deleteRoutineButton = e.target.closest('[data-delete-routine]');
     if (deleteRoutineButton) { onFabDeleteRoutine(deleteRoutineButton.dataset.deleteRoutine); return; }
     const deleteTaskButton = e.target.closest('[data-delete-task]');
@@ -3804,6 +3932,11 @@ function bindFab() {
     if (e.target.id === 'fab-new-form') onFabCreate(e);
     if (e.target.id === 'fab-routine-form') onFabRoutineCreate(e);
     if (e.target.id === 'fab-log-form') onFabLogCreate(e);
+  });
+  $('#fab-panel-body').addEventListener('input', (e) => {
+    if (e.target.id !== 'fab-log-start' && e.target.id !== 'fab-log-end') return;
+    $$('.fab-log-chip').forEach(c => c.classList.remove('active'));
+    updateFabLogPreview_();
   });
   $('#fab-panel-body').addEventListener('change', async (e) => {
     if (e.target.classList.contains('fab-routine-check')) {
