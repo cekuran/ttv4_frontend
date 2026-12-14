@@ -1589,7 +1589,7 @@
   .fab.open .fab-main .material-icons, .fab.panel-open .fab-main .material-icons { transform: rotate(45deg); }
   .fab-panel {
     position: absolute; right: 0; bottom: 72px; width: 300px; max-width: calc(100vw - 32px);
-    max-height: min(60vh, 460px); display: flex; flex-direction: column;
+    max-height: min(60vh, 460px, var(--fab-avail, 100vh)); display: flex; flex-direction: column;
     background: #fff; border-radius: 12px; overflow: hidden;
     box-shadow: 0 10px 30px rgba(16,43,138,0.22), 0 3px 8px rgba(16,43,138,0.12);
     transform-origin: bottom right; animation: fab-pop .18s ease;
@@ -1648,7 +1648,14 @@
   .fab-action .fab-log { background: #3949ab; }
   .fab.open .fab-action:nth-child(4) { transition-delay: .12s; }
   .fab.open .fab-action:nth-child(5) { transition-delay: .16s; }
-  .fab-panel.fab-panel-wide { width: 360px; max-height: min(72vh, 560px); }
+  .fab-panel.fab-panel-wide { width: 360px; max-height: min(72vh, 560px, var(--fab-avail, 100vh)); }
+  /* Poca altura (móvil en horizontal, teclado abierto): acciones en fila y panel a la izquierda del botón */
+  .fab.fab-compact { flex-direction: row-reverse; align-items: center; }
+  .fab.fab-compact .fab-actions { flex-direction: row-reverse; align-items: center; gap: 10px; padding: 0; }
+  .fab.fab-compact .fab-action { flex-direction: column-reverse; gap: 4px; transform: translateX(16px) scale(.4); }
+  .fab.fab-compact.open .fab-action { transform: none; }
+  .fab.fab-compact .fab-action-label { font-size: 10px; padding: 2px 6px; }
+  .fab.fab-compact .fab-panel { bottom: 0; right: 68px; max-width: calc(100vw - 100px); }
   .fab-opt-hours { font-size: 12px; font-weight: 600; color: var(--primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
   /* Registros: lista agrupada por día */
   .fab-log-top { position: sticky; top: -6px; z-index: 1; display: flex; align-items: center; gap: 10px; padding: 6px 14px 8px; margin-top: -6px; background: #fff; border-bottom: 1px solid var(--outline-variant); }
@@ -3546,7 +3553,7 @@ const isTaskDone_ = (t) => t.completed === true || String(t.completed || '') ===
 function setFabOpen(open) {
   const fab = $('#fab');
   if (!fab) return;
-  if (open) closeFabPanel();
+  if (open) { closeFabPanel(); fitFab_(); }
   fab.classList.toggle('open', open);
   syncFabBackdrop_();
   $('#fab-main').setAttribute('aria-expanded', String(open || !!fabState.mode));
@@ -3562,8 +3569,23 @@ function openFabPanel(mode) {
   $('#fab').classList.add('panel-open');
   $('#fab-main').setAttribute('aria-expanded', 'true');
   $('#fab-panel').hidden = false;
+  fitFab_();
   syncFabBackdrop_();
   renderFabPanel();
+}
+
+// Ajusta el FAB al hueco real entre la barra superior móvil y el botón: si las acciones no
+// caben en columna pasa a modo compacto (fila + panel a la izquierda) y limita el alto del panel.
+function fitFab_() {
+  const fab = $('#fab');
+  if (!fab) return;
+  const bar = $('.mobile-top');
+  const topLimit = (bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().bottom : 0) + 8;
+  fab.classList.remove('fab-compact');
+  const need = $('#fab-actions').offsetHeight + 14;
+  fab.classList.toggle('fab-compact', $('#fab-main').getBoundingClientRect().top - need < topLimit);
+  const panelBottom = fab.getBoundingClientRect().bottom - (parseFloat(getComputedStyle($('#fab-panel')).bottom) || 0);
+  fab.style.setProperty('--fab-avail', `${Math.max(120, Math.floor(panelBottom - topLimit))}px`);
 }
 
 function syncFabBackdrop_() {
@@ -3855,6 +3877,9 @@ async function onFabDeleteEntry(id) {
 function bindFab() {
   const fab = $('#fab');
   if (!fab) return;
+  const refit = () => { if (fab.classList.contains('open') || fab.classList.contains('panel-open')) fitFab_(); };
+  window.addEventListener('resize', refit);
+  window.visualViewport?.addEventListener('resize', refit);
   $('#fab-main').addEventListener('click', (e) => {
     e.stopPropagation();
     if (fabState.mode) { closeFabPanel(); setFabOpen(false); return; }
