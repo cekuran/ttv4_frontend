@@ -694,6 +694,8 @@
   }
   /* !important: display:flex de .ac-modal gana al [hidden] del UA sin esta regla */
   .ac-modal[hidden] { display: none !important; }
+  /* La confirmación puede abrirse desde otro modal (p. ej. borrar una nota en la sesión activa) */
+  #confirm-modal { z-index: 260; }
   .ac-modal-overlay {
     position: absolute; inset: 0;
     background: rgba(0, 0, 0, 0.5);
@@ -1092,8 +1094,45 @@
   .task-card .subtask-count .material-icons { font-size: 14px; }
   .task-card .subtask-count.all { color: var(--secondary); font-weight: 600; }
   .subtasks { margin-bottom: 10px; cursor: default; }
-  .active-notes { margin-top: 10px; }
+  .active-notes { margin-top: 14px; padding: 10px 12px; text-align: left; background: rgba(255,255,255,0.10); border-radius: var(--r-md); }
   .active-notes[hidden] { display: none; }
+  .task-disclosures { display: flex; flex-wrap: wrap; gap: 0 8px; }
+  .task-notes { margin-top: 10px; padding: 10px 12px; background: var(--surface-low); border-left: 3px solid var(--primary); border-radius: var(--r-md); }
+  .task-notes[hidden] { display: none; }
+  .notes-panel { display: grid; gap: 8px; }
+  .np-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .np-note { background: #fff; color: var(--on-surface); border: 1px solid var(--outline-variant); border-radius: var(--r-md); transition: box-shadow .3s; }
+  .np-note > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 38px; padding: 6px 10px; cursor: pointer; list-style: none; border-radius: var(--r-md); }
+  .np-note > summary::-webkit-details-marker { display: none; }
+  .np-note > summary:hover { background: var(--surface-low); }
+  .np-note > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .np-chev { font-size: 18px; color: var(--outline); transition: transform .15s; }
+  .np-note[open] .np-chev { transform: rotate(90deg); }
+  .np-title { flex: 1 1 8rem; min-width: 0; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+  .np-via { display: inline-flex; align-items: center; gap: 4px; max-width: 12rem; padding: 1px 8px 1px 2px; border-radius: 9999px; background: var(--surface-container); font-size: 11px; white-space: nowrap; }
+  .np-via > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .np-via .kind-badge { width: 16px; height: 16px; font-size: 12px !important; }
+  .np-note time { flex: none; font-size: 11px; color: var(--outline); }
+  .np-content { padding: 0 12px 10px 34px; }
+  .np-content .md-body { margin-top: 0; overflow-x: auto; }
+  .np-actions, .np-foot { display: flex; flex-wrap: wrap; gap: 6px; }
+  .np-actions { margin-top: 8px; }
+  .np-btn { display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px 5px 8px; border: 1px solid var(--outline-variant); border-radius: 9999px; background: #fff; color: var(--primary); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .np-btn .material-icons { font-size: 16px; }
+  .np-btn:hover { background: var(--surface-low); }
+  .np-btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .np-btn.primary:hover { background: var(--primary-container); }
+  .np-btn.danger { color: var(--error); }
+  .np-btn.danger:hover { background: rgba(186,26,26,.08); }
+  .np-empty { margin: 0; font-size: 12px; color: var(--outline); }
+  .np-note.np-hit { animation: np-hit 1.6s ease-out; }
+  @keyframes np-hit { 0%, 60% { box-shadow: 0 0 0 3px rgba(var(--primary-rgb), .45); } 100% { box-shadow: 0 0 0 0 rgba(var(--primary-rgb), 0); } }
+  /* Sobre el color de la etiqueta (tarjeta y modal de la sesión activa) */
+  .notes-panel.on-color .np-note { border-color: transparent; }
+  .notes-panel.on-color .np-empty { color: inherit; opacity: .8; }
+  .notes-panel.on-color .np-foot .np-btn { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.35); color: inherit; }
+  .notes-panel.on-color .np-foot .np-btn:hover { background: rgba(255,255,255,0.26); }
+  @media (pointer: coarse) { .np-btn { min-height: 40px; } .np-note > summary { min-height: 48px; } }
   #task-table-wrap, #notes-list {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
     gap: 14px; align-items: start;
@@ -3056,13 +3095,87 @@ function noteTargets() {
   return targets;
 }
 
+// Botón de notas de un elemento: sin notas abre el editor ya vinculado; con notas las muestra en su panel.
 function noteTargetButton(key, compact = false) {
   const count = notesForTarget(key).length;
   const kind = noteKinds[JSON.parse(key)[0]].toLowerCase();
   const label = count ? `${count} ${count === 1 ? 'nota' : 'notas'}` : 'Notas';
-  return `<button type="button" class="note-action${compact ? ' compact' : ''}" data-note-target="${escapeHtml(key)}"
-    aria-label="${count ? `Ver ${label} de la ${kind}` : `Abrir notas de la ${kind}`}">
-    <span class="material-icons" aria-hidden="true">sticky_note_2</span>${compact ? (count || '') : label}</button>`;
+  const aria = count ? `Ver ${label} de la ${kind}` : `Añadir nota a la ${kind}`;
+  return `<button type="button" class="note-action${compact ? ' compact' : ''}" data-note-open="${escapeHtml(key)}"
+    aria-label="${aria}" title="${aria}">
+    <span class="material-icons" aria-hidden="true">${count ? 'sticky_note_2' : 'note_add'}</span>${compact ? (count || '') : label}</button>`;
+}
+
+// ---- Panel de notas en línea (tarjetas de Tasks y sesión activa) ----
+const openNoteRows = new Set();      // "<clave panel>|<id nota>" desplegadas, sobreviven a re-renders
+const expandedTaskNotes = new Set(); // tareas con el panel de notas abierto
+const noteShortDate = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' });
+
+function noteViaChips(note, key) {
+  const [kind, tid] = JSON.parse(key);
+  if (kind !== 'task') return '';
+  const subs = new Map(parseSubtasks(taskById(tid)).map(st => [String(st.id), st.text]));
+  return note.links.map(link => {
+    const [k, t, sid] = JSON.parse(link);
+    return k === 'subtask' && t === tid && subs.has(sid)
+      ? `<span class="np-via" title="Subtarea: ${escapeHtml(subs.get(sid))}">${kindBadge('subtask')}<span>${escapeHtml(subs.get(sid))}</span></span>` : '';
+  }).join('');
+}
+
+function notesPanelSig(key) {
+  const [, tid] = JSON.parse(key);
+  return JSON.stringify([key, notesForTarget(key).map(n => [n.id, n.updatedAt]), parseSubtasks(taskById(tid)).map(st => [st.id, st.text])]);
+}
+
+function notesPanelHtml(key, { onColor = false } = {}) {
+  const notes = [...notesForTarget(key)].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const kindLabel = noteKinds[JSON.parse(key)[0]].toLowerCase();
+  const rows = notes.map(n => {
+    const rowKey = `${key}|${n.id}`, d = new Date(n.updatedAt), id = escapeHtml(n.id);
+    return `<li><details class="np-note" data-np-row="${escapeHtml(rowKey)}" data-note-links="${escapeHtml(n.links.join('\n'))}"${openNoteRows.has(rowKey) ? ' open' : ''}>
+      <summary><span class="material-icons np-chev" aria-hidden="true">chevron_right</span><span class="np-title">${escapeHtml(n.title)}</span>${noteViaChips(n, key)}${isNaN(d) ? '' : `<time datetime="${escapeHtml(n.updatedAt)}">${escapeHtml(noteShortDate.format(d))}</time>`}</summary>
+      <div class="np-content"><div class="md-body">${mdToHtml(n.body)}</div>
+        <div class="np-actions">
+          <button type="button" class="np-btn" data-edit-note="${id}"><span class="material-icons" aria-hidden="true">edit</span>Editar</button>
+          <button type="button" class="np-btn danger" data-delete-note="${id}"><span class="material-icons" aria-hidden="true">delete</span>Eliminar</button>
+        </div></div></details></li>`;
+  }).join('');
+  return `<div class="notes-panel${onColor ? ' on-color' : ''}" data-notes-panel="${escapeHtml(key)}">
+    ${rows ? `<ul class="np-list">${rows}</ul>` : `<p class="np-empty">Sin notas en esta ${kindLabel}.</p>`}
+    <div class="np-foot">
+      <button type="button" class="np-btn primary" data-add-note="${escapeHtml(key)}"><span class="material-icons" aria-hidden="true">add</span>Añadir nota</button>
+      ${rows ? `<button type="button" class="np-btn" data-note-target="${escapeHtml(key)}"><span class="material-icons" aria-hidden="true">open_in_new</span>Ver en Notas</button>` : ''}
+    </div></div>`;
+}
+
+function openNotesView(key) {
+  notesContext = key;
+  notesSearch = '';
+  $('#notes-search').value = '';
+  $('#timer-details-modal').hidden = true;
+  showView('notes');
+  $('#notes-heading').focus();
+}
+
+// Botón de notas de tarea/subtarea/recurrente: editor si no hay notas; si las hay, abre y resalta el panel más cercano.
+async function revealNotesFor(button, key) {
+  const [kind, tid] = JSON.parse(key);
+  if (!notesForTarget(key).length) { openNoteEditor(null, [key]); return; }
+  let scope = button.closest('.task-card, .active-card');
+  if (scope && scope.classList.contains('task-card')) {
+    if (!expandedTaskNotes.has(tid)) { expandedTaskNotes.add(tid); await renderTasksView(); }
+    scope = $(`#task-table-wrap .task-card[data-tid="${CSS.escape(tid)}"]`);
+  }
+  const panel = scope && scope.querySelector('[data-notes-panel]');
+  if (!panel) { openNotesView(key); return; }
+  const hits = [...panel.querySelectorAll('.np-note')].filter(r => kind === 'task' || r.dataset.noteLinks.split('\n').includes(key));
+  hits.forEach(r => {
+    r.open = true;
+    r.classList.remove('np-hit'); void r.offsetWidth; r.classList.add('np-hit');
+  });
+  const first = hits[0] || panel;
+  first.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  (first.querySelector('summary') || first).focus({ preventScroll: true });
 }
 
 const noteKindIcons = { task: 'task_alt', subtask: 'subdirectory_arrow_right', routine: 'event_repeat' };
@@ -3375,10 +3488,13 @@ async function jumpToNoteTarget(key) {
     taskOpenSubsOnly = false;
     taskTab = isTaskDone_(task) ? 'completed' : 'active';
     if (kind === 'subtask') showDoneSubs.add(id);
+    expandedTaskNotes.add(id);
     await showView('tasks');
   }
   const root = kind === 'routine' ? '#rutinas-board' : '#task-table-wrap';
-  const target = $(`${root} [data-note-target="${CSS.escape(key)}"]`);
+  const target = kind === 'task'
+    ? $(`#task-table-wrap .task-notes-toggle[data-tid="${CSS.escape(JSON.parse(key)[1])}"]`)
+    : $(`${root} [data-note-open="${CSS.escape(key)}"]`);
   if (!target) { toast('El elemento vinculado ya no está disponible', 'warn'); return; }
   target.scrollIntoView({ block: 'center' });
   target.focus({ preventScroll: true });
@@ -3484,18 +3600,19 @@ function bindNotes() {
       setNoteSaving(false);
     }
   };
+  document.addEventListener('toggle', e => {
+    const row = e.target;
+    if (!row.classList || !row.classList.contains('np-note')) return;
+    if (row.open) openNoteRows.add(row.dataset.npRow); else openNoteRows.delete(row.dataset.npRow);
+  }, true);
   document.addEventListener('click', async e => {
-    const button = e.target.closest('[data-note-target], [data-jump-note], [data-edit-note], [data-delete-note]');
+    const button = e.target.closest('[data-note-target], [data-note-open], [data-add-note], [data-jump-note], [data-edit-note], [data-delete-note]');
     if (!button) return;
-    const { noteTarget, jumpNote, editNote, deleteNote } = button.dataset;
-    if (noteTarget) {
-      notesContext = noteTarget;
-      notesSearch = '';
-      $('#notes-search').value = '';
-      $('#timer-details-modal').hidden = true;
-      showView('notes');
-      $('#notes-heading').focus();
-    } else if (jumpNote) await jumpToNoteTarget(jumpNote);
+    const { noteTarget, noteOpen, addNote, jumpNote, editNote, deleteNote } = button.dataset;
+    if (noteTarget) openNotesView(noteTarget);
+    else if (noteOpen) await revealNotesFor(button, noteOpen);
+    else if (addNote) openNoteEditor(null, [addNote]);
+    else if (jumpNote) await jumpToNoteTarget(jumpNote);
     else {
       const note = state.notes.find(n => n.id === (editNote || deleteNote));
       if (!note) { toast('La nota ya no está disponible', 'warn'); return; }
@@ -3506,7 +3623,7 @@ function bindNotes() {
         await call('deleteNote', note.id);
         state.notes = state.notes.filter(n => n.id !== note.id);
         refreshAll();
-        $('#notes-heading').focus();
+        if ($('#view-notes').classList.contains('active')) $('#notes-heading').focus();
         toast('Nota eliminada');
       } catch (err) { toast(err.message, 'warn'); }
       finally { button.disabled = false; }
@@ -6039,11 +6156,12 @@ function renderActiveNotes(host) {
   if (!host) return;
   const task = state.activeTimer && taskById(state.activeTimer.taskId);
   const key = task ? noteKey('task', task.id) : '';
-  const sig = key ? `${key}|${notesForTarget(key).length}` : '';
+  const sig = key ? notesPanelSig(key) : '';
   if (host.dataset.sig === sig) return;
   host.dataset.sig = sig;
   host.hidden = !key;
-  host.innerHTML = key ? noteTargetButton(key) : '';
+  const count = key ? notesForTarget(key).length : 0;
+  host.innerHTML = key ? `<div class="active-subtasks-hdr">Notas${count ? ` · ${count}` : ''}</div>${notesPanelHtml(key, { onColor: true })}` : '';
 }
 
 // ponytail: pinta card/widget con el color de la etiqueta activa; sin etiqueta → gradiente default
@@ -6973,6 +7091,9 @@ async function renderTasksView() {
     const worstDue = ['overdue', 'today', 'soon'].find(st => pendingSubs.some(s => subDueStatus(s) === st));
     const doneOpen = showDoneSubs.has(t.id);
     const logsOpen = expandedTasks.has(t.id);
+    const taskNoteKey = noteKey('task', t.id);
+    const noteCount = notesForTarget(taskNoteKey).length;
+    const notesOpen = expandedTaskNotes.has(t.id);
     html += `<div class="task-card${isActiveTask ? ' active' : ''}${isDone ? ' done' : ''}${t._pending ? ' pending' : ''}" style="--task-accent:${accent}" data-tid="${t.id}" data-sort-id="${t.id}"${t._pending ? ' inert' : ''}>
       ${sortHandle_('task-drag', `task:${t.id}`, 'tarea', t.name)}
       <div class="task-head">
@@ -6999,10 +7120,15 @@ async function renderTasksView() {
           </button>
           <ul class="subtask-list subtask-done-list" id="subtask-done-${t.id}" ${doneOpen ? '' : 'hidden'}>${doneSubs.map(subItem).join('')}</ul>` : ''}
         </div>
-        ${noteTargetButton(noteKey('task', t.id))}
+        <div class="task-disclosures">
+        <button type="button" class="task-disclosure task-notes-toggle" data-tid="${t.id}" aria-expanded="${notesOpen}" aria-controls="task-notes-${t.id}">
+          <span class="material-icons">sticky_note_2</span>Notas<span class="badge">${noteCount}</span><span class="material-icons chev">expand_more</span>
+        </button>
         <button type="button" class="task-disclosure task-logs-toggle" data-tid="${t.id}" aria-expanded="${logsOpen}" aria-controls="task-logs-${t.id}">
           <span class="material-icons">history</span><span class="lbl">${logsOpen ? 'Ocultar registros' : 'Ver registros'}</span><span class="badge">${entries.length}</span><span class="material-icons chev">expand_more</span>
         </button>
+        </div>
+        <div class="task-notes" id="task-notes-${t.id}" ${notesOpen ? '' : 'hidden'}>${notesOpen ? notesPanelHtml(taskNoteKey) : ''}</div>
         <div class="task-logs" id="task-logs-${t.id}" ${logsOpen ? '' : 'hidden'}>
           <div class="task-logs-hdr"><span>Registros de tiempo</span><span>Total ${fmtHM(total)}</span></div>
           <div class="task-entries" id="task-entries-${t.id}"></div>
@@ -7095,6 +7221,15 @@ async function renderTasksView() {
       state.tasks = state.tasks.map(x => x.id === tid ? updated : x);
       refreshAll();
     } catch (e) { toast(e.message, 'warn'); }
+  });
+  $$('#task-table-wrap .task-notes-toggle').forEach(b => b.onclick = () => {
+    const tid = b.dataset.tid;
+    const panel = $(`#task-notes-${tid}`);
+    const open = panel.hidden;
+    if (open) panel.innerHTML = notesPanelHtml(noteKey('task', tid)); // se pinta al abrir: evita renderizar Markdown de tarjetas cerradas
+    panel.hidden = !open;
+    b.setAttribute('aria-expanded', open);
+    if (open) expandedTaskNotes.add(tid); else expandedTaskNotes.delete(tid);
   });
   $$('#task-table-wrap .task-logs-toggle').forEach(b => b.onclick = () => {
     const tid = b.dataset.tid;
