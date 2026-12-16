@@ -122,6 +122,90 @@
   }
   .rutina-month-cell.part { border-color: var(--secondary); color: var(--secondary); background: color-mix(in srgb, var(--secondary) 14%, #fff); }
   .rutina-month-cell.full { background: var(--secondary); border-color: var(--secondary); color: var(--on-secondary); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  /* ponytail: Stats > Custom — atajos de rango (chips) */
+  .stats-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stats-presets[hidden] { display: none; }
+  .preset-chip {
+    padding: 6px 12px; border-radius: 9999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    background: var(--surface-low); color: var(--on-surface-variant); border: 1px solid transparent;
+    min-height: 32px; transition: background .15s, color .15s, border-color .15s;
+  }
+  .preset-chip:hover { border-color: var(--outline-variant); color: var(--primary); }
+  .preset-chip[aria-pressed="true"] { background: var(--primary); color: #fff; }
+  /* ponytail: Stats > Custom — panel de recurrentes del rango: cabecera con selector segmentado */
+  .rmx-panel[hidden] { display: none; }
+  .rmx-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .rmx-head h3 { margin: 0; }
+  .seg-control { display: inline-flex; margin: 0; padding: 3px; gap: 2px; border: 0; border-radius: 9999px; background: var(--surface-low); }
+  .seg-control label { position: relative; cursor: pointer; }
+  .seg-control input { position: absolute; inset: 0; opacity: 0; margin: 0; padding: 0; cursor: pointer; }
+  .seg-control span {
+    display: block; padding: 6px 14px; border-radius: 9999px; font-size: 12px; font-weight: 600;
+    color: var(--on-surface-variant); transition: background .15s, color .15s, box-shadow .15s;
+  }
+  .seg-control input:checked + span { background: #fff; color: var(--primary); box-shadow: var(--shadow-1); }
+  .seg-control input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .rmx-summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .rmx-summary:empty { display: none; }
+  .rmx-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; background: var(--surface-low); font-size: 12px; color: var(--on-surface-variant); }
+  .rmx-pill b { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .rmx-pill .material-icons { font-size: 16px; }
+  /* ponytail: matriz recurrente × periodo. La columna del nombre es sticky y el resto hace scroll horizontal,
+     así un rango largo (p.ej. 26 semanas) sigue siendo legible en móvil sin encoger las celdas. */
+  .rmx-scroll { overflow-x: auto; overscroll-behavior-x: contain; container-type: inline-size; scrollbar-width: thin; border-radius: var(--r-md); }
+  .rmx-scroll:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .rmx { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .rmx th, .rmx td { padding: 4px 3px; }
+  .rmx thead th { font: 600 10px/1.2 'Inter', sans-serif; color: var(--on-surface-variant); text-transform: uppercase; letter-spacing: 0.03em; text-align: center; white-space: nowrap; }
+  .rmx thead th .rmx-sub { display: block; font: 500 9.5px/1.2 'JetBrains Mono', ui-monospace, monospace; text-transform: none; letter-spacing: 0; color: var(--outline); }
+  .rmx .rmx-col { min-width: 42px; }
+  .rmx .is-current { background: var(--surface-low); }
+  .rmx .is-current .rmx-sub, .rmx thead th.is-current { color: var(--secondary); }
+  .rmx .rmx-name {
+    position: sticky; inset-inline-start: 0; z-index: 1; background: #fff; text-align: start;
+    width: 32%; min-width: 150px; max-width: 260px; padding-inline-end: 10px;
+    box-shadow: 8px 0 8px -8px rgba(16,43,138,0.18);
+  }
+  .rmx tbody tr + tr > * { border-top: 1px solid var(--surface-low); }
+  .rmx-label { display: block; font-size: 13px; font-weight: 500; color: var(--on-surface); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+  .rmx-bar { display: block; height: 6px; margin: 5px 0 3px; background: var(--surface-low); border-radius: 9999px; overflow: hidden; }
+  .rmx-bar > i { display: block; height: 100%; border-radius: inherit; transition: width .25s ease; }
+  .rmx-count { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font: 500 11px/1.2 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .rmx-count .streak { display: inline-flex; align-items: center; gap: 1px; color: #c2410c; }
+  .rmx-count .streak .material-icons { font-size: 13px; }
+  .rmx .rutina-month-cell { width: 100%; }
+  /* ponytail: mapa de calor de diarias — columnas = semanas, filas = L..D; la intensidad = diarias hechas ese día */
+  .hm-wrap { margin-bottom: 14px; }
+  .hm-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; font: 600 12px/1.3 'Inter', sans-serif; color: var(--on-surface); }
+  .hm-meta { font-weight: 500; font-size: 11.5px; color: var(--on-surface-variant); }
+  .hm-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 4px; container-type: inline-size; }
+  .hm-scroll:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+  /* ponytail: la celda se ajusta al ancho del contenedor (cqi) entre 11 y 20px; si no cabe, scroll horizontal */
+  .hm-grid {
+    display: grid; gap: 3px; width: max-content;
+    grid-template-columns: 16px repeat(var(--hm-cols), clamp(11px, calc((100cqi - 19px) / var(--hm-cols) - 3px), 20px));
+    grid-template-rows: 14px repeat(7, auto);
+  }
+  .hm-month { grid-row: 1; font: 500 10px/14px 'Inter', sans-serif; color: var(--on-surface-variant); white-space: nowrap; text-transform: capitalize; }
+  .hm-dow { grid-column: 1; font: 500 9.5px/1 'Inter', sans-serif; color: var(--outline); align-self: stretch; display: flex; align-items: center; position: sticky; inset-inline-start: 0; z-index: 1; background: #fff; }
+  .hm-cell { display: block; aspect-ratio: 1; min-width: 11px; border-radius: 3px; background: var(--surface-low); outline: 1px solid rgba(117,118,131,0.12); outline-offset: -1px; }
+  .hm-cell.hm-empty { background: transparent; outline-style: dashed; }
+  .hm-cell.hm-l1 { background: color-mix(in srgb, var(--secondary) 28%, #fff); }
+  .hm-cell.hm-l2 { background: color-mix(in srgb, var(--secondary) 52%, #fff); }
+  .hm-cell.hm-l3 { background: color-mix(in srgb, var(--secondary) 76%, #fff); }
+  .hm-cell.hm-l4 { background: var(--secondary); }
+  .hm-cell.hm-today { outline: 2px solid var(--primary); outline-offset: 0; }
+  .hm-legend { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 6px; font-size: 10.5px; color: var(--on-surface-variant); }
+  .hm-legend .hm-cell { width: 11px; min-width: 11px; }
+  .hm-legend .hm-cell:first-of-type { margin-inline-start: 4px; }
+  .hm-legend .hm-cell:last-of-type { margin-inline-end: 4px; }
+  @container (width < 520px) {
+    .rmx th, .rmx td { padding: 4px 2px; }
+    .rmx .rmx-name { min-width: 96px; max-width: 96px; width: 96px; padding-inline-end: 4px; }
+    .rmx-label { max-width: 96px; font-size: 12.5px; }
+    .rmx .rmx-col { min-width: 26px; }
+  }
   .rutina-card { background: #fff; border: 1px solid var(--outline-variant); border-radius: var(--r-lg); padding: 16px 18px; box-shadow: var(--shadow-1); display: flex; flex-direction: column; gap: 10px; }
   .rutina-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .rutina-card h4 { margin: 0; font: 600 11px/14px 'Inter', sans-serif; color: var(--on-surface-variant); text-transform: uppercase; letter-spacing: 0.04em; }
@@ -907,10 +991,24 @@
   /* === Dashboard widgets === */
   .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
   .stat-grid.stat-grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .stat-grid.stat-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .stat-card { background: #fff; border: 1px solid var(--outline-variant); border-radius: var(--r-lg); padding: 20px; box-shadow: var(--shadow-1); }
   .stat-card .stat-label { font-size: 11px; color: var(--on-surface-variant); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 10px; }
   .stat-card .stat-value { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 26px; font-weight: 700; color: var(--on-surface); line-height: 1.1; font-variant-numeric: tabular-nums; }
   .stat-card .stat-sub   { font-size: 12px; color: var(--outline); margin-top: 6px; }
+  /* ponytail: comparativa con el periodo anterior bajo el valor de la tarjeta */
+  .stat-delta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin-top: 8px; padding: 2px 8px 2px 4px; border-radius: 9999px; font: 600 11.5px/1.4 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
+  .stat-delta .material-icons { font-size: 16px; }
+  .stat-delta > span:last-child { font-weight: 500; opacity: .8; }
+  .stat-delta.up { color: var(--secondary); background: color-mix(in srgb, var(--secondary) 10%, #fff); }
+  .stat-delta.down { color: #b3261e; background: color-mix(in srgb, #b3261e 9%, #fff); }
+  .stat-delta.flat { color: var(--on-surface-variant); background: var(--surface-low); }
+  /* ponytail: View Transitions acotadas a #stats-cards / panel de recurrentes — fundido corto */
+  #stats-cards, #stats-range-rutinas-wrap { view-transition-scope: all; }
+  ::view-transition-group(*) { animation-duration: 220ms; animation-timing-function: cubic-bezier(.2, 0, 0, 1); }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  }
   .active-card { background: linear-gradient(135deg, var(--primary), var(--primary-container)); color: var(--on-primary); border: 0; padding: 22px 24px; border-radius: var(--r-lg); margin-bottom: 20px; display: flex; align-items: center; gap: 18px; box-shadow: var(--shadow-2); }
   .active-card[hidden] { display: none; }
   .active-card .live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--secondary); box-shadow: 0 0 0 4px rgba(0,108,77,0.30); animation: pulse 1.6s ease-in-out infinite; flex-shrink: 0; }
@@ -1590,6 +1688,7 @@
     .stat-grid, .stat-grid.stat-grid-2 { grid-template-columns: 1fr; gap: 12px; }
     #stats-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #stats-cards .stat-card:last-child { grid-column: 1 / -1; }
+    #stats-cards.stat-grid-4 .stat-card:last-child { grid-column: auto; }
     #stats-cards .stat-card { min-width: 0; }
     #stats-cards .stat-value { overflow-wrap: anywhere; }
     /* ponytail: más ancho útil para el SVG de Stats (se dibuja a clientWidth) */
@@ -1610,6 +1709,8 @@
     .filters { flex-direction: column; align-items: stretch; padding: 14px; gap: 10px; }
     .filters label { display: block; font-size: 13px; }
     .filters input, .filters select, .filters button { width: 100%; min-width: 0; }
+    .filters .stats-presets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .filters .stats-presets .preset-chip { width: auto; flex: 1 0 auto; }
     .filters .anchor-nav { display: flex; }
     .filters .anchor-nav input { flex: 1; }
     .filters .anchor-nav .icon-btn { width: auto; }
@@ -2309,6 +2410,12 @@
         </select></label>
         <label id="stats-custom-from-wrap" hidden>From <input type="date" id="stats-from"></label>
         <label id="stats-custom-to-wrap" hidden>To <input type="date" id="stats-to"></label>
+        <div class="stats-presets" id="stats-presets" role="group" aria-label="Rangos rápidos" hidden>
+          <button type="button" class="preset-chip" data-preset-days="7">7 días</button>
+          <button type="button" class="preset-chip" data-preset-days="30">30 días</button>
+          <button type="button" class="preset-chip" data-preset-days="90">90 días</button>
+          <button type="button" class="preset-chip" data-preset-days="year">Este año</button>
+        </div>
         <label id="stats-anchor-wrap">Anchor
           <span class="anchor-nav">
             <button type="button" class="icon-btn" id="stats-prev" aria-label="Anterior" title="Anterior"><span class="material-icons">chevron_left</span></button>
@@ -2339,6 +2446,19 @@
       </div>
       <div class="rutinas-grid" id="stats-month-monthly" style="grid-template-columns:1fr;" hidden></div>
       <div class="rutinas-grid" id="stats-day-rutinas" style="grid-template-columns:1fr;" hidden></div>
+      <div class="panel rmx-panel" id="stats-range-rutinas-wrap" hidden>
+        <div class="rmx-head">
+          <h3 id="stats-range-rutinas-title">Recurrentes del rango</h3>
+          <fieldset class="seg-control" id="stats-range-rutinas-kind">
+            <legend class="sr-only">Tipo de recurrente</legend>
+            <label><input type="radio" name="stats-range-kind" value="daily" checked><span>Diarias</span></label>
+            <label><input type="radio" name="stats-range-kind" value="weekly"><span>Semanales</span></label>
+            <label><input type="radio" name="stats-range-kind" value="monthly"><span>Mensuales</span></label>
+          </fieldset>
+        </div>
+        <div id="stats-range-rutinas-summary" class="rmx-summary"></div>
+        <div id="stats-range-rutinas-list"></div>
+      </div>
     </section>
 
     <!-- ====== Recurrentes ====== -->
@@ -5048,7 +5168,10 @@ function bindGlobal() {
     logsCollapsedAll = !logsCollapsedAll;
     applyLogsFold();
   });
-  ['stats-range','stats-group','stats-anchor','stats-from','stats-to'].forEach(id => $('#'+id).addEventListener('change', renderStats));
+  // ponytail: editar las fechas a mano desactiva el atajo (deja de seguir a "hoy")
+  ['stats-from','stats-to'].forEach(id => $('#'+id).addEventListener('change', () => localStorage.removeItem('tasktime_stats_preset')));
+  const renderStatsAnimated = () => { state.statsAnimate = true; renderStats(); };
+  ['stats-range','stats-group','stats-anchor','stats-from','stats-to'].forEach(id => $('#'+id).addEventListener('change', renderStatsAnimated));
   // ponytail: flechas del anchor — desplazan un día / semana / mes según el rango
   const shiftStatsAnchor = delta => {
     const range = $('#stats-range').value, inp = $('#stats-anchor');
@@ -5057,10 +5180,22 @@ function bindGlobal() {
     if (range === 'month') next.setMonth(next.getMonth() + delta);
     else next.setDate(next.getDate() + delta * (range === 'week' ? 7 : 1));
     inp.value = defaultAnchorValue(range, next);
-    renderStats();
+    renderStatsAnimated();
   };
   $('#stats-prev').addEventListener('click', () => shiftStatsAnchor(-1));
   $('#stats-next').addEventListener('click', () => shiftStatsAnchor(1));
+  $$('#stats-presets .preset-chip').forEach(btn => btn.addEventListener('click', () => {
+    localStorage.setItem('tasktime_stats_preset', btn.dataset.presetDays);
+    renderStatsAnimated();
+  }));
+  const savedKind = localStorage.getItem('tasktime_stats_range_kind');
+  $$('input[name="stats-range-kind"]').forEach(inp => {
+    if (savedKind) inp.checked = inp.value === savedKind;
+    inp.addEventListener('change', () => {
+      localStorage.setItem('tasktime_stats_range_kind', inp.value);
+      if (state.statsRangeBounds) renderStatsRangeRutinas(...state.statsRangeBounds, true);
+    });
+  });
   // ponytail: cierre del modal de detalles de entrada (overlay + botón close)
   $$('#entry-details-modal [data-modal-close]').forEach(el => el.addEventListener('click', () => { $('#entry-details-modal').hidden = true; }));
   $('#entry-details-del').addEventListener('click', onEntryDetailsDelete);
@@ -5413,12 +5548,17 @@ async function renderStatsDayRutinas(day) {
 function statsMonthWeeks_(monthStart) {
   const mStart = new Date(monthStart); mStart.setHours(0,0,0,0);
   const mEnd = new Date(mStart.getFullYear(), mStart.getMonth() + 1, 1);
+  return { mStart, weeks: statsRangeWeeks_(mStart, mEnd) };
+}
+
+// ponytail: semanas lun-dom recortadas a [start, end), con offset respecto a la semana actual y claves de día.
+function statsRangeWeeks_(start, end) {
   const weeks = [];
-  for (let cur = new Date(mStart); cur < mEnd;) {
+  for (let cur = new Date(start); cur < end;) {
     const next = new Date(cur); next.setDate(cur.getDate() + (7 - ((cur.getDay() + 6) % 7)));
-    const end = next < mEnd ? next : mEnd;
-    weeks.push({ start: new Date(cur), end });
-    cur = end;
+    const wEnd = next < end ? next : new Date(end);
+    weeks.push({ start: new Date(cur), end: wEnd });
+    cur = wEnd;
   }
   const curMonday = new Date(); curMonday.setHours(0,0,0,0);
   curMonday.setDate(curMonday.getDate() - ((curMonday.getDay() + 6) % 7));
@@ -5428,7 +5568,7 @@ function statsMonthWeeks_(monthStart) {
     w.n = Math.round((w.end - w.start) / 86400000);
     w.kStart = fmtDailyKey(w.start); w.kEnd = fmtDailyKey(w.end);
   });
-  return { mStart, weeks };
+  return weeks;
 }
 
 async function renderStatsMonthRutinas(monthStart) {
@@ -5580,6 +5720,276 @@ async function renderStatsMonthMonthly(monthStart) {
         <span class="material-icons" style="font-size:20px; color:${x.completed ? 'var(--secondary)' : 'var(--outline)'};">${x.completed ? 'check_box' : 'check_box_outline_blank'}</span>
         <span class="rutina-name" title="${escapeHtml(x.name)}">${escapeHtml(x.name)}</span>
       </li>`).join('')}</ul>`);
+}
+
+// ponytail: Stats > Custom — recurrentes del rango libre. Selector segmentado Diarias / Semanales / Mensuales;
+// sólo se carga el tipo elegido. Columnas: días (rango ≤ 14 días) o semanas para diarias, semanas ISO para
+// semanales y meses para mensuales. Se pinta como tabla con nombre sticky y scroll horizontal.
+
+async function mapLimit_(items, limit, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  const worker = async () => { while (next < items.length) { const i = next++; out[i] = await fn(items[i], i); } };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}
+
+// ponytail: el backend devuelve hasta 60 días desde el lunes de la semana `offset`, así que pedimos bloques de
+// 8 semanas y los partimos en la caché por semana que ya comparten Recurrentes y Stats (menos round-trips).
+async function loadDailyRoutineWeeks_(offsets) {
+  const need = [...new Set(offsets)]
+    .filter(o => o >= 0 && o <= 52 && !Array.isArray(state.routineWeekCache.get(o)))
+    .sort((a, b) => b - a);
+  const chunks = [];
+  while (need.length) {
+    const oldest = need[0];
+    const k = Math.min(8, oldest + 1);
+    chunks.push({ oldest, k });
+    const covered = new Set(Array.from({ length: k }, (_, j) => oldest - j));
+    for (let i = need.length - 1; i >= 0; i--) if (covered.has(need[i])) need.splice(i, 1);
+  }
+  let ok = true;
+  await mapLimit_(chunks, 3, async ({ oldest, k }) => {
+    try {
+      const rows = await call('getDailyRoutineWeekStatus', 7 * k, oldest);
+      const list = Array.isArray(rows) ? rows : [];
+      for (let j = 0; j < k; j++) {
+        const off = oldest - j;
+        if (Array.isArray(state.routineWeekCache.get(off))) continue;
+        state.routineWeekCache.set(off, list.map(r => {
+          const days = (r.days || []).slice(j * 7, j * 7 + 7);
+          return { ...r, days, count: days.filter(d => d.completed).length };
+        }));
+      }
+    } catch (e) { ok = false; }
+  });
+  return ok;
+}
+
+async function loadWeeklyRoutineWeek_(offset) {
+  if (offset === 0) return (state.routineStatus.week || []).map(x => ({ id: String(x.routine.id), name: x.routine.name, completed: !!x.completed }));
+  state.routineWeeklyCache = state.routineWeeklyCache || new Map();
+  let rows = state.routineWeeklyCache.get(offset);
+  if (!rows) {
+    rows = (await call('getWeeklyRoutineWeekStatus', offset)) || [];
+    state.routineWeeklyCache.set(offset, rows);
+  }
+  return rows;
+}
+
+async function loadMonthlyRoutineMonth_(offset) {
+  if (offset === 0) return (state.routineStatus.month || []).map(x => ({ id: String(x.routine.id), name: x.routine.name, completed: !!x.completed }));
+  state.routineMonthlyCache = state.routineMonthlyCache || new Map();
+  let rows = state.routineMonthlyCache.get(offset);
+  if (!rows) {
+    rows = (await call('getMonthlyRoutineMonthStatus', offset)) || [];
+    state.routineMonthlyCache.set(offset, rows);
+  }
+  return rows;
+}
+
+async function renderStatsRangeRutinas(start, end, animate = false) {
+  const wrap = $('#stats-range-rutinas-wrap');
+  const host = $('#stats-range-rutinas-list');
+  const sum = $('#stats-range-rutinas-summary');
+  if (!wrap || !host || !sum) return;
+  if (!start) { wrap.hidden = true; return; }
+  wrap.hidden = false;
+  state.statsRangeBounds = [start, end];
+  const kind = (wrap.querySelector('input[name="stats-range-kind"]:checked') || {}).value || 'daily';
+  const token = state.statsRangeRutinasToken = `${kind}:${start.getTime()}:${end.getTime()}`;
+  const note = msg => vtUpdate_(wrap, animate, () => { sum.innerHTML = ''; host.innerHTML = `<div class="week-rutina-empty">${msg}</div>`; host.dataset.token = ''; });
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
+  if (start >= tomorrow) return note('Rango futuro: sin registros.');
+  if (host.dataset.token !== token) vtUpdate_(wrap, false, () => { sum.innerHTML = ''; host.innerHTML = '<div class="week-rutina-empty">Cargando…</div>'; });
+  const kStart = fmtDailyKey(start), kEnd = fmtDailyKey(end), kToday = fmtDailyKey(today), kTomorrow = fmtDailyKey(tomorrow);
+  const kLimit = kEnd < kTomorrow ? kEnd : kTomorrow; // los días futuros no cuentan
+  const dm = d => `${d.getDate()}/${d.getMonth() + 1}`;
+  const lastDay = w => new Date(w.end.getFullYear(), w.end.getMonth(), w.end.getDate() - 1);
+
+  let model, heat = null;
+  try {
+    if (kind === 'daily') {
+      const weeks = statsRangeWeeks_(start, end);
+      const ok = await loadDailyRoutineWeeks_(weeks.map(w => w.offset));
+      if (state.statsRangeRutinasToken !== token) return;
+      if (!ok) throw new Error('load');
+      const routines = new Map(), doneByDay = new Map();
+      weeks.forEach(w => {
+        const rows = state.routineWeekCache.get(w.offset);
+        (Array.isArray(rows) ? rows : []).forEach(r => {
+          if (!routines.has(r.id)) { routines.set(r.id, r.name); doneByDay.set(r.id, new Map()); }
+          (r.days || []).forEach(d => { if (d.date >= kStart && d.date < kLimit) doneByDay.get(r.id).set(d.date, !!d.completed); });
+        });
+      });
+      const days = [];
+      for (let d = new Date(start); d < end; d.setDate(d.getDate() + 1)) days.push(new Date(d));
+      const dayKeys = days.map(fmtDailyKey).filter(k => k < kLimit);
+      const streaks = new Map([...doneByDay.entries()].map(([id, m]) => {
+        let best = 0, run = 0;
+        dayKeys.forEach(k => { run = m.get(k) ? run + 1 : 0; if (run > best) best = run; });
+        return [id, best];
+      }));
+      if (days.length <= 14) {
+        const dow = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+        model = {
+          type: 'check', streaks,
+          cols: days.map(d => { const k = fmtDailyKey(d); return { top: dow[d.getDay()], sub: dm(d), title: d.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }), current: k === kToday, key: k }; }),
+          cell: (id, c) => { const v = doneByDay.get(id).get(c.key); return v === undefined ? null : { done: v }; }
+        };
+      } else {
+        // ponytail: mapa de calor estilo calendario (columnas = semanas, filas = L..D) con las diarias hechas cada día
+        heat = days.map(d => {
+          const k = fmtDailyKey(d);
+          let done = 0, total = 0;
+          doneByDay.forEach(m => { const v = m.get(k); if (v !== undefined) { total++; if (v) done++; } });
+          return { d, k, done, total };
+        });
+        model = {
+          type: 'count', streaks,
+          cols: weeks.map((w, i) => ({ top: `S${i + 1}`, sub: dm(w.start), title: `Semana ${i + 1}: ${dm(w.start)}–${dm(lastDay(w))}`, current: w.offset === 0, w })),
+          cell: (id, c) => {
+            const m = doneByDay.get(id);
+            let done = 0, total = 0;
+            m.forEach((v, k) => { if (k >= c.w.kStart && k < c.w.kEnd) { total++; if (v) done++; } });
+            return total ? { done, total } : null;
+          }
+        };
+      }
+      model.routines = routines;
+    } else if (kind === 'weekly') {
+      const weeks = statsRangeWeeks_(start, end).filter(w => w.offset >= 0);
+      const rowsByWeek = await mapLimit_(weeks, 4, w => w.offset > 52 ? null : loadWeeklyRoutineWeek_(w.offset));
+      if (state.statsRangeRutinasToken !== token) return;
+      const routines = new Map();
+      rowsByWeek.forEach(rows => (rows || []).forEach(r => { if (!routines.has(r.id)) routines.set(r.id, r.name); }));
+      model = {
+        type: 'check', routines,
+        cols: weeks.map((w, i) => ({ top: `S${i + 1}`, sub: dm(w.start), title: `Semana ${i + 1}: ${dm(w.start)}–${dm(lastDay(w))}`, current: w.offset === 0, rows: rowsByWeek[i] })),
+        cell: (id, c) => { const r = c.rows && c.rows.find(x => x.id === id); return r ? { done: !!r.completed } : null; }
+      };
+    } else {
+      const months = [];
+      const last = new Date(end); last.setDate(last.getDate() - 1);
+      const now = new Date();
+      for (let m = new Date(start.getFullYear(), start.getMonth(), 1); m <= last; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+        const offset = (now.getFullYear() - m.getFullYear()) * 12 + (now.getMonth() - m.getMonth());
+        if (offset >= 0) months.push({ m, offset });
+      }
+      const rowsByMonth = await mapLimit_(months, 4, x => x.offset > 36 ? null : loadMonthlyRoutineMonth_(x.offset));
+      if (state.statsRangeRutinasToken !== token) return;
+      const routines = new Map();
+      rowsByMonth.forEach(rows => (rows || []).forEach(r => { if (!routines.has(r.id)) routines.set(r.id, r.name); }));
+      model = {
+        type: 'check', routines,
+        cols: months.map((x, i) => ({
+          top: x.m.toLocaleDateString('es', { month: 'short' }).replace('.', ''),
+          sub: `'${String(x.m.getFullYear()).slice(2)}`,
+          title: x.m.toLocaleDateString('es', { month: 'long', year: 'numeric' }),
+          current: x.offset === 0, rows: rowsByMonth[i]
+        })),
+        cell: (id, c) => { const r = c.rows && c.rows.find(x => x.id === id); return r ? { done: !!r.completed } : null; }
+      };
+    }
+  } catch (e) {
+    if (state.statsRangeRutinasToken === token) note('No se pudo cargar las recurrentes de este rango.');
+    return;
+  }
+  const kindName = { daily: 'diarias', weekly: 'semanales', monthly: 'mensuales' }[kind];
+  if (!model.routines.size) return note(`No hay recurrentes ${kindName}.`);
+  vtUpdate_(wrap, animate, () => {
+    if (state.statsRangeRutinasToken !== token) return;
+    paintRoutineMatrix_(host, sum, model, kind, heat, kToday);
+    host.dataset.token = token;
+  });
+}
+
+// ponytail: actualiza el DOM de `el` dentro de una View Transition acotada al propio elemento (no bloquea el resto
+// de la página ni tapa la barra inferior fija). Sin soporte → actualización inmediata. El contador descarta
+// callbacks rezagados si mientras tanto hubo otra actualización del mismo elemento.
+function vtUpdate_(el, animate, update) {
+  const seq = el._vtSeq = (el._vtSeq || 0) + 1;
+  const run = () => { if (el._vtSeq === seq) update(); };
+  if (!animate || !('startViewTransition' in Element.prototype)) { run(); return; }
+  el.startViewTransition(run).ready.catch(() => {});
+}
+
+function routineHeatmapHtml_(heat, kToday) {
+  const dowIdx = d => (d.getDay() + 6) % 7;
+  const lead = dowIdx(heat[0].d);
+  const nCols = Math.ceil((lead + heat.length) / 7);
+  const level = c => !c.total ? -1 : c.done === 0 ? 0 : Math.min(4, Math.ceil(c.done * 4 / c.total));
+  let prevMonth = -1;
+  const months = [];
+  const cells = heat.map((c, i) => {
+    const col = Math.floor((lead + i) / 7) + 2;
+    const row = dowIdx(c.d) + 2;
+    if (c.d.getMonth() !== prevMonth && (row === 2 || i === 0)) {
+      prevMonth = c.d.getMonth();
+      months.push(`<span class="hm-month" style="grid-column:${col} / span 3">${escapeHtml(c.d.toLocaleDateString('es', { month: 'short' }).replace('.', ''))}</span>`);
+    }
+    const lv = level(c);
+    const label = `${c.d.toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' })}: ${c.total ? `${c.done}/${c.total}` : 'sin datos'}`;
+    return `<span class="hm-cell${lv < 0 ? ' hm-empty' : ` hm-l${lv}`}${c.k === kToday ? ' hm-today' : ''}" style="grid-column:${col};grid-row:${row}" title="${escapeHtml(label)}"></span>`;
+  }).join('');
+  const dows = ['L', '', 'X', '', 'V', '', ''].map((t, i) => t ? `<span class="hm-dow" style="grid-row:${i + 2}">${t}</span>` : '').join('');
+  const days = heat.filter(c => c.total);
+  const perfect = days.filter(c => c.done === c.total).length;
+  return `<div class="hm-wrap">
+    <div class="hm-head"><span>Mapa de calor</span><span class="hm-meta">${perfect} ${perfect === 1 ? 'día perfecto' : 'días perfectos'} de ${days.length}</span></div>
+    <div class="hm-scroll" tabindex="0" role="img" aria-label="Mapa de calor de recurrentes diarias: ${perfect} días con todas hechas de ${days.length} días con datos">
+      <div class="hm-grid" style="--hm-cols:${nCols}">${months.join('')}${dows}${cells}</div>
+    </div>
+    <div class="hm-legend" aria-hidden="true">Menos<span class="hm-cell hm-l0"></span><span class="hm-cell hm-l1"></span><span class="hm-cell hm-l2"></span><span class="hm-cell hm-l3"></span><span class="hm-cell hm-l4"></span>Más</div>
+  </div>`;
+}
+
+function paintRoutineMatrix_(host, sum, model, kind, heat, kToday) {
+  const { cols, routines, cell, type, streaks } = model;
+  const unit = kind === 'daily' ? 'días' : kind === 'weekly' ? 'semanas' : 'meses';
+  let gDone = 0, gTotal = 0, best = null, bestStreak = null;
+  const body = [...routines.entries()].map(([id, name]) => {
+    let done = 0, total = 0;
+    const cells = cols.map(c => {
+      const v = cell(id, c);
+      const cur = c.current ? ' class="is-current"' : '';
+      if (!v) return `<td${cur}><span class="rutina-month-cell" title="${escapeHtml(c.title)}: sin datos">—</span></td>`;
+      if (type === 'check') {
+        total++; if (v.done) done++;
+        return `<td${cur}><span class="rutina-month-cell ${v.done ? 'full' : ''}" title="${escapeHtml(c.title)}: ${v.done ? 'completada' : 'pendiente'}">${v.done ? '✓' : '·'}</span></td>`;
+      }
+      total += v.total; done += v.done;
+      const col = progColor(Math.round(v.done * 100 / v.total));
+      const sty = v.done === v.total
+        ? `background:${col};border-color:${col};color:#fff;`
+        : `border-color:${col};color:${col};background:color-mix(in srgb, ${col} 14%, #fff);`;
+      return `<td${cur}><span class="rutina-month-cell" style="${sty}" title="${escapeHtml(c.title)}: ${v.done} de ${v.total} días">${v.done}/${v.total}</span></td>`;
+    }).join('');
+    gDone += done; gTotal += total;
+    const pct = total ? Math.round(done * 100 / total) : 0;
+    if (total && (!best || pct > best.pct)) best = { name, pct };
+    const streak = streaks ? streaks.get(id) || 0 : 0;
+    if (streak && (!bestStreak || streak > bestStreak.n)) bestStreak = { name, n: streak };
+    const color = progColor(pct);
+    return `<tr>
+      <th scope="row" class="rmx-name">
+        <span class="rmx-label" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
+        <span class="rmx-bar" aria-hidden="true"><i style="width:${pct}%;background:${color}"></i></span>
+        <span class="rmx-count" style="color:${color}">${done}/${total} · ${pct}%${streak > 1 ? `<span class="streak" title="Racha máxima: ${streak} días seguidos"><span class="material-icons" aria-hidden="true">local_fire_department</span>${streak}</span>` : ''}</span>
+      </th>${cells}</tr>`;
+  }).join('');
+  const gPct = gTotal ? Math.round(gDone * 100 / gTotal) : 0;
+  sum.innerHTML = `
+    <span class="rmx-pill"><span class="material-icons" aria-hidden="true" style="color:${progColor(gPct)}">donut_large</span>Cumplimiento <b style="color:${progColor(gPct)}">${gPct}%</b></span>
+    <span class="rmx-pill"><span class="material-icons" aria-hidden="true">event_available</span><b>${gDone}</b>/<b>${gTotal}</b> ${unit}</span>
+    ${best ? `<span class="rmx-pill" title="${escapeHtml(best.name)}"><span class="material-icons" aria-hidden="true">emoji_events</span>Mejor: ${escapeHtml(best.name.length > 22 ? best.name.slice(0, 21) + '…' : best.name)} · <b>${best.pct}%</b></span>` : ''}
+    ${bestStreak && bestStreak.n > 1 ? `<span class="rmx-pill" title="${escapeHtml(bestStreak.name)}"><span class="material-icons" aria-hidden="true" style="color:#c2410c">local_fire_department</span>Racha máx. <b>${bestStreak.n}</b> días</span>` : ''}`;
+  const head = cols.map(c => `<th scope="col" class="rmx-col${c.current ? ' is-current' : ''}" title="${escapeHtml(c.title)}">${escapeHtml(c.top)}<span class="rmx-sub">${escapeHtml(c.sub)}</span></th>`).join('');
+  host.innerHTML = (heat && heat.length ? routineHeatmapHtml_(heat, kToday) : '') + `<div class="rmx-scroll" tabindex="0" role="region" aria-label="Recurrentes ${kind === 'daily' ? 'diarias' : kind === 'weekly' ? 'semanales' : 'mensuales'} del rango">
+    <table class="rmx"><thead><tr><th scope="col" class="rmx-name">Recurrente</th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  // ponytail: arranca mostrando el periodo más reciente (a la derecha) cuando la tabla/mapa no caben
+  host.querySelectorAll('.rmx-scroll, .hm-scroll').forEach(sc => { sc.scrollLeft = sc.scrollWidth; });
 }
 
 // ponytail: helper — recarga state.routineWeek para la semana que el usuario está viendo.
@@ -7453,10 +7863,16 @@ function renderStats() {
   $('#stats-anchor-wrap').hidden = isCustom;
   $('#stats-custom-from-wrap').hidden = !isCustom;
   $('#stats-custom-to-wrap').hidden = !isCustom;
+  $('#stats-presets').hidden = !isCustom;
 
-  let start, end, customDays = 0;
+  let start, end, customDays = 0, preset = null;
+  const animate = !!state.statsAnimate;
+  state.statsAnimate = false;
   if (isCustom) {
     const from = $('#stats-from'), to = $('#stats-to');
+    // ponytail: atajo activo guardado → se recalcula en cada render, así "30 días" sigue a la fecha de hoy
+    preset = localStorage.getItem('tasktime_stats_preset');
+    if (preset) [from.value, to.value] = statsPresetRange_(preset);
     if (!from.value || !to.value) {
       const t = new Date(), f = new Date(t); f.setDate(f.getDate() - 6);
       if (!from.value) from.value = defaultAnchorValue('day', f);
@@ -7468,6 +7884,7 @@ function renderStats() {
     start = a;
     end = new Date(b); end.setDate(end.getDate() + 1);
     customDays = Math.round((end - start) / 86400000);
+    $$('#stats-presets .preset-chip').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.presetDays === preset)));
   } else {
     const wantType = range === 'day' ? 'date' : range === 'week' ? 'week' : 'month';
     if (anchor.type !== wantType || !anchor.value) setStatsAnchorType(range);
@@ -7496,7 +7913,10 @@ function renderStats() {
   renderStatsMonthRutinas(range === 'month' ? start : null);
   renderStatsMonthWeekly(range === 'month' ? start : null);
   renderStatsMonthMonthly(range === 'month' ? start : null);
+  renderStatsRangeRutinas(isCustom ? start : null, end, animate);
 
+  const minutesIn = (s, e) => state.entries.reduce((acc, x) => { const d = new Date(x.startTime); return d >= s && d < e ? acc + Number(x.durationMinutes || 0) : acc; }, 0);
+  const sessionsIn = (s, e) => state.entries.filter(x => { const d = new Date(x.startTime); return d >= s && d < e; }).length;
   const inRange = state.entries.filter(e => {
     const d = new Date(e.startTime);
     return d >= start && d < end;
@@ -7505,6 +7925,23 @@ function renderStats() {
   // Aggregates
   const totalMin = inRange.reduce((s,e) => s + Number(e.durationMinutes || 0), 0);
   const sessions = inRange.length;
+  // ponytail: media diaria sobre los días ya transcurridos del rango (no penaliza los días futuros)
+  const todayEnd = new Date(); todayEnd.setHours(0,0,0,0); todayEnd.setDate(todayEnd.getDate() + 1);
+  const elapsedDays = Math.max(0, Math.round((Math.min(end, todayEnd) - start) / 86400000));
+  const showAvg = range !== 'day' && elapsedDays > 1;
+  const prev = statsPrevPeriod_(range, start, end, customDays, preset);
+  const deltaHtml = (cur, before) => {
+    if (!prev) return '';
+    const title = `Comparado con ${prev.label}${prev.partial ? ' (mismo tramo transcurrido)' : ''}: ${prev.text}`;
+    if (!before && !cur) return `<div class="stat-delta flat" title="${escapeHtml(title)}"><span class="material-icons" aria-hidden="true">trending_flat</span>Sin cambios <span>vs. ${escapeHtml(prev.label)}</span></div>`;
+    if (!before) return `<div class="stat-delta up" title="${escapeHtml(title)}"><span class="material-icons" aria-hidden="true">trending_up</span>Nuevo <span>vs. ${escapeHtml(prev.label)}</span></div>`;
+    const pct = Math.round((cur - before) * 100 / before);
+    const cls = pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat';
+    const icon = pct > 0 ? 'trending_up' : pct < 0 ? 'trending_down' : 'trending_flat';
+    return `<div class="stat-delta ${cls}" title="${escapeHtml(title)}"><span class="material-icons" aria-hidden="true">${icon}</span>${pct > 0 ? '+' : ''}${pct}% <span>vs. ${escapeHtml(prev.label)}</span></div>`;
+  };
+  const prevMin = prev ? minutesIn(prev.start, prev.end) : 0;
+  const prevSes = prev ? sessionsIn(prev.start, prev.end) : 0;
   const byGroup = new Map();
   inRange.forEach(e => {
     const key = groupBy === 'task'
@@ -7514,12 +7951,43 @@ function renderStats() {
   });
   const top = [...byGroup.entries()].sort((a,b) => b[1]-a[1])[0];
 
-  // 3 stat cards
-  $('#stats-cards').innerHTML = `
-    <div class="stat-card"><div class="stat-label">Total time</div><div class="stat-value">${fmtHM(totalMin)}</div><div class="stat-sub">In range</div></div>
-    <div class="stat-card"><div class="stat-label">Sessions</div><div class="stat-value">${sessions}</div><div class="stat-sub">Entries logged</div></div>
+  // stat cards (+ media diaria cuando el rango abarca varios días)
+  const grid = $('#stats-cards');
+  const cardsHtml = `
+    <div class="stat-card"><div class="stat-label">Total time</div><div class="stat-value">${fmtHM(totalMin)}</div><div class="stat-sub">In range</div>${deltaHtml(totalMin, prevMin)}</div>
+    ${showAvg ? `<div class="stat-card"><div class="stat-label">Media diaria</div><div class="stat-value">${fmtHM(totalMin / elapsedDays)}</div><div class="stat-sub">${elapsedDays} días</div></div>` : ''}
+    <div class="stat-card"><div class="stat-label">Sessions</div><div class="stat-value">${sessions}</div><div class="stat-sub">Entries logged</div>${deltaHtml(sessions, prevSes)}</div>
     <div class="stat-card"><div class="stat-label">Top ${groupBy}</div><div class="stat-value" style="font-size:18px;">${top ? escapeHtml(top[0]) : '—'}</div><div class="stat-sub">${top ? fmtHM(top[1]) : 'no data'}</div></div>
   `;
+  vtUpdate_(grid, animate, () => {
+    grid.classList.toggle('stat-grid-4', showAvg);
+    grid.innerHTML = cardsHtml;
+  });
+}
+
+// ponytail: periodo anterior de igual longitud para la comparativa. Si el periodo actual está en curso se compara
+// sólo el mismo tramo transcurrido (p. ej. lun–mié de esta semana vs. lun–mié de la anterior). Futuro → null.
+function statsPrevPeriod_(range, start, end, customDays, preset) {
+  const now = new Date();
+  if (start > now) return null;
+  let pStart, pEnd, label;
+  if (range === 'day') { pStart = new Date(start); pStart.setDate(pStart.getDate() - 1); pEnd = new Date(start); label = 'día anterior'; }
+  else if (range === 'week') { pStart = new Date(start); pStart.setDate(pStart.getDate() - 7); pEnd = new Date(start); label = 'semana anterior'; }
+  else if (range === 'month') { pStart = new Date(start.getFullYear(), start.getMonth() - 1, 1); pEnd = new Date(start); label = 'mes anterior'; }
+  else if (preset === 'year') { pStart = new Date(start.getFullYear() - 1, 0, 1); pEnd = new Date(start); label = 'año anterior'; }
+  else { pStart = new Date(start); pStart.setDate(pStart.getDate() - customDays); pEnd = new Date(start); label = `${customDays} días previos`; }
+  const partial = now < end;
+  if (partial) pEnd = new Date(Math.min(pEnd, pStart.getTime() + (now - start)));
+  const last = new Date(pEnd.getTime() - 1);
+  const dm = d => d.toLocaleDateString('es', { day: 'numeric', month: 'short' });
+  return { start: pStart, end: pEnd, label, partial, text: fmtDailyKey(pStart) === fmtDailyKey(last) ? dm(pStart) : `${dm(pStart)} – ${dm(last)}` };
+}
+
+// ponytail: Stats > Custom — [from, to] (yyyy-mm-dd) de un atajo: últimos N días o "year" (1 ene → hoy)
+function statsPresetRange_(preset) {
+  const t = new Date();
+  const f = preset === 'year' ? new Date(t.getFullYear(), 0, 1) : new Date(t.getFullYear(), t.getMonth(), t.getDate() - (Number(preset) - 1));
+  return [defaultAnchorValue('day', f), defaultAnchorValue('day', t)];
 }
 
 // ==== Dashboard ====
@@ -8090,6 +8558,12 @@ function renderMonthTimeline(opts) {
   const tblNameW = isMobile ? Math.min(84, W * 0.29) : Math.min(220, W * 0.22);
   const tblTotW = isMobile ? 40 : 72;
   const tblColW = (W - tblNameW - tblTotW) / N;
+  // ponytail: rango libre con muchas semanas en pantalla estrecha → barras verticales y tabla grupo×semana quedan
+  // ilegibles; se cambia a una lista vertical (una fila por semana) + tarjetas por grupo con sparkline.
+  if (customRange && ((N > 8 && W < 700) || tblColW < 30)) {
+    renderRangeTimelineCompact_({ svg, W, weeks, wkRange, weekOf, weekTotals, groups, groupWeekMap, groupSesMap, total: monthTotal, byLabel, groupName, groupColor });
+    return;
+  }
   const ROW_H = 24;
   const tblTop = M.top + CHART_H + 64;
   const H = tblTop + 30 + (groups.length + 1) * ROW_H + 8;
@@ -8242,6 +8716,120 @@ function renderMonthTimeline(opts) {
   boldTxt(8, totalY, 'start', 'Total');
   weeks.forEach((_, w) => boldTxt(colCx(w), totalY, 'middle', fmtCell(weekTotals[w])));
   boldTxt(W - 8, totalY, 'end', fmtCell(monthTotal));
+}
+
+// ponytail: Stats > Custom en pantalla estrecha con muchas semanas — barras HORIZONTALES apiladas (una fila por
+// semana, se lee de arriba abajo sin límite de columnas) con línea de media semanal, y debajo una tarjeta por
+// tarea/etiqueta con total, % y sparkline semanal. Misma interacción: hover/tap resalta, clic abre detalles.
+function renderRangeTimelineCompact_(o) {
+  const { svg, W, weeks, wkRange, weekOf, weekTotals, groups, groupWeekMap, groupSesMap, total, byLabel, groupName, groupColor } = o;
+  const N = weeks.length;
+  const LBL_W = 78, TOT_W = 60, ROW = 32, BAR_H = 14, GROW = 52;
+  const barW = Math.max(40, W - LBL_W - TOT_W);
+  const xs = d3.scaleLinear().domain([0, Math.max(1, ...weekTotals)]).range([0, barW]);
+  const avg = total / N;
+  const nowMid = new Date(); nowMid.setHours(0, 0, 0, 0);
+  const curWeek = weekOf(nowMid);
+  const top1 = 30;
+  const top2 = top1 + N * ROW + 34;
+  const H = top2 + 16 + groups.length * GROW + 4;
+  svg.attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'xMidYMid meet');
+  const g = svg.append('g');
+  const sectionTitle = (y, left, right) => {
+    g.append('text').attr('class', 'tl-row-label').style('display', 'block').style('font-weight', 600)
+      .attr('x', 8).attr('y', y).text(left);
+    g.append('text').attr('class', 'tl-hour-label').attr('x', W - 8).attr('y', y).attr('text-anchor', 'end').text(right);
+  };
+  sectionTitle(16, 'Horas por semana', `Media ${fmtHM(avg)}/sem`);
+
+  const weekTotalEls = [];
+  const rowRects = new Map();
+  let pinned = null;
+  const fmtWk = min => min > 0 ? fmtHM(min) : '—';
+  function applyFocus(key) {
+    g.selectAll('rect.mo-seg').style('opacity', function () { return !key || this.dataset.task === key ? null : 0.2; });
+    const perWeek = key ? (groupWeekMap.get(key) || []) : null;
+    weekTotalEls.forEach((el, i) => {
+      if (key) el.text(fmtWk(perWeek[i] || 0)).style('fill', groupColor(key)).style('font-weight', 700);
+      else el.text(fmtWk(weekTotals[i])).style('fill', null).style('font-weight', null);
+    });
+    rowRects.forEach((r, id) => r.style('fill', id === key ? 'var(--surface-low)' : 'transparent'));
+  }
+
+  weeks.forEach((w, i) => {
+    const ry = top1 + i * ROW;
+    const isCur = i === curWeek;
+    if (isCur) g.append('rect').attr('x', 0).attr('y', ry).attr('width', W).attr('height', ROW).attr('rx', 6).style('fill', 'var(--surface-low)');
+    g.append('text').attr('class', 'tl-hour-label').attr('x', 8).attr('y', ry + 14)
+      .style('font-weight', 600).style('font-size', '11px').style('fill', isCur ? 'var(--secondary)' : 'var(--on-surface)').text(`S${i + 1}`);
+    g.append('text').attr('class', 'tl-hour-label').attr('x', 8).attr('y', ry + 26).style('font-size', '9.5px').text(wkRange(w));
+    const by = ry + (ROW - BAR_H) / 2;
+    g.append('rect').attr('x', LBL_W).attr('y', by).attr('width', barW).attr('height', BAR_H).attr('rx', 4)
+      .style('fill', isCur ? '#fff' : 'var(--surface-low)');
+    let acc = 0;
+    groups.forEach(([gk]) => {
+      const min = (groupWeekMap.get(gk) || [])[i] || 0;
+      if (min <= 0) return;
+      const x0 = LBL_W + xs(acc);
+      acc += min;
+      g.append('rect').attr('class', 'mo-seg tl-bar').attr('data-task', gk)
+        .attr('x', x0).attr('y', by).attr('width', Math.max(1, LBL_W + xs(acc) - x0)).attr('height', BAR_H)
+        .attr('rx', 2).attr('fill', groupColor(gk)).attr('stroke', '#fff').attr('stroke-width', 1)
+        .on('mouseenter', () => applyFocus(gk))
+        .on('mouseleave', () => applyFocus(pinned))
+        .on('click', () => {
+          const lid = byLabel ? (gk || null) : taskLabelId(gk);
+          const ses = groupSesMap.get(gk)[i];
+          openGroupDetails({
+            lid,
+            label: byLabel ? 'Etiqueta' : (lid ? labelName(lid) : 'Tiempo registrado'),
+            name: groupName(gk),
+            minutes: min,
+            meta: `Sem ${i + 1} · ${wkRange(w)} · ${ses} ${ses === 1 ? 'sesión' : 'sesiones'}`
+          });
+        })
+        .append('title').text(`${groupName(gk)} · ${fmtHM(min)}`);
+    });
+    weekTotalEls.push(g.append('text').attr('class', 'tl-row-total')
+      .attr('x', W - 8).attr('y', ry + 20).attr('text-anchor', 'end').text(fmtWk(weekTotals[i])));
+  });
+  if (avg > 0) {
+    const ax = LBL_W + xs(avg);
+    g.append('line').attr('x1', ax).attr('x2', ax).attr('y1', top1 - 4).attr('y2', top1 + N * ROW)
+      .style('stroke', 'var(--primary)').style('stroke-width', 1.25).style('stroke-dasharray', '3 3').style('opacity', 0.55)
+      .style('pointer-events', 'none');
+  }
+
+  sectionTitle(top2, byLabel ? 'Total por etiqueta' : 'Total por tarea', `Total ${fmtHM(total)}`);
+  const sparkX = 24, sparkW = Math.max(40, W - sparkX - 64), sw = sparkW / N;
+  const maxChars = Math.max(6, Math.floor((W - 24 - 90) / 6.6));
+  groups.forEach(([gk, min], gi) => {
+    const ry = top2 + 12 + gi * GROW;
+    const perWeek = groupWeekMap.get(gk) || [];
+    const gmax = Math.max(1, ...perWeek);
+    const pct = total ? Math.round(min * 100 / total) : 0;
+    const rowG = g.append('g').style('cursor', 'pointer')
+      .on('mouseenter', () => applyFocus(gk))
+      .on('mouseleave', () => applyFocus(pinned))
+      .on('click', () => { pinned = pinned === gk ? null : gk; applyFocus(pinned); });
+    rowRects.set(gk, rowG.append('rect').attr('x', 0).attr('y', ry).attr('width', W).attr('height', GROW - 4).attr('rx', 8).style('fill', 'transparent'));
+    rowG.append('circle').attr('cx', 13).attr('cy', ry + 14).attr('r', 5).attr('fill', groupColor(gk));
+    const name = groupName(gk);
+    rowG.append('text').attr('class', 'tl-row-label').style('display', 'block')
+      .attr('x', sparkX).attr('y', ry + 18).text(name.length > maxChars ? name.slice(0, maxChars - 1) + '…' : name)
+      .append('title').text(name);
+    rowG.append('text').attr('class', 'tl-row-total').attr('x', W - 8).attr('y', ry + 18).attr('text-anchor', 'end')
+      .style('font-weight', 700).style('fill', 'var(--on-surface)').text(fmtHM(min));
+    rowG.append('text').attr('class', 'tl-hour-label').attr('x', W - 8).attr('y', ry + 40).attr('text-anchor', 'end').text(`${pct}%`);
+    const baseY = ry + 42, SP_H = 16;
+    perWeek.forEach((v, w) => {
+      const h = v > 0 ? Math.max(2, v / gmax * SP_H) : 1;
+      rowG.append('rect').attr('x', sparkX + w * sw + sw * 0.15).attr('width', Math.max(1.5, sw * 0.7))
+        .attr('y', baseY - h).attr('height', h).attr('rx', Math.min(1.5, sw * 0.2))
+        .attr('fill', v > 0 ? groupColor(gk) : 'var(--outline-variant)').style('opacity', w === curWeek || v <= 0 ? 1 : 0.85)
+        .append('title').text(`Sem ${w + 1} · ${wkRange(weeks[w])} · ${v > 0 ? fmtHM(v) : 'sin registros'}`);
+    });
+  });
 }
 
 // ponytail: vista semanal estilo Google Calendar — eje de horas vertical, 7 columnas (lun..dom)
