@@ -1095,6 +1095,7 @@
   .task-card .subtask-count.all { color: var(--secondary); font-weight: 600; }
   .subtasks { margin-bottom: 10px; cursor: default; }
   .active-notes { margin-top: 14px; padding: 10px 12px; text-align: left; background: rgba(255,255,255,0.10); border-radius: var(--r-md); }
+  .active-notes .active-subtasks-hdr { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.8; font-weight: 600; margin-bottom: 4px; }
   .active-notes[hidden] { display: none; }
   .task-disclosures { display: flex; flex-wrap: wrap; gap: 0 8px; }
   .task-notes { margin-top: 10px; padding: 10px 12px; background: var(--surface-low); border-left: 3px solid var(--primary); border-radius: var(--r-md); }
@@ -1127,11 +1128,39 @@
   .np-empty { margin: 0; font-size: 12px; color: var(--outline); }
   .np-note.np-hit { animation: np-hit 1.6s ease-out; }
   @keyframes np-hit { 0%, 60% { box-shadow: 0 0 0 3px rgba(var(--primary-rgb), .45); } 100% { box-shadow: 0 0 0 0 rgba(var(--primary-rgb), 0); } }
-  /* Sobre el color de la etiqueta (tarjeta y modal de la sesión activa) */
-  .notes-panel.on-color .np-note { border-color: transparent; }
+  /* Sobre el color de la etiqueta (tarjeta y modal de la sesión activa): mismo lenguaje que .active-subtasks —
+     filas transparentes separadas por líneas, texto heredado (blanco) y controles translúcidos. */
+  .notes-panel.on-color { gap: 6px; }
+  .notes-panel.on-color .np-list { gap: 0; }
+  .notes-panel.on-color .np-note { background: transparent; color: inherit; border: 0; border-bottom: 1px solid rgba(255,255,255,0.14); border-radius: 0; }
+  .notes-panel.on-color .np-list > li:last-child .np-note { border-bottom: 0; }
+  .notes-panel.on-color .np-note > summary { padding: 6px 4px; border-radius: var(--r-sm); }
+  .notes-panel.on-color .np-note > summary:hover { background: rgba(255,255,255,0.10); }
+  .notes-panel.on-color .np-note > summary:focus-visible { outline-color: #fff; }
+  .notes-panel.on-color .np-chev, .notes-panel.on-color .np-note time { color: inherit; opacity: .75; }
+  .notes-panel.on-color .np-title { font-size: 14px; font-weight: 500; }
+  .notes-panel.on-color .np-note[open] .np-title { font-weight: 600; }
+  .notes-panel.on-color .np-via { background: rgba(255,255,255,0.16); color: inherit; }
+  .notes-panel.on-color .np-via .kind-badge { background: rgba(255,255,255,0.22); color: inherit; }
+  .notes-panel.on-color .np-content { padding: 0 4px 10px 28px; }
+  .notes-panel.on-color .np-content .md-body {
+    color: inherit; padding: 8px 10px; background: rgba(255,255,255,0.08);
+    border-left: 2px solid rgba(255,255,255,0.4); border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  }
+  .notes-panel.on-color .md-body a { color: inherit; text-decoration: underline; }
+  .notes-panel.on-color .md-body code { background: rgba(255,255,255,0.16); color: inherit; }
+  .notes-panel.on-color .md-body th, .notes-panel.on-color .md-body td { border-color: rgba(255,255,255,0.25); }
+  .notes-panel.on-color .np-btn { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.26); color: inherit; font-weight: 500; }
+  .notes-panel.on-color .np-btn:hover { background: rgba(255,255,255,0.24); }
+  .notes-panel.on-color .np-btn.primary { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.4); font-weight: 600; }
+  .notes-panel.on-color .np-btn.danger:hover { background: rgba(186,26,26,0.45); border-color: transparent; }
+  .notes-panel.on-color .np-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .notes-panel.on-color .np-list + .np-foot { padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.14); }
   .notes-panel.on-color .np-empty { color: inherit; opacity: .8; }
-  .notes-panel.on-color .np-foot .np-btn { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.35); color: inherit; }
-  .notes-panel.on-color .np-foot .np-btn:hover { background: rgba(255,255,255,0.26); }
+  .notes-panel.on-color .np-note.np-hit { animation-name: np-hit-light; }
+  @keyframes np-hit-light { 0%, 60% { background: rgba(255,255,255,0.18); } 100% { background: transparent; } }
+  .active-subtasks .note-action { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.26); color: inherit; }
+  .active-subtasks .note-action:hover { background: rgba(255,255,255,0.24); }
   @media (pointer: coarse) { .np-btn { min-height: 40px; } .np-note > summary { min-height: 48px; } }
   #task-table-wrap, #notes-list {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
