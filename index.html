@@ -1185,18 +1185,80 @@
   .note-action.compact { flex: none; padding: 4px; font-size: 11px; }
   #new-note, #save-note { background: var(--primary); color: white; }
   #note-dialog {
-    box-sizing: border-box; width: min(38rem, calc(100% - 24px)); max-height: calc(100% - 24px);
-    border: 1px solid var(--outline-variant); border-radius: var(--r-lg);
-    padding: clamp(14px, 4vw, 24px); color: var(--on-surface);
+    box-sizing: border-box; width: min(40rem, calc(100% - 24px)); max-height: min(92vh, 900px);
+    padding: 0; border: 0; border-radius: var(--r-xl); color: var(--on-surface); overflow: hidden;
+    box-shadow: 0 24px 60px rgba(var(--primary-rgb), .25);
   }
-  #note-dialog::backdrop { background: rgba(0,0,0,.45); }
-  #note-form { display: grid; gap: 8px; }
-  #note-form label { font-size: 14px; }
-  #note-form textarea { resize: vertical; }
+  #note-dialog[open] { display: flex; animation: note-pop .18s ease-out; }
+  #note-dialog::backdrop { background: rgba(11,28,48,.5); backdrop-filter: blur(2px); }
+  @keyframes note-pop { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+  body:has(#note-dialog[open]) { overflow: hidden; }
+  #note-form { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; }
+  .note-dialog-head {
+    display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px 20px;
+    border-bottom: 1px solid var(--outline-variant); background: #fff;
+  }
+  .note-dialog-head h2 { flex: 1; margin: 0; font-size: 18px; }
+  .note-dialog-icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: var(--surface-container); color: var(--primary); font-size: 20px; }
+  .note-dialog-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 16px; padding: 16px 20px 20px; }
+  .note-field { display: grid; gap: 6px; }
+  .note-field-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  #note-form label { font-size: 13px; font-weight: 600; color: var(--on-surface-variant); }
+  #note-form textarea { resize: vertical; min-height: 7.5rem; }
   #note-form input:not([type="checkbox"]), #note-form textarea {
-    width: 100%; border: 1px solid var(--outline); border-radius: var(--r-sm); padding: 8px; font: inherit; font-size: 1rem;
+    box-sizing: border-box; width: 100%; border: 1px solid var(--outline-variant); border-radius: var(--r-md);
+    padding: 10px 12px; font: inherit; font-size: 1rem; background: #fff; transition: border-color .15s, box-shadow .15s;
   }
-  #note-form fieldset { min-width: 0; padding: 8px; border: 1px solid var(--outline-variant); border-radius: var(--r-sm); }
+  #note-form #note-title { font-size: 17px; font-weight: 600; }
+  #note-form input:not([type="checkbox"]):focus, #note-form textarea:focus { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb), .12); }
+  #note-form [aria-invalid="true"] { border-color: var(--error) !important; box-shadow: 0 0 0 3px rgba(186,26,26,.12) !important; }
+  .note-field-error { margin: 0; min-height: 0; color: var(--error); font-size: 12px; }
+  .note-field-error:empty { display: none; }
+  .note-counter { font-size: 11px; color: var(--outline); font-variant-numeric: tabular-nums; }
+  .note-counter.near { color: #b45309; font-weight: 600; }
+  .note-preview-toggle summary { cursor: pointer; font-size: 13px; color: var(--primary); font-weight: 600; }
+  .note-preview-toggle .md-body { padding: 10px 12px; border: 1px dashed var(--outline-variant); border-radius: var(--r-md); }
+  #note-form fieldset { min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--outline-variant); border-radius: var(--r-md); }
+  .note-dialog-foot { display: grid; gap: 8px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--outline-variant); background: var(--surface); }
+  .note-dialog-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .note-dialog-actions .note-action { min-height: 40px; padding: 8px 16px; border-radius: 9999px; }
+  #save-note .material-icons { font-size: 18px; }
+  #save-note[aria-busy="true"] .material-icons { animation: note-spin .8s linear infinite; }
+  @keyframes note-spin { to { transform: rotate(360deg); } }
+  #save-note:disabled, #cancel-note:disabled { opacity: .6; cursor: progress; }
+  .note-shortcut { margin-right: auto; font-size: 11px; color: var(--outline); }
+  .note-shortcut kbd { padding: 1px 5px; border: 1px solid var(--outline-variant); border-bottom-width: 2px; border-radius: 4px; background: #fff; font: inherit; font-size: 10px; }
+  .note-discard {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px;
+    border-radius: var(--r-md); background: #fff4e5; color: #7a4100; font-size: 13px; font-weight: 500;
+  }
+  .note-discard[hidden] { display: none; }
+  .note-discard > span:nth-child(2) { flex: 1 1 10rem; }
+  .note-discard .material-icons { color: #b45309; font-size: 20px; }
+  .note-action.danger { color: var(--error); border-color: rgba(186,26,26,.4); }
+  .note-action.danger:hover { background: rgba(186,26,26,.08); }
+  .link-picker-count:not(:empty) { display: inline-block; min-width: 18px; margin-left: 4px; padding: 0 6px; border-radius: 9999px; background: var(--primary); color: var(--on-primary); font-size: 11px; line-height: 18px; text-align: center; }
+  .link-picker-optional { margin-left: 6px; font-size: 11px; font-weight: 400; color: var(--outline); }
+  .link-picker-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .link-picker-status { display: inline-flex; padding: 2px; border-radius: 9999px; background: var(--surface-container); }
+  .link-picker-status button {
+    display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 0; border-radius: 9999px;
+    background: none; color: var(--on-surface-variant); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+  }
+  .link-picker-status button .material-icons { font-size: 15px; }
+  .link-picker-status button .count { font-weight: 700; opacity: .7; }
+  .link-picker-status button[aria-pressed="true"] { background: #fff; color: var(--primary); font-weight: 600; box-shadow: var(--shadow-1); }
+  .link-picker-empty button { margin-top: 6px; padding: 0; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+  @media (max-width: 600px) {
+    #note-dialog { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; border-radius: 0; }
+    #note-dialog[open] { animation: note-sheet .22s ease-out; }
+    @keyframes note-sheet { from { transform: translateY(40px); opacity: 0; } }
+    .note-dialog-body { padding: 14px 16px 18px; }
+    .note-dialog-foot { padding-left: 16px; padding-right: 16px; }
+    .note-shortcut { display: none; }
+    .note-dialog-actions .note-action { flex: 1; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { #note-dialog[open] { animation: none; } }
   .link-picker { display: grid; gap: 8px; }
   .link-picker legend { padding: 0 4px; font-size: 14px; font-weight: 600; }
   .link-picker-selected { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1219,7 +1281,7 @@
   }
   .link-picker-search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb), .12); }
   .link-picker-search .material-icons { font-size: 20px; color: var(--outline); }
-  #note-form .link-picker-search input { border: 0; outline: 0; padding: 8px 0; background: transparent; }
+  #note-form .link-picker-search input:not([type="checkbox"]), #note-form .link-picker-search input:not([type="checkbox"]):focus { border: 0; outline: 0; box-shadow: none; padding: 8px 0; background: transparent; border-radius: 0; }
   .link-picker-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
   .link-picker-tabs button {
     display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 9999px;
@@ -1260,7 +1322,8 @@
     .link-picker-hint { display: none; }
     #note-form .note-action { min-height: 48px; }
   }
-  #note-error { color: var(--error); margin: 0; }
+  #note-error { color: var(--error); margin: 0; font-size: 13px; }
+  #note-error:empty { display: none; }
   /* Notas en markdown: botonera + vista previa renderizada */
   .md-toolbar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin: 6px 0 4px; }
   .md-toolbar button { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 26px; padding: 0 6px; border: 1px solid var(--outline-variant); border-radius: var(--r-sm); background: #fff; color: var(--on-surface-variant); cursor: pointer; font-size: 12px; line-height: 1; }
@@ -2718,34 +2781,58 @@
 </div>
 
 <dialog id="note-dialog" aria-labelledby="note-editor-heading">
-  <form id="note-form" method="post" aria-labelledby="note-editor-heading">
-    <h2 id="note-editor-heading">Nueva nota</h2>
-    <label for="note-title">Título (obligatorio)</label>
-    <input id="note-title" name="title" maxlength="160" required autofocus>
-    <label for="note-body">Contenido (obligatorio, admite Markdown)</label>
-    <div id="note-toolbar"></div>
-    <textarea id="note-body" name="body" maxlength="5000" rows="5" required></textarea>
-    <details>
-      <summary>Vista previa</summary>
-      <div class="md-body" id="note-preview"></div>
-    </details>
-    <fieldset class="link-picker">
-      <legend>Vínculos (opcional)</legend>
-      <div class="link-picker-selected" id="note-selected-links" aria-live="polite"></div>
-      <div class="link-picker-search">
-        <span class="material-icons" aria-hidden="true">search</span>
-        <input type="search" id="note-target-search" placeholder="Buscar tarea, subtarea, recurrente o etiqueta"
-          aria-label="Buscar tareas, subtareas o recurrentes" aria-controls="note-target-options" autocomplete="off" enterkeyhint="done">
+  <form id="note-form" method="post" aria-labelledby="note-editor-heading" novalidate>
+    <header class="note-dialog-head">
+      <span class="material-icons note-dialog-icon" aria-hidden="true">sticky_note_2</span>
+      <h2 id="note-editor-heading">Nueva nota</h2>
+      <button type="button" class="icon-btn" id="close-note" aria-label="Cerrar" title="Cerrar (Esc)"><span class="material-icons" aria-hidden="true">close</span></button>
+    </header>
+    <div class="note-dialog-body">
+      <div class="note-field">
+        <label for="note-title">Título</label>
+        <input id="note-title" name="title" maxlength="160" required autocomplete="off" placeholder="Ej.: Ideas para el informe" aria-describedby="note-title-error">
+        <p class="note-field-error" id="note-title-error" aria-live="polite"></p>
       </div>
-      <div class="link-picker-tabs" id="note-target-tabs" role="group" aria-label="Tipo de elemento"></div>
-      <div id="note-target-options" class="link-picker-results"></div>
-      <p class="link-picker-hint">Enter vincula el primer resultado · Esc limpia la búsqueda</p>
-    </fieldset>
-    <p id="note-error" role="alert"></p>
-    <div class="notes-actions">
-      <button type="submit" class="note-action" id="save-note">Guardar nota</button>
-      <button type="button" class="note-action" id="cancel-note">Cancelar</button>
+      <div class="note-field">
+        <div class="note-field-row"><label for="note-body">Contenido</label><span class="note-counter" id="note-body-count" aria-live="off"></span></div>
+        <div id="note-toolbar"></div>
+        <textarea id="note-body" name="body" maxlength="5000" rows="6" required placeholder="Escribe tu nota… admite Markdown" aria-describedby="note-body-error"></textarea>
+        <p class="note-field-error" id="note-body-error" aria-live="polite"></p>
+        <details class="note-preview-toggle">
+          <summary>Vista previa</summary>
+          <div class="md-body" id="note-preview"></div>
+        </details>
+      </div>
+      <fieldset class="link-picker">
+        <legend>Vínculos <span class="link-picker-count" id="note-links-count"></span><span class="link-picker-optional">opcional</span></legend>
+        <div class="link-picker-selected" id="note-selected-links" aria-live="polite"></div>
+        <div class="link-picker-search">
+          <span class="material-icons" aria-hidden="true">search</span>
+          <input type="search" id="note-target-search" placeholder="Buscar tarea, subtarea, recurrente o etiqueta"
+            aria-label="Buscar tareas, subtareas o recurrentes" aria-controls="note-target-options" autocomplete="off" enterkeyhint="done">
+        </div>
+        <div class="link-picker-filters">
+          <div class="link-picker-tabs" id="note-target-tabs" role="group" aria-label="Tipo de elemento"></div>
+          <div class="link-picker-status" id="note-target-status" role="group" aria-label="Estado"></div>
+        </div>
+        <div id="note-target-options" class="link-picker-results"></div>
+        <p class="link-picker-hint">Enter vincula el primer resultado · Esc limpia la búsqueda</p>
+      </fieldset>
     </div>
+    <footer class="note-dialog-foot">
+      <div class="note-discard" id="note-discard" role="alert" hidden>
+        <span class="material-icons" aria-hidden="true">warning_amber</span>
+        <span>Tienes cambios sin guardar.</span>
+        <button type="button" class="note-action" id="keep-editing">Seguir editando</button>
+        <button type="button" class="note-action danger" id="discard-note">Descartar</button>
+      </div>
+      <p id="note-error" role="alert"></p>
+      <div class="note-dialog-actions">
+        <span class="note-shortcut" aria-hidden="true"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> para guardar</span>
+        <button type="button" class="note-action" id="cancel-note">Cancelar</button>
+        <button type="submit" class="note-action" id="save-note"><span class="material-icons" aria-hidden="true">check</span><span class="save-label">Guardar nota</span></button>
+      </div>
+    </footer>
   </form>
 </dialog>
 
@@ -3079,21 +3166,58 @@ function openNoteEditor(note, defaultLinks) {
   $('#note-title').value = note ? note.title : '';
   $('#note-body').value = note ? note.body : '';
   $('#note-error').textContent = '';
+  resetNoteFieldErrors();
+  $('#note-discard').hidden = true;
+  setNoteSaving(false);
   $('#note-preview').parentElement.open = false;
   $('#note-preview').innerHTML = mdToHtml($('#note-body').value);
   const targets = noteTargets();
   linkPicker.items = linkPickerItems();
   linkPicker.selected = new Set(note ? note.links : (defaultLinks || (targets.has(notesContext) ? [notesContext] : [])));
   linkPicker.type = '';
+  linkPicker.status = 'open';
   linkPicker.limit = LINK_PICKER_PAGE;
   $('#note-target-search').value = '';
   renderLinkPicker();
+  updateNoteCounter();
+  noteSnapshot = noteEditorState();
   $('#note-dialog').showModal();
+  $('.note-dialog-body').scrollTop = 0;
+  const focusEl = note ? $('#note-body') : $('#note-title');
+  focusEl.focus();
+  if (note) focusEl.setSelectionRange(focusEl.value.length, focusEl.value.length);
+}
+
+let noteSnapshot = '';
+const noteEditorState = () => JSON.stringify([$('#note-title').value, $('#note-body').value, [...linkPicker.selected].sort()]);
+const noteEditorDirty = () => noteEditorState() !== noteSnapshot;
+
+function updateNoteCounter() {
+  const len = $('#note-body').value.length, max = Number($('#note-body').maxLength) || 5000;
+  const el = $('#note-body-count');
+  el.textContent = `${len.toLocaleString('es')} / ${max.toLocaleString('es')}`;
+  el.classList.toggle('near', len > max * 0.9);
+}
+
+function setNoteFieldError(input, msg) {
+  input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  $('#' + input.getAttribute('aria-describedby')).textContent = msg;
+}
+function resetNoteFieldErrors() { [$('#note-title'), $('#note-body')].forEach(i => setNoteFieldError(i, '')); }
+
+function setNoteSaving(busy) {
+  const submit = $('#save-note');
+  submit.disabled = $('#cancel-note').disabled = $('#close-note').disabled = busy;
+  submit.setAttribute('aria-busy', String(busy));
+  submit.querySelector('.material-icons').textContent = busy ? 'autorenew' : 'check';
+  submit.querySelector('.save-label').textContent = busy ? 'Guardando…' : 'Guardar nota';
 }
 
 // ---- Selector de vínculos del editor de notas ----
 const LINK_PICKER_PAGE = 60;
-const linkPicker = { items: [], selected: new Set(), type: '', limit: LINK_PICKER_PAGE };
+const linkPicker = { items: [], selected: new Set(), type: '', status: 'open', limit: LINK_PICKER_PAGE };
+const LINK_STATUSES = [['open', 'Pendientes', 'radio_button_unchecked'], ['done', 'Completadas', 'check_circle'], ['all', 'Todas', 'filter_list']];
+const statusMatch = (i, status) => status === 'all' || (status === 'done' ? i.done : !i.done);
 const foldText = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
 
 function linkPickerItems() {
@@ -3132,7 +3256,8 @@ function highlightTerms(text, words) {
 }
 
 function renderLinkPicker() {
-  const { items, selected, type } = linkPicker;
+  const { items, selected, type, status } = linkPicker;
+  $('#note-links-count').textContent = selected.size || '';
   const byKey = new Map(items.map(i => [i.key, i]));
   $('#note-selected-links').innerHTML = [...selected].map(key => {
     const item = byKey.get(key), kind = JSON.parse(key)[0];
@@ -3144,8 +3269,12 @@ function renderLinkPicker() {
 
   const words = foldText($('#note-target-search').value).split(/\s+/).filter(Boolean);
   const matches = items.filter(i => words.every(w => i.haystack.includes(w)));
-  const counts = { '': matches.length, task: 0, subtask: 0, routine: 0 };
-  matches.forEach(i => counts[i.kind]++);
+  const inStatus = matches.filter(i => statusMatch(i, status));
+  const counts = { '': inStatus.length, task: 0, subtask: 0, routine: 0 };
+  inStatus.forEach(i => counts[i.kind]++);
+  const inType = matches.filter(i => !type || i.kind === type);
+  $('#note-target-status').innerHTML = LINK_STATUSES.map(([st, label, icon]) => `<button type="button" data-link-status="${st}" aria-pressed="${status === st}">
+    <span class="material-icons" aria-hidden="true">${icon}</span>${label}<span class="count">${inType.filter(i => statusMatch(i, st)).length}</span></button>`).join('');
   $('#note-target-tabs').innerHTML = [['', 'Todos', 'apps'], ['task', 'Tareas', noteKindIcons.task],
     ['subtask', 'Subtareas', noteKindIcons.subtask], ['routine', 'Recurrentes', noteKindIcons.routine]]
     .map(([t, label, icon]) => `<button type="button" data-link-type="${t}" aria-pressed="${type === t}">
@@ -3153,7 +3282,7 @@ function renderLinkPicker() {
 
   // Pendientes primero; al buscar, los que empiezan por el término suben.
   const rank = i => (i.done ? 2 : 0) + (words.length && !foldText(i.name).startsWith(words[0]) ? 1 : 0);
-  const shown = matches.filter(i => !type || i.kind === type)
+  const shown = inType.filter(i => statusMatch(i, status))
     .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, 'es'));
   const visible = shown.slice(0, linkPicker.limit);
   const groups = ['task', 'subtask', 'routine'].map(kind => [kind, visible.filter(i => i.kind === kind)]).filter(([, g]) => g.length);
@@ -3171,7 +3300,14 @@ function renderLinkPicker() {
       </label>`;
     }).join('')}`).join('')
     + (shown.length > visible.length ? `<button type="button" class="link-picker-more" data-link-more>Mostrar ${Math.min(LINK_PICKER_PAGE, shown.length - visible.length)} más de ${shown.length - visible.length}</button>` : '')
-    || `<div class="link-picker-empty">${items.length ? 'Sin resultados para esta búsqueda.' : 'No hay tareas ni recurrentes para vincular.'}</div>`;
+    || `<div class="link-picker-empty">${linkPickerEmptyText(items.length, inType.length, status)}</div>`;
+}
+
+function linkPickerEmptyText(total, hidden, status) {
+  if (!total) return 'No hay tareas ni recurrentes para vincular.';
+  if (!hidden) return 'Sin resultados para esta búsqueda.';
+  const label = status === 'open' ? 'pendientes' : 'completadas';
+  return `No hay elementos ${label} que coincidan, pero hay ${hidden} con otro estado.<br><button type="button" data-link-status="all">Ver todos</button>`;
 }
 
 function bindLinkPicker() {
@@ -3194,16 +3330,31 @@ function bindLinkPicker() {
     const scroll = $('#note-target-options').scrollTop;
     renderLinkPicker();
     $('#note-target-options').scrollTop = scroll;
+    $(`#note-target-options [data-link-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
   };
+  const setStatus = e => {
+    const btn = e.target.closest('[data-link-status]');
+    if (!btn) return false;
+    linkPicker.status = btn.dataset.linkStatus; linkPicker.limit = LINK_PICKER_PAGE;
+    renderLinkPicker();
+    $(`#note-target-status [data-link-status="${linkPicker.status}"]`).focus();
+    return true;
+  };
+  $('#note-target-status').onclick = setStatus;
   $('#note-target-options').onclick = e => {
+    if (setStatus(e)) return;
     if (!e.target.closest('[data-link-more]')) return;
+    const scroll = $('#note-target-options').scrollTop;
     linkPicker.limit += LINK_PICKER_PAGE; renderLinkPicker();
+    $('#note-target-options').scrollTop = scroll;
+    search.focus({ preventScroll: true });
   };
   $('#note-target-tabs').onclick = e => {
     const tab = e.target.closest('[data-link-type]');
     if (!tab) return;
     linkPicker.type = tab.dataset.linkType; linkPicker.limit = LINK_PICKER_PAGE;
     renderLinkPicker();
+    $(`#note-target-tabs [data-link-type="${linkPicker.type}"]`).focus();
   };
   $('#note-selected-links').onclick = e => {
     const btn = e.target.closest('[data-unlink]');
@@ -3265,24 +3416,73 @@ function bindNotes() {
     btn.textContent = expanded ? 'Mostrar menos' : 'Mostrar más';
     btn.setAttribute('aria-expanded', String(expanded));
   });
-  cancel.onclick = () => dialog.close();
-  dialog.oncancel = e => { if (submit.disabled) e.preventDefault(); };
+  const discardBar = $('#note-discard');
+  // Cerrar con cambios sin guardar pide confirmación dentro del propio modal
+  // (showConfirm quedaría debajo: el <dialog> modal vive en la top layer).
+  const requestClose = () => {
+    if (submit.disabled) return;
+    if (!noteEditorDirty()) { dialog.close(); return; }
+    discardBar.hidden = false;
+    $('#keep-editing').focus();
+  };
+  cancel.onclick = requestClose;
+  $('#close-note').onclick = requestClose;
+  $('#keep-editing').onclick = () => { discardBar.hidden = true; $('#note-title').focus(); };
+  $('#discard-note').onclick = () => dialog.close();
+  const onEscape = () => {
+    if (!discardBar.hidden) { discardBar.hidden = true; $('#note-title').focus(); return; }
+    requestClose();
+  };
+  // Esc se gestiona en keydown (no todos los navegadores emiten "cancel" de forma fiable);
+  // "cancel" queda como respaldo (p. ej. botón atrás en Android).
+  // En document (no en el dialog): si un re-render deja el foco en <body>, Esc sigue funcionando.
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !dialog.open) return;
+    e.preventDefault();
+    onEscape();
+  });
+  dialog.oncancel = e => { e.preventDefault(); onEscape(); };
+  let downOnBackdrop = false;
+  dialog.addEventListener('pointerdown', e => { downOnBackdrop = e.target === dialog; });
+  dialog.addEventListener('click', e => {
+    if (e.target === dialog && downOnBackdrop) requestClose();
+    downOnBackdrop = false;
+  });
+  form.addEventListener('input', e => {
+    if (e.target.id === 'note-body') updateNoteCounter();
+    if (e.target.id === 'note-title' || e.target.id === 'note-body') {
+      if (e.target.value.trim()) setNoteFieldError(e.target, '');
+      discardBar.hidden = true;
+    }
+  });
+  form.addEventListener('click', e => { if (e.target.closest('.md-toolbar')) updateNoteCounter(); });
+  form.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); form.requestSubmit(); }
+  });
   form.onsubmit = async e => {
     e.preventDefault();
     if (submit.disabled) return;
-    const data = new FormData(form);
+    const title = $('#note-title'), body = $('#note-body');
+    setNoteFieldError(title, title.value.trim() ? '' : 'Escribe un título para la nota.');
+    setNoteFieldError(body, body.value.trim() ? '' : 'La nota no puede estar vacía.');
+    const invalid = [title, body].find(i => !i.value.trim());
+    if (invalid) { invalid.focus(); return; }
     const id = form.dataset.noteId;
-    submit.disabled = cancel.disabled = true;
+    discardBar.hidden = true;
     $('#note-error').textContent = '';
+    setNoteSaving(true);
     try {
-      const note = await call('saveNote', id, { title: data.get('title'), body: data.get('body'), links: [...linkPicker.selected] });
+      const note = await call('saveNote', id, { title: title.value, body: body.value, links: [...linkPicker.selected] });
       state.notes = [note, ...state.notes.filter(n => n.id !== note.id)];
+      setNoteSaving(false);
       dialog.close();
       refreshAll();
-      $('#notes-heading').focus();
-      toast('Nota guardada');
-    } catch (err) { $('#note-error').textContent = err.message; }
-    finally { submit.disabled = cancel.disabled = false; }
+      if ($('#view-notes').classList.contains('active')) $('#notes-heading').focus();
+      toast(id ? 'Nota actualizada' : 'Nota guardada');
+    } catch (err) {
+      $('#note-error').textContent = err.message;
+      setNoteSaving(false);
+    }
   };
   document.addEventListener('click', async e => {
     const button = e.target.closest('[data-note-target], [data-jump-note], [data-edit-note], [data-delete-note]');
