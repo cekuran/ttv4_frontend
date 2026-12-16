@@ -12,9 +12,9 @@ Tres bloques hermanos dentro de `<body>`:
 
 - **Setup** (`#setup-screen`): primera vez, cuando `ping` responde `ok: false`. Pide el ID de la hoja maestra y las credenciales del admin (`configurarSpreadsheetMaestro`).
 - **Login** (`#login-screen`): se oculta cuando hay un token válido en `localStorage`.
-- **App**: navegación con las vistas `Dashboard`, `Tasks`, `Notas`, `Logs`, `Stats`, `Recurrentes` (rutinas) y `Admin` (solo visible si `rol === 'admin'`). Además existen `Mi cuenta` y `no-hojas` (usuario sin hoja vinculada, a la espera del admin).
+- **App**: navegación con las vistas `Dashboard`, `Tasks`, `Notas`, `Logs`, `Stats`, `Recurrentes` (rutinas) y `Admin` (solo visible si `rol === 'admin'`; en móvil se abre desde el menú del avatar, en escritorio desde la barra lateral o el mismo menú). Además existen `Mi cuenta` y `no-hojas` (usuario sin hoja vinculada, a la espera del admin).
 
-**Tasks** muestra una cuadrícula adaptable: cada tarjeta identifica su etiqueta por nombre y color y mantiene el orden manual. En **Notas** se pueden crear notas Markdown, vincularlas a varios elementos o dejarlas sin vínculos. Los vínculos llevan al elemento correspondiente; los botones de notas de Tasks, Recurrentes y del temporizador activo abren la vista filtrada. Publica primero la versión del backend que incluye `Notes`.
+**Tasks** muestra una cuadrícula adaptable: cada tarjeta identifica su etiqueta por nombre y color y mantiene el orden manual. En **Notas** se pueden crear notas Markdown, vincularlas a varios elementos o dejarlas sin vínculos. La vista tiene buscador (título, contenido y nombre del vínculo), filtros por tipo (tareas, subtareas, recurrentes o sin vínculos) con un selector del elemento concreto, y tarjetas con el color de la etiqueta del vínculo. Los vínculos llevan al elemento correspondiente; los botones de notas de Tasks, Recurrentes y del temporizador activo abren la vista filtrada. El botón flotante incluye la acción **Nota**, que abre el editor y previncula la tarea del timer activo (o el elemento filtrado en Notas). Publica primero la versión del backend que incluye `Notes`.
 
 ## Configuración
 

@@ -1116,10 +1116,50 @@
   #task-table-wrap .subtask-add { flex-wrap: wrap; }
   #task-table-wrap .task-entries, .note-card .md-body, #note-preview { overflow-x: auto; }
   .notes-actions, .note-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  #view-notes > .notes-actions { margin-bottom: 14px; }
-  .note-card { min-width: 0; padding: 16px; margin: 0; }
-  .note-card h2 { font-size: 17px; overflow-wrap: anywhere; }
-  .note-card .note-links { margin: 12px 0; overflow-wrap: anywhere; font-size: 13px; }
+  .notes-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .notes-search {
+    flex: 1 1 16rem; display: flex; align-items: center; gap: 6px; padding: 0 10px; min-height: 40px;
+    border: 1px solid var(--outline-variant); border-radius: 9999px; background: #fff;
+  }
+  .notes-search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(0,0,0,.04); }
+  .notes-search .material-icons { font-size: 20px; color: var(--outline); }
+  .notes-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; padding: 8px 0; }
+  .notes-toolbar #new-note { min-height: 40px; border-radius: 9999px; padding: 6px 16px 6px 12px; border-color: var(--primary); }
+  .notes-type-chips { margin-bottom: 10px; }
+  .notes-type-chips .chip-filter .material-icons { font-size: 16px; }
+  .notes-target-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; color: var(--on-surface-variant); }
+  .notes-target-filter[hidden] { display: none; }
+  .notes-target-filter select { flex: 0 1 26rem; min-width: 0; padding: 7px 8px; border: 1px solid var(--outline-variant); border-radius: var(--r-sm); background: #fff; font: inherit; font-size: 13px; }
+  .notes-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; margin-bottom: 12px; font-size: 13px; color: var(--on-surface-variant); }
+  .notes-summary #all-notes { padding: 4px 10px; border-radius: 9999px; }
+  .note-card {
+    display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 14px 16px; margin: 0;
+    border-left: 4px solid var(--note-accent, var(--outline-variant)); transition: box-shadow .15s;
+  }
+  .note-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+  .note-card-head { display: flex; align-items: flex-start; gap: 6px; }
+  .note-card h2 { flex: 1; min-width: 0; margin: 2px 0 0; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+  .note-card-tools { display: flex; flex: none; gap: 2px; }
+  .note-card-tools .icon-btn .material-icons { font-size: 18px; }
+  .note-card-tools [data-delete-note]:hover { color: var(--error); }
+  .note-card time { font-size: 11px; color: var(--outline); }
+  .note-card .note-body { margin-top: 0; max-height: 11rem; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+  .note-card .note-body.short, .note-card .note-body.expanded { max-height: none; overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .note-expand { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--primary); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .note-expand[hidden] { display: none; }
+  .note-card .note-links { margin: 0; padding-top: 8px; border-top: 1px solid var(--outline-variant); overflow-wrap: anywhere; font-size: 12px; gap: 6px; }
+  .note-link {
+    display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 3px 10px 3px 6px;
+    border: 1px solid var(--outline-variant); border-radius: 9999px; background: var(--surface-low, #f5f5f5);
+    color: var(--on-surface); font: inherit; font-size: 12px; cursor: pointer; text-align: left;
+  }
+  .note-link:hover { border-color: var(--primary); color: var(--primary); }
+  .note-link .material-icons { flex: none; font-size: 15px; color: var(--link-color, var(--outline)); }
+  .note-link > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .note-link.missing { cursor: default; color: var(--outline); border-style: dashed; background: transparent; }
+  .note-links .note-unlinked { color: var(--outline); font-style: italic; }
+  .notes-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .notes-empty .material-icons { font-size: 40px; color: var(--outline-variant); }
   .note-action {
     display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px;
     border: 1px solid var(--outline-variant); border-radius: var(--r-sm); background: #fff;
@@ -1343,7 +1383,7 @@
     .user-menu { right: 16px; }
     body { font-size: 15px; }
     .sidebar { display: none; }
-    main { margin-left: 0; padding: 76px 20px 96px; max-width: 100%; }
+    main { margin-left: 0; padding: 76px 20px 116px; max-width: 100%; }
     .view-header h1 { font-size: 24px; line-height: 1.2; }
     .view-header p  { font-size: 13px; }
     .stat-grid, .stat-grid.stat-grid-2 { grid-template-columns: 1fr; gap: 12px; }
@@ -1429,20 +1469,41 @@
     .activity-panel .row .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
     .format-toggle { width: 100%; }
     .format-toggle button { flex: 1; font-size: 13px; padding: 8px 16px; }
+    /* Barra flotante tipo "glass"; la pestaña activa sube su icono a una burbuja con degradado. */
     .bottom-nav {
-      display: flex !important; position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(255,255,255,0.92);
-      backdrop-filter: saturate(180%) blur(12px);
-      -webkit-backdrop-filter: saturate(180%) blur(12px);
-      border-top: 1px solid var(--outline-variant);
-      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-      overflow-x: auto; gap: 0; z-index: 100;
-      box-shadow: 0 -4px 16px rgba(16,43,138,0.10);
+      display: flex !important; position: fixed; z-index: 100;
+      left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
+      max-width: 560px; margin: 0 auto; padding: 6px; gap: 2px;
+      background: rgba(255,255,255,0.86);
+      backdrop-filter: saturate(180%) blur(16px);
+      -webkit-backdrop-filter: saturate(180%) blur(16px);
+      border: 1px solid rgba(255,255,255,0.9); border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(16,43,138,0.16), 0 2px 6px rgba(16,43,138,0.06);
     }
-    .bottom-nav .nav-item { flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; font-size: 11px; flex: 1 0 auto; border-radius: var(--r-md); }
-    .bottom-nav .nav-item .material-icons { font-size: 22px; line-height: 1; }
-    .bottom-nav .nav-item.active { color: var(--primary); }
-
+    /* .nav-item hereda width:100% del sidebar: aquí se anula para que las pestañas repartan el ancho. */
+    .bottom-nav .nav-item {
+      flex: 1 1 0; width: auto; min-width: 0; min-height: 54px;
+      flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
+      padding: 4px 2px 3px; font-size: 11px; line-height: 1.2; border-radius: 16px;
+      background: none; color: var(--on-surface-variant); -webkit-tap-highlight-color: transparent;
+    }
+    .bottom-nav .nav-item.hidden { display: none; }
+    .bottom-nav .nav-item:hover { background: none; color: var(--primary); }
+    .bottom-nav .nav-item .material-icons {
+      display: flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; font-size: 23px; border-radius: 50%;
+      transition: transform .28s cubic-bezier(.34,1.56,.64,1), width .2s, height .2s, background .2s, box-shadow .2s, color .2s;
+    }
+    .bottom-nav .nav-item.active { background: none; color: var(--primary); font-weight: 700; }
+    .bottom-nav .nav-item.active .material-icons {
+      width: 46px; height: 46px; margin: -8px 0; font-size: 24px; color: var(--on-primary);
+      background: linear-gradient(135deg, var(--primary-container) 0%, var(--primary) 100%);
+      transform: translateY(-20px);
+      box-shadow: 0 0 0 5px #fff, 0 8px 18px rgba(var(--primary-rgb), 0.35);
+    }
+    .bottom-nav .nav-item:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+    .bottom-nav .nav-label { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (prefers-reduced-motion: reduce) { .bottom-nav .nav-item .material-icons { transition: none; } }
     /* === Admin view — tabs become horizontally scrollable, tables stack on mobile === */
     .ac-tabs { margin-bottom: 16px; }
     .ac-tab { padding: 10px 12px; font-size: 13px; }
@@ -1545,7 +1606,7 @@
   }
   /* === Small phones (≤480px) — Stitch 360px viewport (iPhone SE-ish) === */
   @media (max-width: 480px) {
-    main { padding: 16px 16px 92px; }
+    main { padding: 16px 16px 112px; }
     .view-header h1 { font-size: 22px; }
     .stat-card .stat-value { font-size: 22px; }
     #stats-cards .stat-card { padding: 14px; }
@@ -1679,8 +1740,10 @@
   .fab-action .fab-subtask { background: #7b1fa2; }
   .fab-action .fab-routine { background: #00897b; }
   .fab-action .fab-log { background: #3949ab; }
+  .fab-action .fab-note { background: #c2185b; }
   .fab.open .fab-action:nth-child(4) { transition-delay: .12s; }
   .fab.open .fab-action:nth-child(5) { transition-delay: .16s; }
+  .fab.open .fab-action:nth-child(6) { transition-delay: .2s; }
   .fab-panel.fab-panel-wide { width: 360px; max-height: min(72vh, 560px, var(--fab-avail, 100vh)); }
   /* Poca altura (móvil en horizontal, teclado abierto): acciones en fila y panel a la izquierda del botón */
   .fab.fab-compact { flex-direction: row-reverse; align-items: center; }
@@ -1745,7 +1808,7 @@
   .subtask-inline-input { flex: 1; min-width: 0; padding: 3px 6px; font: inherit; font-size: 13px; border: 1px solid var(--primary); border-radius: var(--r-sm); outline: none; background: #fff; color: #111; }
   .active-subtasks .icon-btn { color: inherit; }
   @media (max-width: 1280px) {
-    .fab { right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); }
+    .fab { right: 16px; bottom: calc(100px + env(safe-area-inset-bottom)); }
   }
 
   /* === Clock dial: botón junto a cada datetime-local + selector de hora con esfera === */
@@ -1980,10 +2043,21 @@
         <h1 id="notes-heading" tabindex="-1">Notas</h1>
         <p>Guarda ideas y vincúlalas con tareas, subtareas o recurrentes.</p>
       </div>
-      <div class="notes-actions">
+      <div class="notes-toolbar">
+        <label class="notes-search">
+          <span class="material-icons" aria-hidden="true">search</span>
+          <input type="search" id="notes-search" placeholder="Buscar por título, contenido o vínculo" aria-label="Buscar notas" autocomplete="off">
+        </label>
         <button type="button" class="note-action" id="new-note"><span class="material-icons" aria-hidden="true">add</span>Nueva nota</button>
-        <span id="notes-context"></span>
-        <button type="button" class="note-action" id="all-notes" hidden>Ver todas</button>
+      </div>
+      <div class="chip-row notes-type-chips" id="notes-type-chips" role="group" aria-label="Filtrar notas por tipo de vínculo"></div>
+      <div class="notes-target-filter" id="notes-target-filter" hidden>
+        <label for="notes-target-select" id="notes-target-label">Tarea</label>
+        <select id="notes-target-select"></select>
+      </div>
+      <div class="notes-summary">
+        <span id="notes-context" aria-live="polite"></span>
+        <button type="button" class="note-action" id="all-notes" hidden><span class="material-icons" aria-hidden="true">filter_alt_off</span>Quitar filtros</button>
       </div>
       <div id="notes-list"></div>
     </section>
@@ -2178,14 +2252,13 @@
     </section>
   </main>
 
-  <nav class="bottom-nav">
-    <button class="nav-item active" data-view="dashboard"><span class="material-icons">dashboard</span>Dashboard</button>
-    <button class="nav-item" data-view="tasks"><span class="material-icons">checklist</span>Tasks</button>
-    <button class="nav-item" data-view="notes"><span class="material-icons" aria-hidden="true">sticky_note_2</span>Notas</button>
-    <button class="nav-item" data-view="logs"><span class="material-icons">history</span>Logs</button>
-    <button class="nav-item" data-view="stats"><span class="material-icons">bar_chart</span>Stats</button>
-    <button class="nav-item" data-view="routines"><span class="material-icons">rule</span>Recurrentes</button>
-    <button class="nav-item hidden" data-view="admin" id="nav-admin-mobile"><span class="material-icons">admin_panel_settings</span>Admin</button>
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button class="nav-item active" data-view="dashboard"><span class="material-icons" aria-hidden="true">dashboard</span><span class="nav-label">Dashboard</span></button>
+    <button class="nav-item" data-view="tasks"><span class="material-icons" aria-hidden="true">checklist</span><span class="nav-label">Tasks</span></button>
+    <button class="nav-item" data-view="notes"><span class="material-icons" aria-hidden="true">sticky_note_2</span><span class="nav-label">Notas</span></button>
+    <button class="nav-item" data-view="logs"><span class="material-icons" aria-hidden="true">history</span><span class="nav-label">Logs</span></button>
+    <button class="nav-item" data-view="stats"><span class="material-icons" aria-hidden="true">bar_chart</span><span class="nav-label">Stats</span></button>
+    <button class="nav-item" data-view="routines"><span class="material-icons" aria-hidden="true">rule</span><span class="nav-label">Recurrentes</span></button>
   </nav>
 
   <!-- Top bar (sólo mobile) con avatar que abre el dropdown de usuario -->
@@ -2234,6 +2307,10 @@
         <span class="fab-action-label" id="fab-log-label">Registro</span>
         <button type="button" class="fab-log" id="fab-log" aria-labelledby="fab-log-label" tabindex="-1"><span class="material-icons">more_time</span></button>
       </li>
+      <li class="fab-action">
+        <span class="fab-action-label" id="fab-note-label">Nota</span>
+        <button type="button" class="fab-note" id="fab-note" aria-labelledby="fab-note-label" tabindex="-1"><span class="material-icons">sticky_note_2</span></button>
+      </li>
     </ul>
   </div>
 
@@ -2245,6 +2322,9 @@
     </div>
     <button class="user-menu-item" id="mobile-account-btn" role="menuitem">
       <span class="material-icons">account_circle</span>Mi cuenta
+    </button>
+    <button class="user-menu-item hidden" id="menu-admin-btn" role="menuitem">
+      <span class="material-icons" aria-hidden="true">admin_panel_settings</span>Admin
     </button>
     <button class="user-menu-item" id="mobile-logout-btn" role="menuitem">
       <span class="material-icons">logout</span>Cerrar sesión
@@ -2822,30 +2902,97 @@ function noteTargetButton(key, compact = false) {
     <span class="material-icons" aria-hidden="true">sticky_note_2</span>${compact ? (count || '') : label}</button>`;
 }
 
-function renderNotesView() {
-  const targets = noteTargets();
-  const notes = notesContext ? notesForTarget(notesContext) : state.notes;
-  const contextLabel = targets.get(notesContext);
-  $('#notes-context').textContent = contextLabel
-    ? contextLabel + (JSON.parse(notesContext)[0] === 'task' ? ' · Incluye sus subtareas' : '')
-    : (notesContext ? 'Vínculo no disponible' : '');
-  $('#all-notes').hidden = !notesContext;
-  const list = $('#notes-list');
-  list.innerHTML = [...notes].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(note => `
-    <article class="panel note-card">
-      <h2>${escapeHtml(note.title)}</h2>
-      <div class="md-body">${mdToHtml(note.body)}</div>
-      <div class="note-links" aria-label="Vínculos">${note.links.map(key => targets.has(key)
-        ? `<button type="button" class="note-action" data-jump-note="${escapeHtml(key)}">${escapeHtml(targets.get(key))}</button>`
-        : `<span>${noteKinds[JSON.parse(key)[0]]} eliminada o no disponible</span>`).join('') || '<span>Sin vínculos</span>'}</div>
-      <div class="notes-actions">
-        <button type="button" class="note-action" data-edit-note="${escapeHtml(note.id)}">Editar nota</button>
-        <button type="button" class="note-action" data-delete-note="${escapeHtml(note.id)}">Eliminar nota</button>
-      </div>
-    </article>`).join('') || `<div class="empty">${notesContext ? 'No hay notas vinculadas. Crea una nota para este elemento.' : 'Todavía no hay notas. Crea la primera.'}</div>`;
+const noteKindIcons = { task: 'task_alt', subtask: 'checklist', routine: 'event_repeat' };
+const noteTypeFilters = [
+  { type: '', label: 'Todas', icon: 'notes' },
+  { type: 'task', label: 'Tareas', icon: noteKindIcons.task },
+  { type: 'subtask', label: 'Subtareas', icon: noteKindIcons.subtask },
+  { type: 'routine', label: 'Recurrentes', icon: noteKindIcons.routine },
+  { type: 'none', label: 'Sin vínculos', icon: 'link_off' }
+];
+let notesType = '', notesSearch = '';
+const noteLinkKind = key => JSON.parse(key)[0];
+
+function noteTargetColor(key) {
+  const [kind, id] = JSON.parse(key);
+  const item = kind === 'routine' ? state.routines.find(r => String(r.id) === id) : taskById(id);
+  const label = item && item.labelId ? labelById(item.labelId) : null;
+  return label ? label.color : '';
 }
 
-function openNoteEditor(note) {
+const noteMatchesType = (note, type) => !type
+  || (type === 'none' ? !note.links.length : note.links.some(k => noteLinkKind(k) === type));
+
+function renderNotesView() {
+  const targets = noteTargets();
+  const shortLabel = key => (targets.get(key) || '').replace(`${noteKinds[noteLinkKind(key)]}: `, '');
+  if (notesContext) notesType = noteLinkKind(notesContext);
+
+  $('#notes-type-chips').innerHTML = noteTypeFilters.map(f => {
+    const count = state.notes.filter(n => noteMatchesType(n, f.type)).length;
+    return `<button type="button" class="chip-filter${notesType === f.type ? ' active' : ''}" data-notes-type="${f.type}" aria-pressed="${notesType === f.type}">
+      <span class="material-icons" aria-hidden="true">${f.icon}</span>${f.label}<span class="count">${count}</span></button>`;
+  }).join('');
+
+  const showTarget = notesType && notesType !== 'none';
+  $('#notes-target-filter').hidden = !showTarget;
+  if (showTarget) {
+    const options = [...targets.keys()]
+      .filter(k => noteLinkKind(k) === notesType && (k === notesContext || notesForTarget(k).length))
+      .map(k => [k, shortLabel(k), notesForTarget(k).length])
+      .sort((a, b) => a[1].localeCompare(b[1], 'es'));
+    if (notesContext && !targets.has(notesContext)) options.unshift([notesContext, 'Elemento no disponible', notesForTarget(notesContext).length]);
+    $('#notes-target-label').textContent = noteKinds[notesType];
+    $('#notes-target-select').innerHTML = `<option value="">Todas las ${noteTypeFilters.find(f => f.type === notesType).label.toLowerCase()}</option>`
+      + options.map(([k, label, n]) => `<option value="${escapeHtml(k)}"${k === notesContext ? ' selected' : ''}>${escapeHtml(label)} (${n})</option>`).join('');
+  }
+
+  const term = notesSearch.trim().toLocaleLowerCase();
+  const notes = (notesContext ? notesForTarget(notesContext) : state.notes.filter(n => noteMatchesType(n, notesType)))
+    .filter(n => !term || [n.title, n.body, ...n.links.map(shortLabel)].join('\n').toLocaleLowerCase().includes(term))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+
+  const filtered = !!(notesType || notesContext || term);
+  const parts = [`${notes.length} ${notes.length === 1 ? 'nota' : 'notas'}`];
+  if (notesContext) parts.push(targets.has(notesContext) ? `vinculadas a «${shortLabel(notesContext)}»` : 'vínculo no disponible');
+  if (notesContext && notesType === 'task') parts.push('incluye sus subtareas');
+  $('#notes-context').textContent = parts.join(' · ');
+  $('#all-notes').hidden = !filtered;
+
+  const dateFmt = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const list = $('#notes-list');
+  list.innerHTML = notes.map(note => {
+    const accent = note.links.map(noteTargetColor).find(Boolean);
+    const updated = new Date(note.updatedAt);
+    return `<article class="panel note-card"${accent ? ` style="--note-accent:${escapeHtml(accent)}"` : ''}>
+      <header class="note-card-head">
+        <h2>${escapeHtml(note.title)}</h2>
+        <div class="note-card-tools">
+          <button type="button" class="icon-btn" data-edit-note="${escapeHtml(note.id)}" title="Editar nota" aria-label="Editar nota ${escapeHtml(note.title)}"><span class="material-icons" aria-hidden="true">edit</span></button>
+          <button type="button" class="icon-btn" data-delete-note="${escapeHtml(note.id)}" title="Eliminar nota" aria-label="Eliminar nota ${escapeHtml(note.title)}"><span class="material-icons" aria-hidden="true">delete</span></button>
+        </div>
+      </header>
+      ${isNaN(updated) ? '' : `<time datetime="${escapeHtml(note.updatedAt)}">Actualizada ${escapeHtml(dateFmt.format(updated))}</time>`}
+      <div class="md-body note-body">${mdToHtml(note.body)}</div>
+      <button type="button" class="note-expand" data-note-expand aria-expanded="false" hidden>Mostrar más</button>
+      <div class="note-links" aria-label="Vínculos">${note.links.map(key => {
+        const kind = noteLinkKind(key);
+        const icon = `<span class="material-icons" aria-hidden="true">${noteKindIcons[kind]}</span>`;
+        if (!targets.has(key)) return `<span class="note-link missing">${icon}<span>${noteKinds[kind]} eliminada o no disponible</span></span>`;
+        const color = noteTargetColor(key);
+        return `<button type="button" class="note-link" data-jump-note="${escapeHtml(key)}" title="Ir a ${escapeHtml(targets.get(key))}"${color ? ` style="--link-color:${escapeHtml(color)}"` : ''}>${icon}<span>${escapeHtml(shortLabel(key))}</span></button>`;
+      }).join('') || '<span class="note-unlinked">Sin vínculos</span>'}</div>
+    </article>`;
+  }).join('') || `<div class="empty notes-empty"><span class="material-icons" aria-hidden="true">sticky_note_2</span>${
+    filtered ? 'Ninguna nota coincide con los filtros.' : 'Todavía no hay notas. Crea la primera.'}</div>`;
+
+  list.querySelectorAll('.note-body').forEach(body => {
+    const overflowing = body.scrollHeight > body.clientHeight + 4;
+    body.classList.toggle('short', !overflowing);
+    body.nextElementSibling.hidden = !overflowing;
+  });
+}
+function openNoteEditor(note, defaultLinks) {
   const form = $('#note-form');
   form.reset();
   form.dataset.noteId = note ? note.id : '';
@@ -2856,7 +3003,7 @@ function openNoteEditor(note) {
   $('#note-preview').parentElement.open = false;
   $('#note-preview').innerHTML = mdToHtml($('#note-body').value);
   const targets = noteTargets();
-  const selected = new Set(note ? note.links : (targets.has(notesContext) ? [notesContext] : []));
+  const selected = new Set(note ? note.links : (defaultLinks || (targets.has(notesContext) ? [notesContext] : [])));
   selected.forEach(key => {
     if (!targets.has(key)) targets.set(key, `${noteKinds[JSON.parse(key)[0]]} eliminada o no disponible`);
   });
@@ -2901,7 +3048,28 @@ function bindNotes() {
     });
   };
   $('#new-note').onclick = () => openNoteEditor();
-  $('#all-notes').onclick = () => { notesContext = ''; renderNotesView(); $('#notes-heading').focus(); };
+  $('#all-notes').onclick = () => {
+    notesContext = notesType = notesSearch = '';
+    $('#notes-search').value = '';
+    renderNotesView();
+    $('#notes-heading').focus();
+  };
+  $('#notes-search').oninput = e => { notesSearch = e.target.value; renderNotesView(); };
+  $('#notes-type-chips').onclick = e => {
+    const chip = e.target.closest('[data-notes-type]');
+    if (!chip) return;
+    notesType = chip.dataset.notesType;
+    notesContext = '';
+    renderNotesView();
+  };
+  $('#notes-target-select').onchange = e => { notesContext = e.target.value; renderNotesView(); };
+  $('#notes-list').addEventListener('click', e => {
+    const btn = e.target.closest('[data-note-expand]');
+    if (!btn) return;
+    const expanded = btn.previousElementSibling.classList.toggle('expanded');
+    btn.textContent = expanded ? 'Mostrar menos' : 'Mostrar más';
+    btn.setAttribute('aria-expanded', String(expanded));
+  });
   cancel.onclick = () => dialog.close();
   dialog.oncancel = e => { if (submit.disabled) e.preventDefault(); };
   form.onsubmit = async e => {
@@ -2927,6 +3095,8 @@ function bindNotes() {
     const { noteTarget, jumpNote, editNote, deleteNote } = button.dataset;
     if (noteTarget) {
       notesContext = noteTarget;
+      notesSearch = '';
+      $('#notes-search').value = '';
       $('#timer-details-modal').hidden = true;
       showView('notes');
       $('#notes-heading').focus();
@@ -3429,7 +3599,7 @@ async function startApp(boot) {
   // ponytail: reset de todos los nav-items — por si el usuario volvió a tener hoja tras un reload
   $$('.sidebar .nav-item, .bottom-nav .nav-item').forEach(b => b.classList.remove('hidden'));
   $('#nav-admin').classList.toggle('hidden', !isAdmin);
-  $('#nav-admin-mobile').classList.toggle('hidden', !isAdmin);
+  $('#menu-admin-btn').classList.toggle('hidden', !isAdmin);
 
     notesContext = '';
     Object.assign(state, {
@@ -3473,7 +3643,7 @@ async function startApp(boot) {
     if (boot.sin_hojas) {
       // ponytail: sin hoja → vaciar nav y enseñar aviso (no toast, no dashboard vacío)
       if (isAdmin) {
-        $$('.sidebar .nav-item:not(#nav-admin), .bottom-nav .nav-item:not(#nav-admin-mobile)').forEach(b => b.classList.add('hidden'));
+        $$('.sidebar .nav-item:not(#nav-admin), .bottom-nav .nav-item').forEach(b => b.classList.add('hidden'));
         showView('admin');
       } else {
         $$('.sidebar .nav-item, .bottom-nav .nav-item').forEach(b => b.classList.add('hidden'));
@@ -3689,6 +3859,11 @@ function bindMobileMenu() {
     showView('account');
   });
   }
+  $('#menu-admin-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    close();
+    showView('admin');
+  });
 }
 
 function showFatal(e) {
@@ -3699,7 +3874,7 @@ function toast(msg, kind) {
   // ponytail: native CSS toast — no lib, no portal, lives 3s then dies
   const el = document.createElement('div');
   el.textContent = msg;
-  el.style.cssText = `position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:${kind==='warn'?'#fff3cd':'#d4edda'}; color:#222; padding:10px 16px; border-radius:8px; box-shadow:var(--shadow-2); z-index:200; font-size:13px; max-width:90%;`;
+  el.style.cssText = `position:fixed; bottom:calc(108px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:${kind==='warn'?'#fff3cd':'#d4edda'}; color:#222; padding:10px 16px; border-radius:8px; box-shadow:var(--shadow-2); z-index:200; font-size:13px; max-width:90%;`;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 3000);
 }
@@ -3719,7 +3894,11 @@ function togglePw(btn) {
 
 function bindNav() {
   $$('.nav-item').forEach(b => b.addEventListener('click', () => {
-    if (b.dataset.view === 'notes') notesContext = '';
+    if (b.dataset.view === 'notes') {
+      notesContext = notesType = notesSearch = '';
+      const search = $('#notes-search');
+      if (search) search.value = '';
+    }
     showView(b.dataset.view);
   }));
 }
@@ -3739,7 +3918,11 @@ function showView(name) {
   // ponytail: guarda de rol — un usuario no-admin no puede aterrizar en 'admin'
   // por ninguna vía (nav, estado heredado). Se redirige a dashboard.
   if (name === 'admin' && (readSession() || {}).rol !== 'admin') name = 'dashboard';
-  $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  $$('.nav-item').forEach(b => {
+    const on = b.dataset.view === name;
+    b.classList.toggle('active', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
   $$('.view').forEach(v => v.classList.toggle('active', v.id === `view-${name}`));
   return renderView_(name);
 }
@@ -4104,6 +4287,16 @@ function bindFab() {
   $('#fab-subtask').addEventListener('click', () => openFabPanel('subtask'));
   $('#fab-routine').addEventListener('click', () => openFabPanel('routine'));
   $('#fab-log').addEventListener('click', () => openFabPanel('log'));
+  $('#fab-note').addEventListener('click', () => {
+    setFabOpen(false);
+    closeFabPanel();
+    // Preselecciona la tarea del timer activo, o el filtro abierto en Notas.
+    const onNotes = $('#view-notes').classList.contains('active');
+    const links = state.activeTimer && taskById(state.activeTimer.taskId)
+      ? [noteKey('task', state.activeTimer.taskId)]
+      : (onNotes && notesContext ? [notesContext] : []);
+    openNoteEditor(null, links);
+  });
   $('#fab-panel-back').addEventListener('click', () => {
     if (fabState.logNew) { fabState.logNew = false; renderFabPanel(); return; }
     if (fabState.taskId !== undefined) { fabState.taskId = undefined; renderFabPanel(); return; }
