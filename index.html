@@ -180,20 +180,25 @@
      (≥ 720px) se pone al lado el desglose por día de la semana. Con pocas semanas (mes) las celdas crecen y
      muestran el número de día. */
   .hm-wrap { container: hm / inline-size; margin-bottom: 16px; }
+  .dash-heat:not(:empty) { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--surface-low); }
+  .dash-heat .hm-wrap { margin-bottom: 0; }
   .hm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; font: 600 12px/1.3 'Inter', sans-serif; color: var(--on-surface); }
   .hm-meta { font-weight: 500; font-size: 11.5px; color: var(--on-surface-variant); }
   .hm-meta b { color: var(--on-surface); }
-  .hm-body { --hm-avail: 100cqi; display: grid; gap: 14px 28px; }
+  .hm-body { display: grid; gap: 14px 24px; }
   .hm-main { min-width: 0; }
   .hm-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding: 2px 2px 4px; }
   .hm-scroll:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+  /* ponytail: las semanas se reparten todo el ancho disponible (1fr) con un mínimo legible de 11px; si no caben
+     (año en móvil) el grid desborda y .hm-scroll hace scroll horizontal. Modo grande (≤ 26 semanas): celdas
+     rectangulares de alto fijo tipo calendario para no crecer en vertical al ensancharse. */
   .hm-grid {
-    --hm-max: 20px;
-    display: grid; gap: 3px; width: max-content;
-    grid-template-columns: 16px repeat(var(--hm-cols), clamp(11px, calc((var(--hm-avail) - 23px) / var(--hm-cols) - 3px), var(--hm-max)));
+    display: grid; gap: 3px; width: 100%; min-width: max-content;
+    grid-template-columns: 16px repeat(var(--hm-cols), minmax(11px, 1fr));
     grid-template-rows: 14px repeat(7, auto);
   }
-  .hm-grid.hm-big { --hm-max: 40px; grid-template-rows: 16px repeat(7, auto); }
+  .hm-grid.hm-big { gap: 4px; grid-template-columns: 18px repeat(var(--hm-cols), minmax(26px, 1fr)); grid-template-rows: 16px repeat(7, 34px); }
+  .hm-big .hm-cell { aspect-ratio: auto; height: 100%; }
   .hm-month { grid-row: 1; font: 500 10px/14px 'Inter', sans-serif; color: var(--on-surface-variant); white-space: nowrap; text-transform: capitalize; }
   .hm-big .hm-month { font-size: 11px; font-weight: 600; color: var(--on-surface); }
   .hm-dow { grid-column: 1; font: 500 9.5px/1 'Inter', sans-serif; color: var(--outline); align-self: stretch; display: flex; align-items: center; position: sticky; inset-inline-start: 0; z-index: 1; background: #fff; }
@@ -227,7 +232,8 @@
   .hm-wd-bar > i { display: block; height: 100%; border-radius: inherit; }
   .hm-wd-pct { font: 600 10.5px/1 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
   @container hm (width >= 720px) {
-    .hm-body { --hm-avail: calc(100cqi - 268px); grid-template-columns: minmax(0, max-content) minmax(240px, 340px); align-items: start; }
+    .hm-body { grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); align-items: stretch; }
+    .hm-side { align-content: center; }
     .hm-side { grid-template-columns: 1fr; gap: 2px; padding: 12px 14px; border: 1px solid var(--outline-variant); border-radius: var(--r-md); background: #fff; }
     .hm-wd { flex-direction: row; gap: 10px; padding: 4px 6px; }
     .hm-wd-name { width: 34px; flex: none; }
@@ -1045,7 +1051,7 @@
   .stat-delta.down { color: #b3261e; background: color-mix(in srgb, #b3261e 9%, #fff); }
   .stat-delta.flat { color: var(--on-surface-variant); background: var(--surface-low); }
   /* ponytail: View Transitions acotadas a #stats-cards / panel de recurrentes — fundido corto */
-  #stats-cards, #stats-range-rutinas-wrap, #stats-week-rutinas-wrap, #stats-week-weekly, #stats-day-rutinas, #stats-month-rutinas-wrap, #stats-month-weekly-wrap, #stats-month-monthly { view-transition-scope: all; }
+  #stats-cards, #week-rutinas-wrap, #stats-range-rutinas-wrap, #stats-week-rutinas-wrap, #stats-week-weekly, #stats-day-rutinas, #stats-month-rutinas-wrap, #stats-month-weekly-wrap, #stats-month-monthly { view-transition-scope: all; }
   ::view-transition-group(*) { animation-duration: 220ms; animation-timing-function: cubic-bezier(.2, 0, 0, 1); }
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
@@ -2349,7 +2355,9 @@
            Backend ya guarda DailyCompletions por día, así que sólo pedimos el mask y pintamos. -->
       <div class="panel week-rutinas" id="week-rutinas-wrap">
         <h3>Recurrentes diarias — semana</h3>
+        <div id="week-rutinas-summary" class="rmx-summary"></div>
         <div id="week-rutinas-list"></div>
+        <div id="week-rutinas-heat" class="dash-heat"></div>
       </div>
 
       <!-- ponytail: recurrentes — tareas recurrentes (checkbox), separadas de las standard -->
@@ -5235,13 +5243,16 @@ function bindGlobal() {
   }));
   const savedKind = localStorage.getItem('tasktime_stats_range_kind');
   // ponytail: filtro por recurrente (selects dentro de los paneles, re-pintados en cada render → delegación)
-  $('#view-stats').addEventListener('change', e => {
+  const onRoutineFilter = e => {
     const sel = e.target.closest('select[data-routine-filter]');
     if (!sel) return;
     state.statsRoutineFilter = sel.value;
     localStorage.setItem('tasktime_stats_routine_filter', sel.value);
-    renderStatsAnimated();
-  });
+    if (e.currentTarget.id === 'view-stats') renderStatsAnimated();
+    else vtUpdate_($('#week-rutinas-wrap'), true, () => { renderWeekRutinas(); });
+  };
+  $('#view-stats').addEventListener('change', onRoutineFilter);
+  $('#week-rutinas-wrap').addEventListener('change', onRoutineFilter);
   $$('input[name="stats-range-kind"]').forEach(inp => {
     if (savedKind) inp.checked = inp.value === savedKind;
     inp.addEventListener('change', () => {
@@ -5413,6 +5424,7 @@ async function renderWeekRutinas() {
   const host = $('#week-rutinas-list');
   const wrap = $('#week-rutinas-wrap');
   if (!host || !wrap) return;
+  $('#week-rutinas-summary').innerHTML = ''; $('#week-rutinas-heat').innerHTML = '';
   let rows;
   // La semana actual ya viene en bootstrap / se mantiene con updates locales y
   // payloads de mutación: solo se pide si aún no está en caché.
@@ -5436,7 +5448,26 @@ async function renderWeekRutinas() {
     if (cta) cta.onclick = e => { e.preventDefault(); showView('routines'); };
     return;
   }
-  paintWeekRutinas_(host, rows);
+  const sum = $('#week-rutinas-summary'), heatHost = $('#week-rutinas-heat');
+  // ponytail: mes actual para el mapa de calor (y para que la racha actual cruce el lunes). La semana actual sale de la
+  // caché local (ya refleja los toggles optimistas); las anteriores del mes se piden en un solo bloque y se cachean.
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const mStart = new Date(today.getFullYear(), today.getMonth(), 1);
+  const mEnd = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+  const weeks = statsRangeWeeks_(mStart, mEnd);
+  const token = state.dashHeatToken = (state.dashHeatToken || 0) + 1;
+  const paint = () => {
+    const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
+    const { routines, doneByDay } = dailyDoneByDay_(weeks.map(w => state.routineWeekCache.get(w.offset)), fmtDailyKey(mStart), fmtDailyKey(tomorrow));
+    paintDailyWeekPanel_(sum, host, rows, doneByDay);
+    const filter = statsRoutineFilter_(routines);
+    const days = [];
+    for (let d = new Date(mStart); d < mEnd; d.setDate(d.getDate() + 1)) days.push(new Date(d));
+    heatHost.innerHTML = routines.size ? routineHeatmapHtml_({ days, doneByDay: pickMap_(doneByDay, filter), names: routines, kToday: fmtDailyKey(today), single: !!filter, title: 'Mapa de calor del mes' }) : '';
+  };
+  paint();
+  const missing = weeks.map(w => w.offset).filter(o => !Array.isArray(state.routineWeekCache.get(o)));
+  if (missing.length && await loadDailyRoutineWeeks_(missing) && state.dashHeatToken === token) paint();
 }
 
 // ponytail: pinta la cuadrícula semanal de rutinas diarias en `host` (Dashboard y Stats la comparten).
@@ -5498,7 +5529,16 @@ async function renderStatsWeekRutinas(weekStart, animate = false) {
   }
   if (state.statsRutinasToken !== token) return; // el usuario cambió de semana/rango mientras cargaba
   if (!Array.isArray(rows) || rows.length === 0) return note('No hay recurrentes diarias.');
-  // ponytail: resumen + filtro por recurrente (mismo que Custom/Mes) sobre los días ya transcurridos de la semana
+  vtUpdate_(wrap, animate, () => {
+    if (state.statsRutinasToken !== token) return;
+    paintDailyWeekPanel_(sum, host, rows);
+  });
+}
+
+// ponytail: filtro + resumen (cumplimiento, mejor, rachas) + cuadrícula L..D de las diarias de una semana. Cuenta sólo
+// los días ya transcurridos. Lo comparten Stats > Week y el Dashboard; extraDays (p. ej. el resto del mes en el
+// Dashboard) alarga la serie para que la "racha actual" no se corte en el lunes.
+function paintDailyWeekPanel_(sum, host, rows, extraDoneByDay = null) {
   const kToday = fmtDailyKey(new Date());
   const routines = new Map(rows.map(r => [r.id, r.name]));
   const filter = statsRoutineFilter_(routines);
@@ -5510,15 +5550,18 @@ async function renderStatsWeekRutinas(weekStart, animate = false) {
     done += n; total += past.length;
     const pct = past.length ? Math.round(n * 100 / past.length) : 0;
     if (past.length && (!best || pct > best.pct)) best = { name: r.name, pct };
-    const st = streakOf_(past.map(d => !!d.completed), past.length > 0 && past[past.length - 1].date === kToday);
-    if (st.best && (!bestStreak || st.best > bestStreak.n)) bestStreak = { name: r.name, n: st.best };
+    let seq = past.map(d => [d.date, !!d.completed]);
+    const extra = extraDoneByDay && extraDoneByDay.get(r.id);
+    if (extra) {
+      const m = new Map(extra); seq.forEach(([k, v]) => m.set(k, v));
+      seq = [...m.entries()].filter(([k]) => k <= kToday).sort((x, y) => x[0] < y[0] ? -1 : 1);
+    }
+    const st = streakOf_(seq.map(x => x[1]), seq.length > 0 && seq[seq.length - 1][0] === kToday);
+    if (!extra && st.best && (!bestStreak || st.best > bestStreak.n)) bestStreak = { name: r.name, n: st.best };
     if (st.current && (!curStreak || st.current > curStreak.n)) curStreak = { name: r.name, n: st.current };
   });
-  vtUpdate_(wrap, animate, () => {
-    if (state.statsRutinasToken !== token) return;
-    sum.innerHTML = routineFilterHtml_(routines, filter) + routinePillsHtml_({ done, total, unit: 'días', best, bestStreak, curStreak, single: !!filter });
-    paintWeekRutinas_(host, shown, true);
-  });
+  sum.innerHTML = routineFilterHtml_(routines, filter) + routinePillsHtml_({ done, total, unit: 'días', best, bestStreak, curStreak, single: !!filter });
+  paintWeekRutinas_(host, shown, true);
 }
 
 // ponytail: Stats > Week — tarjeta "Recurrentes de la semana" (periodo semanal) de la semana seleccionada, sólo lectura.
@@ -6062,7 +6105,7 @@ const HM_DOW_LONG = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 // ponytail: mapa de calor de diarias (columnas = semanas, filas = L..D). doneByDay ya viene filtrado: con una sola
 // recurrente cada día es hecho/no hecho. En escritorio se acompaña del desglose por día de la semana; con pocas
 // semanas (mes) las celdas crecen y muestran el número del día.
-function routineHeatmapHtml_({ days, doneByDay, names, kToday, single }) {
+function routineHeatmapHtml_({ days, doneByDay, names, kToday, single, title = 'Mapa de calor' }) {
   const dowIdx = d => (d.getDay() + 6) % 7;
   const lead = dowIdx(days[0]);
   const nCols = Math.ceil((lead + days.length) / 7);
@@ -6111,7 +6154,7 @@ function routineHeatmapHtml_({ days, doneByDay, names, kToday, single }) {
   }).join('');
   const metaTxt = single ? `${perfect} de ${withData} días hechos` : `${perfect} ${perfect === 1 ? 'día perfecto' : 'días perfectos'} de ${withData}`;
   return `<div class="hm-wrap">
-    <div class="hm-head"><span>Mapa de calor</span><span class="hm-meta">${metaTxt}${bestWd >= 0 ? ` · mejor día: <b>${HM_DOW_LONG[bestWd]}</b>` : ''}</span></div>
+    <div class="hm-head"><span>${escapeHtml(title)}</span><span class="hm-meta">${metaTxt}${bestWd >= 0 ? ` · mejor día: <b>${HM_DOW_LONG[bestWd]}</b>` : ''}</span></div>
     <div class="hm-body">
       <div class="hm-main">
         <div class="hm-scroll" tabindex="0" role="img" aria-label="Mapa de calor de recurrentes diarias: ${escapeHtml(metaTxt)}">
