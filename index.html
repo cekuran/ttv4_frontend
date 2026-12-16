@@ -1011,6 +1011,8 @@
   [data-drop]::before, [data-drop]::after { content: ''; position: absolute; pointer-events: none; z-index: 31; }
   [data-drop]::after { left: var(--drop-x); top: calc(var(--drop-y) - 1.5px); width: var(--drop-w); height: 3px; border-radius: 3px; background: var(--drop-marker-color); }
   [data-drop]::before { left: calc(var(--drop-x) - 5px); top: calc(var(--drop-y) - 5px); width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--drop-marker-color); background: #fff; }
+  [data-drop="grid"]::after { left: calc(var(--drop-x) - 1.5px); top: var(--drop-y); width: 3px; height: var(--drop-h); }
+  [data-drop="grid"]::before { display: none; }
   .active-subtasks [data-drop]::before { background: var(--primary); }
   :root.sort-grabbing, :root.sort-grabbing * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
   .sort-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1090,23 +1092,65 @@
   .task-card .subtask-count .material-icons { font-size: 14px; }
   .task-card .subtask-count.all { color: var(--secondary); font-weight: 600; }
   .subtasks { margin-bottom: 10px; cursor: default; }
-  .task-notes { margin-top: 8px; }
-  .task-notes[hidden] { display: none; }
   .active-notes { margin-top: 10px; }
   .active-notes[hidden] { display: none; }
-  .active-notes-toggle { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.12); color: inherit; border: 0; border-radius: var(--r-sm); padding: 4px 8px; font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1; cursor: pointer; }
-  .active-notes-toggle:hover { background: rgba(255,255,255,0.22); }
-  .active-notes-toggle .material-icons { font-size: 16px; }
-  .active-notes-toggle .chev { transition: transform .2s; }
-  .active-notes-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
-  .active-notes-body { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 8px 10px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28); border-radius: var(--r-sm); color: inherit; font: inherit; font-size: 13px; resize: vertical; min-height: 60px; max-height: 240px; }
-  .active-notes-body:focus { outline: none; border-color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.18); }
-  .active-notes-body::placeholder { color: inherit; opacity: .7; }
-  .active-notes-body[hidden] { display: none; }
-  .task-notes textarea { width: 100%; box-sizing: border-box; min-height: 56px; resize: vertical; font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--outline-variant); border-radius: var(--r-sm); background: var(--surface-low); color: inherit; }
-  .task-notes textarea:focus { outline: none; border-color: var(--primary); background: #fff; }
-  .task-card .notes-flag { display: inline-flex; align-items: center; }
-  .task-card .notes-flag .material-icons { font-size: 14px; }
+  #task-table-wrap, #notes-list {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+    gap: 14px; align-items: start;
+  }
+  #task-table-wrap > .empty, #notes-list > .empty { grid-column: 1 / -1; }
+  #task-table-wrap > .task-card {
+    min-width: 0; margin: 0; border-top: 4px solid var(--task-accent, var(--outline-variant));
+  }
+  #task-table-wrap .task-head, #task-table-wrap .task-meta { flex-wrap: wrap; gap: 8px; }
+  #task-table-wrap .task-head > * { order: 0; }
+  #task-table-wrap .task-info { flex: 1 1 10rem; }
+  #task-table-wrap .task-name { white-space: normal; overflow: visible; }
+  #task-table-wrap .task-body { margin-left: 0; }
+  #task-table-wrap .task-label-picker .label-picker-btn { background: var(--surface-low); }
+  @supports (background: color-mix(in srgb, white, black)) {
+    #task-table-wrap .task-label-picker .label-picker-btn {
+      background: color-mix(in srgb, var(--task-accent, var(--outline-variant)) 13%, white);
+    }
+  }
+  #task-table-wrap .subtask-add { flex-wrap: wrap; }
+  #task-table-wrap .task-entries, .note-card .md-body, #note-preview { overflow-x: auto; }
+  .notes-actions, .note-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  #view-notes > .notes-actions { margin-bottom: 14px; }
+  .note-card { min-width: 0; padding: 16px; margin: 0; }
+  .note-card h2 { font-size: 17px; overflow-wrap: anywhere; }
+  .note-card .note-links { margin: 12px 0; overflow-wrap: anywhere; font-size: 13px; }
+  .note-action {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px;
+    border: 1px solid var(--outline-variant); border-radius: var(--r-sm); background: #fff;
+    color: var(--primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .note-action[hidden] { display: none; }
+  .note-action:hover { background: var(--surface-low); }
+  .note-action .material-icons { font-size: 17px; }
+  .note-action.compact { flex: none; padding: 4px; font-size: 11px; }
+  #new-note, #save-note { background: var(--primary); color: white; }
+  #note-dialog {
+    box-sizing: border-box; width: min(38rem, calc(100% - 24px)); max-height: calc(100% - 24px);
+    border: 1px solid var(--outline-variant); border-radius: var(--r-lg);
+    padding: clamp(14px, 4vw, 24px); color: var(--on-surface);
+  }
+  #note-dialog::backdrop { background: rgba(0,0,0,.45); }
+  #note-form { display: grid; gap: 8px; }
+  #note-form label { font-size: 14px; }
+  #note-form textarea { resize: vertical; }
+  #note-form input:not([type="checkbox"]), #note-form textarea {
+    width: 100%; border: 1px solid var(--outline); border-radius: var(--r-sm); padding: 8px; font: inherit; font-size: 1rem;
+  }
+  #note-form fieldset { min-width: 0; padding: 8px; border: 1px solid var(--outline-variant); border-radius: var(--r-sm); }
+  #note-target-options { max-height: 12rem; overflow: auto; margin-top: 6px; }
+  #note-target-options label { display: flex; align-items: center; gap: 8px; min-height: 32px; overflow-wrap: anywhere; }
+  #note-target-options input { flex: none; accent-color: var(--primary); }
+  @media (pointer: coarse) {
+    #note-target-options label { min-height: 48px; }
+    #note-form .note-action { min-height: 48px; }
+  }
+  #note-error { color: var(--error); margin: 0; }
   /* Notas en markdown: botonera + vista previa renderizada */
   .md-toolbar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin: 6px 0 4px; }
   .md-toolbar button { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 26px; padding: 0 6px; border: 1px solid var(--outline-variant); border-radius: var(--r-sm); background: #fff; color: var(--on-surface-variant); cursor: pointer; font-size: 12px; line-height: 1; }
@@ -1114,10 +1158,6 @@
   .md-toolbar button .material-icons { font-size: 16px; }
   .md-toolbar .md-hint { font-size: 11px; color: var(--outline); }
   .md-body { margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--on-surface); overflow-wrap: anywhere; }
-  .md-body.md-editable { cursor: text; border-radius: var(--r-sm); }
-  .md-body.md-editable:hover { background: var(--surface-low); }
-  .md-body .md-empty { color: var(--outline); font-style: italic; }
-  .task-notes textarea[hidden] { display: none; }
   .md-body p { margin: 0 0 6px; }
   .md-body p:last-child { margin-bottom: 0; }
   .md-body ul, .md-body ol { margin: 4px 0; padding-left: 20px; }
@@ -1133,13 +1173,6 @@
   .md-body h1 { font-size: 15px; margin: 6px 0 2px; }
   .md-body h2 { font-size: 14px; margin: 6px 0 2px; }
   .md-body h3, .md-body h4, .md-body h5, .md-body h6 { font-size: 13px; margin: 6px 0 2px; }
-  /* Notas de la tarea en curso: la tarjeta tiene fondo de color → texto heredado */
-  .active-notes .md-toolbar button { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.3); color: inherit; }
-  .active-notes .md-body { color: inherit; }
-  .active-notes .md-body a { color: inherit; text-decoration: underline; }
-  .active-notes .md-body code, .active-notes .md-body pre { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.28); }
-  .active-notes .md-body .md-table th { background: rgba(255,255,255,0.14); }
-  .active-notes .md-body .md-table th, .active-notes .md-body .md-table td { border-color: rgba(255,255,255,0.3); }
   .subtask-list { list-style: none; margin: 0; padding: 0; }
   .subtask-list li { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--outline-variant); font-size: 13px; }
   .subtask-list li label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; cursor: pointer; overflow-wrap: anywhere; }
@@ -1403,10 +1436,10 @@
       -webkit-backdrop-filter: saturate(180%) blur(12px);
       border-top: 1px solid var(--outline-variant);
       padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-      justify-content: space-around; gap: 0; z-index: 100;
+      overflow-x: auto; gap: 0; z-index: 100;
       box-shadow: 0 -4px 16px rgba(16,43,138,0.10);
     }
-    .bottom-nav .nav-item { flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; font-size: 11px; min-width: 0; flex: 1; border-radius: var(--r-md); }
+    .bottom-nav .nav-item { flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; font-size: 11px; flex: 1 0 auto; border-radius: var(--r-md); }
     .bottom-nav .nav-item .material-icons { font-size: 22px; line-height: 1; }
     .bottom-nav .nav-item.active { color: var(--primary); }
 
@@ -1829,6 +1862,7 @@
     </div>
     <button class="nav-item active" data-view="dashboard"><span class="material-icons">dashboard</span>Dashboard</button>
     <button class="nav-item" data-view="tasks"><span class="material-icons">checklist</span>Tasks</button>
+    <button class="nav-item" data-view="notes"><span class="material-icons" aria-hidden="true">sticky_note_2</span>Notas</button>
     <button class="nav-item" data-view="logs"><span class="material-icons">history</span>Logs</button>
     <button class="nav-item" data-view="stats"><span class="material-icons">bar_chart</span>Stats</button>
     <button class="nav-item" data-view="routines"><span class="material-icons">rule</span>Recurrentes</button>
@@ -1924,7 +1958,7 @@
     <section id="view-tasks" class="view">
       <div class="view-header">
         <h1>Tasks</h1>
-        <p>Manage tasks and labels.</p>
+        <p>Organiza tus tareas por etiqueta, consulta sus notas y registra el tiempo.</p>
       </div>
 
       <form class="panel" id="task-form">
@@ -1939,6 +1973,19 @@
       </div>
       <div class="chip-row" id="task-filter-chips"></div>
       <div id="task-table-wrap"></div>
+    </section>
+
+    <section id="view-notes" class="view">
+      <div class="view-header">
+        <h1 id="notes-heading" tabindex="-1">Notas</h1>
+        <p>Guarda ideas y vincúlalas con tareas, subtareas o recurrentes.</p>
+      </div>
+      <div class="notes-actions">
+        <button type="button" class="note-action" id="new-note"><span class="material-icons" aria-hidden="true">add</span>Nueva nota</button>
+        <span id="notes-context"></span>
+        <button type="button" class="note-action" id="all-notes" hidden>Ver todas</button>
+      </div>
+      <div id="notes-list"></div>
     </section>
 
     <!-- ====== Logs ====== -->
@@ -2134,6 +2181,7 @@
   <nav class="bottom-nav">
     <button class="nav-item active" data-view="dashboard"><span class="material-icons">dashboard</span>Dashboard</button>
     <button class="nav-item" data-view="tasks"><span class="material-icons">checklist</span>Tasks</button>
+    <button class="nav-item" data-view="notes"><span class="material-icons" aria-hidden="true">sticky_note_2</span>Notas</button>
     <button class="nav-item" data-view="logs"><span class="material-icons">history</span>Logs</button>
     <button class="nav-item" data-view="stats"><span class="material-icons">bar_chart</span>Stats</button>
     <button class="nav-item" data-view="routines"><span class="material-icons">rule</span>Recurrentes</button>
@@ -2403,6 +2451,7 @@
       <div class="meta" id="timer-details-label"></div>
       <div class="meta" id="timer-details-start"></div>
       <div class="active-subtasks" id="timer-details-subtasks" aria-label="Subtareas pendientes" hidden></div>
+      <div class="active-notes" id="timer-details-notes" hidden></div>
     </div>
     <button class="stop-btn" id="timer-details-stop">Stop</button>
   </div>
@@ -2518,9 +2567,36 @@
   </div>
 </div>
 
+<dialog id="note-dialog" aria-labelledby="note-editor-heading">
+  <form id="note-form" method="post" aria-labelledby="note-editor-heading">
+    <h2 id="note-editor-heading">Nueva nota</h2>
+    <label for="note-title">Título (obligatorio)</label>
+    <input id="note-title" name="title" maxlength="160" required autofocus>
+    <label for="note-body">Contenido (obligatorio, admite Markdown)</label>
+    <div id="note-toolbar"></div>
+    <textarea id="note-body" name="body" maxlength="5000" rows="5" required></textarea>
+    <details>
+      <summary>Vista previa</summary>
+      <div class="md-body" id="note-preview"></div>
+    </details>
+    <fieldset>
+      <legend>Vínculos (opcional)</legend>
+      <label for="note-target-search">Buscar tareas, subtareas o recurrentes</label>
+      <input type="search" id="note-target-search" name="targetSearch">
+      <div id="note-target-options"></div>
+    </fieldset>
+    <p id="note-error" role="alert"></p>
+    <div class="notes-actions">
+      <button type="submit" class="note-action" id="save-note">Guardar nota</button>
+      <button type="button" class="note-action" id="cancel-note">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
 <script>
 // ==== State ====
 const state = {
+  notes: [],
   tasks: [], labels: [], entries: [],
   // ponytail: rutinas viven en tablas separadas — completions se derivan del backend
   routines: [], routineStatus: { today: [], week: [], month: [] },
@@ -2702,62 +2778,177 @@ function bindMdEditor(root, ta, preview) {
   });
 }
 
-// Las notas se guardaban con un "'" delante si empezaban por = + - @ (para que Sheets
-// no las leyera como fórmula). Se quita al mostrar: si no, "- viñeta" vuelve con la
-// comilla pegada y el markdown no se ve.
-const noteText = (t) => String((t && t.notes) || '').replace(/^'(?=[=+\-@])/, '');
-
-// --- Panel de notas: se ve el markdown renderizado; el textarea (editor) sólo aparece
-// --- cuando el usuario hace clic sobre el texto.
-const notesEditTasks = new Set();
-
-function notesPanelHtml(tid) {
-  const notes = noteText(taskById(tid));
-  const editing = notesEditTasks.has(tid);
-  const body = notes ? mdToHtml(notes) : '<p class="md-empty">Sin notas — clic para editar.</p>';
-  return (editing ? mdToolbarHtml() : '') +
-    `<textarea class="task-notes-input" data-tid="${tid}" maxlength="5000" rows="2" placeholder="Añadir notas… (soporta markdown)" aria-label="Notas de la tarea"${editing ? '' : ' hidden'}>${escapeHtml(notes)}</textarea>` +
-    `<div class="md-body${editing ? '' : ' md-editable'}"${editing ? '' : ' role="button" tabindex="0" title="Clic para editar"'}>${body}</div>`;
-}
-
-function wireNotesPanel(panel) {
-  const tid = panel.dataset.tid;
-  const ta = panel.querySelector('textarea');
-  const body = panel.querySelector('.md-body');
-  if (ta) {
-    ta.onblur = () => {
-      const t = taskById(tid);
-      const val = ta.value;
-      notesEditTasks.delete(tid);
-      if (t && val !== noteText(t)) updateTaskInline(tid, { notes: val });  // el re-pintado ya sale de edición
-      else renderNotesPanel(tid);                                          // sin cambios: sólo quitar el editor
-    };
-    ta.onkeydown = e => {
-      if (e.key === 'Escape') { ta.value = noteText(taskById(tid)); ta.blur(); }
-    };
-    if (!ta.hidden) bindMdEditor(panel, ta, body);   // sólo en modo edición (si no, el preview es fijo)
-  }
-  if (body && !notesEditTasks.has(tid)) {
-    body.onclick = e => { if (!e.target.closest('a')) startNotesEdit(tid); };
-    body.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startNotesEdit(tid); } };
-  }
-}
-
-function renderNotesPanel(tid) {
-  const panel = document.getElementById('task-notes-' + tid);
-  if (!panel) return null;
-  panel.innerHTML = notesPanelHtml(tid);
-  wireNotesPanel(panel);
-  return panel;
-}
-
-function startNotesEdit(tid) {
-  notesEditTasks.add(tid);
-  const panel = renderNotesPanel(tid);
-  const ta = panel && panel.querySelector('textarea');
-  if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
-}
 /* MD-END */
+const noteKey = (...parts) => JSON.stringify(parts.map(String));
+const noteKinds = { task: 'Tarea', subtask: 'Subtarea', routine: 'Recurrente' };
+let notesContext = '';
+let noteIndexSource, notesByTarget = new Map();
+
+function notesForTarget(key) {
+  if (noteIndexSource !== state.notes) {
+    noteIndexSource = state.notes;
+    notesByTarget = new Map();
+    state.notes.forEach(note => {
+      const keys = new Set(note.links);
+      note.links.forEach(link => {
+        const [kind, id] = JSON.parse(link);
+        if (kind === 'subtask') keys.add(noteKey('task', id));
+      });
+      keys.forEach(k => {
+        if (!notesByTarget.has(k)) notesByTarget.set(k, []);
+        notesByTarget.get(k).push(note);
+      });
+    });
+  }
+  return notesByTarget.get(key) || [];
+}
+
+function noteTargets() {
+  const targets = new Map();
+  state.tasks.filter(t => !t._pending).forEach(t => {
+    targets.set(noteKey('task', t.id), `${noteKinds.task}: ${t.name}`);
+    parseSubtasks(t).forEach(s => targets.set(noteKey('subtask', t.id, s.id), `${noteKinds.subtask}: ${t.name} / ${s.text}`));
+  });
+  state.routines.forEach(r => targets.set(noteKey('routine', r.id), `${noteKinds.routine}: ${r.name}`));
+  return targets;
+}
+
+function noteTargetButton(key, compact = false) {
+  const count = notesForTarget(key).length;
+  const kind = noteKinds[JSON.parse(key)[0]].toLowerCase();
+  const label = count ? `${count} ${count === 1 ? 'nota' : 'notas'}` : 'Notas';
+  return `<button type="button" class="note-action${compact ? ' compact' : ''}" data-note-target="${escapeHtml(key)}"
+    aria-label="${count ? `Ver ${label} de la ${kind}` : `Abrir notas de la ${kind}`}">
+    <span class="material-icons" aria-hidden="true">sticky_note_2</span>${compact ? (count || '') : label}</button>`;
+}
+
+function renderNotesView() {
+  const targets = noteTargets();
+  const notes = notesContext ? notesForTarget(notesContext) : state.notes;
+  const contextLabel = targets.get(notesContext);
+  $('#notes-context').textContent = contextLabel
+    ? contextLabel + (JSON.parse(notesContext)[0] === 'task' ? ' · Incluye sus subtareas' : '')
+    : (notesContext ? 'Vínculo no disponible' : '');
+  $('#all-notes').hidden = !notesContext;
+  const list = $('#notes-list');
+  list.innerHTML = [...notes].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(note => `
+    <article class="panel note-card">
+      <h2>${escapeHtml(note.title)}</h2>
+      <div class="md-body">${mdToHtml(note.body)}</div>
+      <div class="note-links" aria-label="Vínculos">${note.links.map(key => targets.has(key)
+        ? `<button type="button" class="note-action" data-jump-note="${escapeHtml(key)}">${escapeHtml(targets.get(key))}</button>`
+        : `<span>${noteKinds[JSON.parse(key)[0]]} eliminada o no disponible</span>`).join('') || '<span>Sin vínculos</span>'}</div>
+      <div class="notes-actions">
+        <button type="button" class="note-action" data-edit-note="${escapeHtml(note.id)}">Editar nota</button>
+        <button type="button" class="note-action" data-delete-note="${escapeHtml(note.id)}">Eliminar nota</button>
+      </div>
+    </article>`).join('') || `<div class="empty">${notesContext ? 'No hay notas vinculadas. Crea una nota para este elemento.' : 'Todavía no hay notas. Crea la primera.'}</div>`;
+}
+
+function openNoteEditor(note) {
+  const form = $('#note-form');
+  form.reset();
+  form.dataset.noteId = note ? note.id : '';
+  $('#note-editor-heading').textContent = note ? 'Editar nota' : 'Nueva nota';
+  $('#note-title').value = note ? note.title : '';
+  $('#note-body').value = note ? note.body : '';
+  $('#note-error').textContent = '';
+  $('#note-preview').parentElement.open = false;
+  $('#note-preview').innerHTML = mdToHtml($('#note-body').value);
+  const targets = noteTargets();
+  const selected = new Set(note ? note.links : (targets.has(notesContext) ? [notesContext] : []));
+  selected.forEach(key => {
+    if (!targets.has(key)) targets.set(key, `${noteKinds[JSON.parse(key)[0]]} eliminada o no disponible`);
+  });
+  const options = [...targets].sort((a, b) => Number(selected.has(b[0])) - Number(selected.has(a[0])) || a[1].localeCompare(b[1], 'es'));
+  $('#note-target-options').innerHTML = options.map(([key, label], i) => `
+    <div class="note-target-option"><label for="note-target-${i}"><input id="note-target-${i}" name="links"
+      type="checkbox" value="${escapeHtml(key)}"${selected.has(key) ? ' checked' : ''}>${escapeHtml(label)}</label></div>`
+  ).join('') || '<p>No hay elementos para vincular.</p>';
+  $('#note-dialog').showModal();
+}
+
+async function jumpToNoteTarget(key) {
+  const [kind, id] = JSON.parse(key);
+  if (kind === 'routine') showView('routines');
+  else {
+    const task = taskById(id);
+    if (!task) { toast('La tarea ya no está disponible', 'warn'); return; }
+    taskFilter = '';
+    taskOpenSubsOnly = false;
+    taskTab = isTaskDone_(task) ? 'completed' : 'active';
+    if (kind === 'subtask') showDoneSubs.add(id);
+    await showView('tasks');
+  }
+  const root = kind === 'routine' ? '#rutinas-board' : '#task-table-wrap';
+  const target = $(`${root} [data-note-target="${CSS.escape(key)}"]`);
+  if (!target) { toast('El elemento vinculado ya no está disponible', 'warn'); return; }
+  target.scrollIntoView({ block: 'center' });
+  target.focus({ preventScroll: true });
+}
+
+function bindNotes() {
+  const dialog = $('#note-dialog');
+  const form = $('#note-form');
+  const submit = $('#save-note');
+  const cancel = $('#cancel-note');
+  $('#note-toolbar').innerHTML = mdToolbarHtml();
+  bindMdEditor(form, $('#note-body'), $('#note-preview'));
+  $('#note-target-search').oninput = e => {
+    const term = e.target.value.trim().toLocaleLowerCase();
+    $$('#note-target-options .note-target-option').forEach(row => {
+      row.hidden = !row.querySelector('input').checked && !row.textContent.toLocaleLowerCase().includes(term);
+    });
+  };
+  $('#new-note').onclick = () => openNoteEditor();
+  $('#all-notes').onclick = () => { notesContext = ''; renderNotesView(); $('#notes-heading').focus(); };
+  cancel.onclick = () => dialog.close();
+  dialog.oncancel = e => { if (submit.disabled) e.preventDefault(); };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (submit.disabled) return;
+    const data = new FormData(form);
+    const id = form.dataset.noteId;
+    submit.disabled = cancel.disabled = true;
+    $('#note-error').textContent = '';
+    try {
+      const note = await call('saveNote', id, { title: data.get('title'), body: data.get('body'), links: data.getAll('links') });
+      state.notes = [note, ...state.notes.filter(n => n.id !== note.id)];
+      dialog.close();
+      refreshAll();
+      $('#notes-heading').focus();
+      toast('Nota guardada');
+    } catch (err) { $('#note-error').textContent = err.message; }
+    finally { submit.disabled = cancel.disabled = false; }
+  };
+  document.addEventListener('click', async e => {
+    const button = e.target.closest('[data-note-target], [data-jump-note], [data-edit-note], [data-delete-note]');
+    if (!button) return;
+    const { noteTarget, jumpNote, editNote, deleteNote } = button.dataset;
+    if (noteTarget) {
+      notesContext = noteTarget;
+      $('#timer-details-modal').hidden = true;
+      showView('notes');
+      $('#notes-heading').focus();
+    } else if (jumpNote) await jumpToNoteTarget(jumpNote);
+    else {
+      const note = state.notes.find(n => n.id === (editNote || deleteNote));
+      if (!note) { toast('La nota ya no está disponible', 'warn'); return; }
+      if (editNote) { openNoteEditor(note); return; }
+      button.disabled = true;
+      try {
+        if (!await showConfirm('Eliminar nota', `¿Eliminar "${note.title}"? Se quitarán sus vínculos.`, 'Eliminar')) return;
+        await call('deleteNote', note.id);
+        state.notes = state.notes.filter(n => n.id !== note.id);
+        refreshAll();
+        $('#notes-heading').focus();
+        toast('Nota eliminada');
+      } catch (err) { toast(err.message, 'warn'); }
+      finally { button.disabled = false; }
+    }
+  });
+}
+
 // Local (not UTC) yyyy-mm-dd — for date-range defaults so bounds match how entries are compared/displayed
 const localDay = (d) => {
   const x = new Date(d), p = n => String(n).padStart(2,'0');
@@ -3183,6 +3374,7 @@ async function revalidateBoot_() {
 // ni las cachés de semanas de rutinas que el usuario ya haya recorrido.
 function applyFreshBoot_(boot) {
   state.tasks = sortTasks_(boot.tasks || []);
+  state.notes = boot.notes || [];
   state.labels = boot.labels || [];
   state.entries = boot.entries || [];
   state.routines = boot.routines || [];
@@ -3239,8 +3431,10 @@ async function startApp(boot) {
   $('#nav-admin').classList.toggle('hidden', !isAdmin);
   $('#nav-admin-mobile').classList.toggle('hidden', !isAdmin);
 
+    notesContext = '';
     Object.assign(state, {
       tasks: sortTasks_(boot.tasks || []),
+      notes: boot.notes || [],
       labels: boot.labels || [],
       entries: boot.entries || [],
       activeTimer: boot.activeTimer || null,
@@ -3370,7 +3564,7 @@ function bindLogout() {
   const handler = async () => {
     try { await call('logoutUsuario', authToken()); } catch (e) { /* best-effort */ }
     clearSession();
-    state.tasks = []; state.labels = []; state.entries = []; state.activeTimer = null;
+    state.tasks = []; state.notes = []; state.labels = []; state.entries = []; state.activeTimer = null;
     state.routines = []; state.routineStatus = { today: [], week: [], month: [] };
     state.routineWeek = []; state.routineWeekCache = new Map(); state.routineWeeklyCache = new Map(); state.routineMonthlyCache = new Map(); state.weekOffset = 0;
     state.weeklyOffset = 0; state.monthlyOffset = 0;
@@ -3524,14 +3718,18 @@ function togglePw(btn) {
 }
 
 function bindNav() {
-  $$('.nav-item').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+  $$('.nav-item').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.view === 'notes') notesContext = '';
+    showView(b.dataset.view);
+  }));
 }
 let uiBound = false; // listeners globales ya registrados (startApp corre en cada login)
 
 function renderView_(name) {
   if (name === 'dashboard') renderDashboard();
   else if (name === 'logs') renderLogs();
-  else if (name === 'tasks') renderTasksView();
+  else if (name === 'tasks') return renderTasksView();
+  else if (name === 'notes') renderNotesView();
   else if (name === 'stats') renderStats();
   else if (name === 'routines') renderRoutinesView();
   else if (name === 'admin') renderAdmin(true);
@@ -3543,7 +3741,7 @@ function showView(name) {
   if (name === 'admin' && (readSession() || {}).rol !== 'admin') name = 'dashboard';
   $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === name));
   $$('.view').forEach(v => v.classList.toggle('active', v.id === `view-${name}`));
-  renderView_(name);
+  return renderView_(name);
 }
 
 // mode: null | 'timer' | 'task' | 'subtask' | 'routine' | 'log'; labelId: undefined = paso de etiquetas, '' = sin etiqueta
@@ -4067,6 +4265,7 @@ function renderFabTimer() {
 
 function bindGlobal() {
   bindFab();
+  bindNotes();
   $('#start-btn').addEventListener('click', onStart);
   $('#stop-btn').addEventListener('click', onStop);
   // ponytail: sidebar widget — click body opens details modal; stop button stops the timer (and event.stopPropagation prevents the modal from opening)
@@ -4970,6 +5169,7 @@ function renderRoutinesView() {
       <div class="rutina-row">
         <span class="rutina-name">${escapeHtml(r.name)}</span>
         <span class="rutina-period-chip">${RUTINA_PERIOD_LABELS[period]}</span>
+        ${noteTargetButton(noteKey('routine', r.id), true)}
         <button class="rutina-edit-btn icon-btn" data-edit-rid="${escapeHtml(r.id)}" title="Editar recurrente" aria-label="Editar recurrente"><span class="material-icons">edit</span></button>
         <button class="del icon-btn" data-del-rid="${escapeHtml(r.id)}" title="Eliminar recurrente" aria-label="Eliminar recurrente"><span class="material-icons">delete</span></button>
       </div>`).join('') || `<div class="empty-row">Sin recurrentes en este periodo.</div>`;
@@ -5247,71 +5447,15 @@ function renderActiveCard() {
   renderActiveNotes($('#active-notes'));
 }
 
-let activeNotesOpen = localStorage.getItem('tasktime_active_notes') === '1';
-let activeNotesEditing = false;
 function renderActiveNotes(host) {
   if (!host) return;
-  const tid = state.activeTimer ? state.activeTimer.taskId : '';
-  const notes = tid ? noteText(taskById(tid)) : '';
-  const sig = tid + '|' + activeNotesOpen + '|' + activeNotesEditing + '|' + notes;
+  const task = state.activeTimer && taskById(state.activeTimer.taskId);
+  const key = task ? noteKey('task', task.id) : '';
+  const sig = key ? `${key}|${notesForTarget(key).length}` : '';
   if (host.dataset.sig === sig) return;
-  const ta = host.querySelector('textarea');
-  if (ta && document.activeElement === ta) return;
   host.dataset.sig = sig;
-  host.hidden = !tid;
-  if (!tid) { host.innerHTML = ''; return; }
-  const label = activeNotesOpen ? 'Ocultar notas' : (notes ? 'Ver notas' : 'Añadir notas');
-  const body = notes ? mdToHtml(notes) : '<p class="md-empty">Sin notas — clic para editar.</p>';
-  host.innerHTML = `<button type="button" class="active-notes-toggle" aria-expanded="${activeNotesOpen}" aria-controls="active-notes-body">
-      <span class="material-icons">${notes ? 'sticky_note_2' : 'note_add'}</span>${label}<span class="material-icons chev">expand_more</span>
-    </button>
-    <div class="md-editor" ${activeNotesOpen ? '' : 'hidden'}>
-      ${activeNotesEditing ? mdToolbarHtml() : ''}
-      <textarea class="active-notes-body" id="active-notes-body" maxlength="5000" rows="3" placeholder="Escribe notas para esta tarea… (soporta markdown)" aria-label="Notas de la tarea en curso"${activeNotesEditing ? '' : ' hidden'}>${escapeHtml(notes)}</textarea>
-      <div class="md-body${activeNotesEditing ? '' : ' md-editable'}"${activeNotesEditing ? '' : ' role="button" tabindex="0" title="Clic para editar"'}>${body}</div>
-    </div>`;
-  const toggle = host.querySelector('.active-notes-toggle');
-  // Evita que el blur del textarea re-pinte el botón antes de recibir el click.
-  toggle.onmousedown = e => e.preventDefault();
-  toggle.onclick = () => {
-    activeNotesOpen = !activeNotesOpen;
-    localStorage.setItem('tasktime_active_notes', activeNotesOpen ? '1' : '0');
-    if (!activeNotesOpen) {
-      activeNotesEditing = false;
-      const cur = host.querySelector('textarea');
-      if (cur && document.activeElement === cur) cur.blur();
-    } else if (!notes) {
-      activeNotesEditing = true;      // panel recién abierto y sin notas → a editar
-    }
-    renderActiveNotes(host);
-    if (activeNotesEditing) {
-      const area = host.querySelector('textarea');
-      if (area) area.focus();
-    }
-  };
-  const area = host.querySelector('textarea');
-  area.onblur = () => {
-    const t = taskById(tid);
-    const val = area.value;
-    activeNotesEditing = false;
-    if (t && val !== noteText(t)) updateTaskInline(tid, { notes: val });
-    else renderActiveNotes(host);
-  };
-  area.onkeydown = e => {
-    if (e.key === 'Escape') { area.value = notes; area.blur(); }
-  };
-  const bodyEl = host.querySelector('.md-body');
-  if (bodyEl && !activeNotesEditing) {
-    bodyEl.onclick = e => {
-      if (e.target.closest('a')) return;
-      activeNotesEditing = true;
-      renderActiveNotes(host);
-      const el = host.querySelector('textarea');
-      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
-    };
-    bodyEl.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bodyEl.click(); } };
-  }
-  if (activeNotesEditing) bindMdEditor(host, area, bodyEl);
+  host.hidden = !key;
+  host.innerHTML = key ? noteTargetButton(key) : '';
 }
 
 // ponytail: pinta card/widget con el color de la etiqueta activa; sin etiqueta → gradiente default
@@ -5363,6 +5507,7 @@ function renderActiveWidget() {
       const st = state.activeTimer.startTime;
       $('#timer-details-start').textContent = `Inicio: ${fmtDate(st)} · ${fmtTime(st)}`;
       renderActiveSubtasks($('#timer-details-subtasks'), false);
+      renderActiveNotes($('#timer-details-notes'));
       // ponytail: tintar el card del modal con el color de la etiqueta
       paintModalByLabel(modalEl, lid);
     }
@@ -5681,7 +5826,6 @@ function bindSubtaskTextEdit(host, ids, after) {
 }
 const expandedTasks = new Set();
 const showDoneSubs = new Set();
-const notesOpenTasks = new Set();
 const DUE_SOON_DAYS = 7;
 // '' sin fecha o hecha; 'overdue' | 'today' | 'soon' (próximos DUE_SOON_DAYS días) | 'later'
 function subDueStatus(s) {
@@ -5820,7 +5964,7 @@ function sortAnnounce_(msg) {
   sortStatusTimer_ = setTimeout(() => { s.textContent = msg; }, 500);
 }
 // onReorder(ids) recibe los data-sort-id de los `item` (hijos directos de `container`) en el nuevo orden.
-function makeSortable_(container, item, handle, onReorder) {
+function makeSortable_(container, item, handle, onReorder, grid = false) {
   if (!container) return;
   const items = () => [...container.children].filter(el => el.matches(item));
   const ids = () => items().map(el => el.dataset.sortId);
@@ -5841,15 +5985,16 @@ function makeSortable_(container, item, handle, onReorder) {
     if (!el || el.parentElement !== container) return;
 
     h.onkeydown = e => {
-      if ((e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const backwards = e.key === 'ArrowUp' || (grid && e.key === 'ArrowLeft');
+      const forwards = e.key === 'ArrowDown' || (grid && e.key === 'ArrowRight');
+      if ((!backwards && !forwards) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
-      const up = e.key === 'ArrowUp';
-      const sib = up ? el.previousElementSibling : nextItem(el);
+      const sib = backwards ? el.previousElementSibling : nextItem(el);
       if (!sib || !sib.matches(item)) return;
       finishAnims();
       const before = rects();
       const s0 = scroller.scrollTop;
-      sortMoveBefore_(container, el, up ? sib : sib.nextSibling);
+      sortMoveBefore_(container, el, backwards ? sib : sib.nextSibling);
       if (document.activeElement !== h) h.focus({ preventScroll: true });
       el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       sortFlip_(items(), before, { scrollDelta: scroller.scrollTop - s0 });
@@ -5870,8 +6015,9 @@ function makeSortable_(container, item, handle, onReorder) {
       if (!e.isPrimary || e.button !== 0 || items().length < 2) return;
       e.preventDefault();
       finishAnims();
-      const pid = e.pointerId, startY = e.clientY, startScroll = scroller.scrollTop;
-      let dragging = false, y = startY, raf = 0, lastT = 0, acc = 0;
+      const pid = e.pointerId, startX = e.clientX, startY = e.clientY, startScroll = scroller.scrollTop;
+      const multiColumn = grid && getComputedStyle(container).gridTemplateColumns.split(/\s+/).length > 1;
+      let dragging = false, x = startX, y = startY, raf = 0, lastT = 0, acc = 0;
       let drop = null; // { ref } cuando el destino es distinto del hueco actual
       try { h.setPointerCapture(pid); } catch (_) {}
 
@@ -5880,13 +6026,39 @@ function makeSortable_(container, item, handle, onReorder) {
         container.style.removeProperty('--drop-y');
         container.style.removeProperty('--drop-x');
         container.style.removeProperty('--drop-w');
+        container.style.removeProperty('--drop-h');
         drop = null;
       };
-      const follow = () => { el.style.translate = `0 ${y - startY + scroller.scrollTop - startScroll}px`; };
+      const follow = () => { el.style.translate = `${multiColumn ? x - startX : 0}px ${y - startY + scroller.scrollTop - startScroll}px`; };
       const computeDrop = () => {
         const others = items().filter(x => x !== el);
         const cr = container.getBoundingClientRect();
         const py = Math.min(Math.max(y, cr.top), cr.bottom);
+        if (multiColumn) {
+          const rows = [];
+          others.forEach(node => {
+            const bounds = node.getBoundingClientRect();
+            const row = rows[rows.length - 1];
+            if (row && Math.abs(row.top - bounds.top) < 1) {
+              row.bottom = Math.max(row.bottom, bounds.bottom);
+              row.cells.push({ node, bounds });
+            } else rows.push({ top: bounds.top, bottom: bounds.bottom, cells: [{ node, bounds }] });
+          });
+          const row = rows.find((r, i) => !rows[i + 1] || py < (r.bottom + rows[i + 1].top) / 2);
+          if (!row) { clearMarker(); return; }
+          const before = row.cells.find(cell => x < cell.bounds.left + cell.bounds.width / 2);
+          const anchor = before || row.cells[row.cells.length - 1];
+          let ref = before ? anchor.node : nextItem(anchor.node);
+          if (ref === el) ref = nextItem(el);
+          if (ref === nextItem(el)) { clearMarker(); return; }
+          drop = { ref };
+          const edge = before ? anchor.bounds.left - 5 : anchor.bounds.right + 5;
+          container.dataset.drop = 'grid';
+          container.style.setProperty('--drop-x', `${edge - cr.left - container.clientLeft}px`);
+          container.style.setProperty('--drop-y', `${anchor.bounds.top - cr.top - container.clientTop}px`);
+          container.style.setProperty('--drop-h', `${anchor.bounds.height}px`);
+          return;
+        }
         const next = others.find(x => { const r = x.getBoundingClientRect(); return py < r.top + r.height / 2; }) || null;
         if (next === nextItem(el)) { clearMarker(); return; }
         const prev = next ? others[others.indexOf(next) - 1] : others[others.length - 1];
@@ -5940,9 +6112,10 @@ function makeSortable_(container, item, handle, onReorder) {
       };
       const move = ev => {
         if (ev.pointerId !== pid) return;
+        x = ev.clientX;
         y = ev.clientY;
         if (!dragging) {
-          if (Math.abs(y - startY) < 4) return;
+          if (Math.hypot(multiColumn ? x - startX : 0, y - startY) < 4) return;
           dragging = true;
           el.classList.remove('sort-settling');
           el.classList.add('sort-lifted');
@@ -6017,12 +6190,13 @@ function renderActiveSubtasks(host, allowAdd = true) {
   if (!host) return;
   const tid = state.activeTimer ? state.activeTimer.taskId : '';
   const pending = tid ? parseSubtasks(taskById(tid)).filter(s => !s.done) : [];
-  const sig = tid + '|' + JSON.stringify(pending);
+  const noteButtons = pending.map(s => noteTargetButton(noteKey('subtask', tid, s.id), true));
+  const sig = JSON.stringify([tid, pending, noteButtons]);
   if (host.dataset.sig === sig) return;
   host.dataset.sig = sig;
   host.hidden = !tid || (!allowAdd && !pending.length);
   host.innerHTML = `<div class="active-subtasks-hdr">Subtareas${pending.length ? ` · ${pending.length} pendiente${pending.length === 1 ? '' : 's'}` : ''}</div>` +
-    `<ul class="subtask-list">${pending.map(s => `<li data-sid="${escapeHtml(s.id)}" data-sort-id="${escapeHtml(s.id)}">${allowAdd ? sortHandle_('subtask-drag', `active-sub:${host.id}:${s.id}`, 'subtarea', s.text) : ''}<div class="sub-label"><input type="checkbox" class="subtask-check" aria-label="Marcar como hecha">${subTextSpan(s.text, allowAdd)}${allowAdd ? '' : dueBadge(s)}</div>${allowAdd ? dueInput(s) : ''}<button type="button" class="icon-btn subtask-del" title="Eliminar subtarea" aria-label="Eliminar subtarea ${escapeHtml(s.text)}"><span class="material-icons">delete</span></button></li>`).join('')}</ul>` +
+    `<ul class="subtask-list">${pending.map((s, i) => `<li data-sid="${escapeHtml(s.id)}" data-sort-id="${escapeHtml(s.id)}">${allowAdd ? sortHandle_('subtask-drag', `active-sub:${host.id}:${s.id}`, 'subtarea', s.text) : ''}<div class="sub-label"><input type="checkbox" class="subtask-check" aria-label="Marcar como hecha">${subTextSpan(s.text, allowAdd)}${allowAdd ? '' : dueBadge(s)}</div>${allowAdd ? dueInput(s) : ''}${noteButtons[i]}<button type="button" class="icon-btn subtask-del" title="Eliminar subtarea" aria-label="Eliminar subtarea ${escapeHtml(s.text)}"><span class="material-icons">delete</span></button></li>`).join('')}</ul>` +
     (allowAdd ? SUBTASK_ADD_FORM : '');
   host.querySelectorAll('.subtask-check').forEach(cb => cb.onchange = () => {
     const sid = cb.closest('li').dataset.sid;
@@ -6180,6 +6354,7 @@ async function renderTasksView() {
     const entries = byTask[t.id] || [];
     const total = entries.reduce((s,e) => s + Number(e.durationMinutes || 0), 0);
     const labelObj = lid ? labelById(lid) : null;
+    const accent = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(labelObj?.color) ? labelObj.color : 'var(--outline-variant)';
     const lpOpt = (id, name, color) => `<button type="button" class="lp-opt${id === lid ? ' selected' : ''}" role="option" aria-selected="${id === lid}" data-lid="${escapeHtml(id)}">` +
       (color ? `<span class="lp-dot" style="background:${color}"></span>` : '<span class="material-icons">label_outline</span>') +
       `<span>${escapeHtml(name)}</span></button>`;
@@ -6202,6 +6377,7 @@ async function renderTasksView() {
                 <input type="checkbox" class="subtask-check" ${s.done ? 'checked' : ''} aria-label="${s.done ? 'Marcar como pendiente' : 'Marcar como hecha'}">
                 <span class="subtask-text" tabindex="0" role="button" title="Clic para editar">${escapeHtml(s.text)}</span>
                 ${s.done ? '' : dueInput(s)}
+                ${noteTargetButton(noteKey('subtask', t.id, s.id), true)}
                 <button type="button" class="subtask-del icon-btn" title="Eliminar subtarea" aria-label="Eliminar subtarea"><span class="material-icons">close</span></button>
               </li>`;
     const pendingSubs = subs.filter(s => !s.done);
@@ -6209,8 +6385,7 @@ async function renderTasksView() {
     const worstDue = ['overdue', 'today', 'soon'].find(st => pendingSubs.some(s => subDueStatus(s) === st));
     const doneOpen = showDoneSubs.has(t.id);
     const logsOpen = expandedTasks.has(t.id);
-    const notesOpen = notesOpenTasks.has(t.id);
-    html += `<div class="task-card${isActiveTask ? ' active' : ''}${isDone ? ' done' : ''}${t._pending ? ' pending' : ''}" data-tid="${t.id}" data-sort-id="${t.id}"${t._pending ? ' inert' : ''}>
+    html += `<div class="task-card${isActiveTask ? ' active' : ''}${isDone ? ' done' : ''}${t._pending ? ' pending' : ''}" style="--task-accent:${accent}" data-tid="${t.id}" data-sort-id="${t.id}"${t._pending ? ' inert' : ''}>
       ${sortHandle_('task-drag', `task:${t.id}`, 'tarea', t.name)}
       <div class="task-head">
         <button class="task-toggle-done" data-id="${t.id}" title="${isDone ? 'Reabrir tarea' : 'Marcar como completada'}" aria-label="${isDone ? 'Reabrir tarea' : 'Marcar como completada'}"><span class="material-icons">${isDone ? 'undo' : 'check'}</span></button>
@@ -6220,7 +6395,6 @@ async function renderTasksView() {
             ${labelTag}
             ${subs.length ? `<span class="subtask-count${subsDone === subs.length ? ' all' : ''}" title="Subtareas completadas"><span class="material-icons">checklist</span>${subsDone}/${subs.length}</span>` : ''}
             ${worstDue ? `<span class="due-badge due-${worstDue}" title="Subtareas con fecha límite"><span class="material-icons">event</span>${{ overdue: 'Vencida', today: 'Vence hoy', soon: 'Por vencer' }[worstDue]}</span>` : ''}
-            ${t.notes ? `<span class="notes-flag" title="Tiene notas"><span class="material-icons">sticky_note_2</span></span>` : ''}
           </div>
         </div>
         <div class="task-total${total ? '' : ' zero'}" data-tid="${t.id}">${fmtHM(total)}<span class="task-live" style="display:none; margin-left:6px; color:var(--secondary); font-weight:600;"></span></div>
@@ -6237,12 +6411,7 @@ async function renderTasksView() {
           </button>
           <ul class="subtask-list subtask-done-list" id="subtask-done-${t.id}" ${doneOpen ? '' : 'hidden'}>${doneSubs.map(subItem).join('')}</ul>` : ''}
         </div>
-        <button type="button" class="task-disclosure task-notes-toggle" data-tid="${t.id}" aria-expanded="${notesOpen}" aria-controls="task-notes-${t.id}">
-          <span class="material-icons">${t.notes ? 'sticky_note_2' : 'note_add'}</span><span class="lbl">${notesOpen ? 'Ocultar notas' : (t.notes ? 'Ver notas' : 'Añadir notas')}</span><span class="material-icons chev">expand_more</span>
-        </button>
-        <div class="task-notes" id="task-notes-${t.id}" data-tid="${t.id}" ${notesOpen ? '' : 'hidden'}>
-          ${notesPanelHtml(t.id)}
-        </div>
+        ${noteTargetButton(noteKey('task', t.id))}
         <button type="button" class="task-disclosure task-logs-toggle" data-tid="${t.id}" aria-expanded="${logsOpen}" aria-controls="task-logs-${t.id}">
           <span class="material-icons">history</span><span class="lbl">${logsOpen ? 'Ocultar registros' : 'Ver registros'}</span><span class="badge">${entries.length}</span><span class="material-icons chev">expand_more</span>
         </button>
@@ -6254,7 +6423,7 @@ async function renderTasksView() {
     </div>`;
   });
   $('#task-table-wrap').innerHTML = html;
-  makeSortable_($('#task-table-wrap'), '.task-card', '.task-drag', reorderTasks_);
+  makeSortable_($('#task-table-wrap'), '.task-card', '.task-drag', reorderTasks_, true);
 
   // populate entry sub-views lazily
   visible.forEach(t => {
@@ -6312,29 +6481,6 @@ async function renderTasksView() {
     sp.onclick = () => startTitleEdit(tid);
     sp.onkeydown = e => { if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); startTitleEdit(tid); } };
   });
-  $$('#task-table-wrap .task-notes-toggle').forEach(b => {
-    // Evita que el blur del textarea re-pinte la lista antes de recibir el click.
-    b.onmousedown = e => e.preventDefault();
-    b.onclick = () => {
-      const tid = b.dataset.tid;
-      const open = !notesOpenTasks.has(tid);
-      if (open) notesOpenTasks.add(tid); else notesOpenTasks.delete(tid);
-      const curPanel = $(`#task-notes-${tid}`), curBtn = $(`#task-table-wrap .task-notes-toggle[data-tid="${tid}"]`);
-      if (!curPanel || !curBtn) return;
-      const hasNotes = !!(taskById(tid) || {}).notes;
-      curPanel.hidden = !open;
-      curBtn.setAttribute('aria-expanded', open);
-      curBtn.querySelector('.lbl').textContent = open ? 'Ocultar notas' : (hasNotes ? 'Ver notas' : 'Añadir notas');
-      if (!open) {
-        notesEditTasks.delete(tid);                                  // al cerrar, fuera de edición
-        const ta = curPanel.querySelector('textarea');
-        if (ta && document.activeElement === ta) ta.blur();          // guarda y re-pinta
-      } else if (!hasNotes) {
-        startNotesEdit(tid);
-      }
-    };
-  });
-  $$('#task-table-wrap .task-notes').forEach(panel => wireNotesPanel(panel));
   $$('#task-table-wrap .task-label-picker').forEach(p => {
     const btn = p.querySelector('.label-picker-btn');
     btn.onclick = e => {

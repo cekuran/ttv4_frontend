@@ -12,7 +12,9 @@ Tres bloques hermanos dentro de `<body>`:
 
 - **Setup** (`#setup-screen`): primera vez, cuando `ping` responde `ok: false`. Pide el ID de la hoja maestra y las credenciales del admin (`configurarSpreadsheetMaestro`).
 - **Login** (`#login-screen`): se oculta cuando hay un token válido en `localStorage`.
-- **App**: navegación lateral con las vistas `Dashboard`, `Tasks`, `Logs`, `Stats`, `Recurrentes` (rutinas) y `Admin` (solo visible si `rol === 'admin'`). Además existen `Mi cuenta` y `no-hojas` (usuario sin hoja vinculada, a la espera del admin).
+- **App**: navegación con las vistas `Dashboard`, `Tasks`, `Notas`, `Logs`, `Stats`, `Recurrentes` (rutinas) y `Admin` (solo visible si `rol === 'admin'`). Además existen `Mi cuenta` y `no-hojas` (usuario sin hoja vinculada, a la espera del admin).
+
+**Tasks** muestra una cuadrícula adaptable: cada tarjeta identifica su etiqueta por nombre y color y mantiene el orden manual. En **Notas** se pueden crear notas Markdown, vincularlas a varios elementos o dejarlas sin vínculos. Los vínculos llevan al elemento correspondiente; los botones de notas de Tasks, Recurrentes y del temporizador activo abren la vista filtrada. Publica primero la versión del backend que incluye `Notes`.
 
 ## Configuración
 
