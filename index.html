@@ -1154,7 +1154,21 @@
     color: var(--on-surface); font: inherit; font-size: 12px; cursor: pointer; text-align: left;
   }
   .note-link:hover { border-color: var(--primary); color: var(--primary); }
-  .note-link .material-icons { flex: none; font-size: 15px; color: var(--link-color, var(--outline)); }
+  .note-link .kind-badge { flex: none; }
+  .note-link { border-left: 3px solid var(--link-color, var(--outline-variant)); }
+  /* Tipo de vínculo: icono distinto + color de la paleta (tarea = primary, subtarea = secondary, recurrente = tertiary). */
+  .kind-task { --kind: var(--primary); --kind-bg: rgba(var(--primary-rgb), .12); }
+  .kind-subtask { --kind: var(--secondary); --kind-bg: rgba(0, 108, 77, .12); }
+  .kind-routine { --kind: var(--tertiary); --kind-bg: rgba(103, 23, 29, .11); }
+  .material-icons.kind-task, .material-icons.kind-subtask, .material-icons.kind-routine { color: var(--kind); }
+  .kind-badge {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 20px; height: 20px; border-radius: 6px; font-size: 14px !important;
+    background: var(--kind-bg); color: var(--kind);
+  }
+  .kind-badge.kind-routine { border-radius: 50%; }
+  .kind-badge-lg { width: 28px; height: 28px; border-radius: 8px; font-size: 18px !important; }
+  [aria-pressed="true"] > .material-icons[class*="kind-"], .chip-filter.active > .material-icons[class*="kind-"] { color: inherit; }
   .note-link > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .note-link.missing { cursor: default; color: var(--outline); border-style: dashed; background: transparent; }
   .note-links .note-unlinked { color: var(--outline); font-style: italic; }
@@ -1183,11 +1197,67 @@
     width: 100%; border: 1px solid var(--outline); border-radius: var(--r-sm); padding: 8px; font: inherit; font-size: 1rem;
   }
   #note-form fieldset { min-width: 0; padding: 8px; border: 1px solid var(--outline-variant); border-radius: var(--r-sm); }
-  #note-target-options { max-height: 12rem; overflow: auto; margin-top: 6px; }
-  #note-target-options label { display: flex; align-items: center; gap: 8px; min-height: 32px; overflow-wrap: anywhere; }
-  #note-target-options input { flex: none; accent-color: var(--primary); }
+  .link-picker { display: grid; gap: 8px; }
+  .link-picker legend { padding: 0 4px; font-size: 14px; font-weight: 600; }
+  .link-picker-selected { display: flex; flex-wrap: wrap; gap: 6px; }
+  .link-picker-selected:empty { display: none; }
+  .link-chip {
+    display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 3px 4px 3px 8px;
+    border-radius: 9999px; background: var(--surface-container); color: var(--primary); font-size: 12px; font-weight: 600;
+    border: 1px solid transparent; border-left: 4px solid var(--chip-color, var(--primary));
+  }
+  .link-chip.missing { color: var(--outline); background: transparent; border: 1px dashed var(--outline-variant); }
+  .link-chip .material-icons { font-size: 15px; flex: none; }
+  .link-chip > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .link-chip button {
+    display: inline-flex; flex: none; padding: 2px; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer;
+  }
+  .link-chip button:hover { background: rgba(var(--primary-rgb), .12); }
+  .link-picker-search {
+    display: flex; align-items: center; gap: 6px; padding: 0 10px;
+    border: 1px solid var(--outline); border-radius: 9999px; background: #fff;
+  }
+  .link-picker-search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb), .12); }
+  .link-picker-search .material-icons { font-size: 20px; color: var(--outline); }
+  #note-form .link-picker-search input { border: 0; outline: 0; padding: 8px 0; background: transparent; }
+  .link-picker-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .link-picker-tabs button {
+    display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 9999px;
+    border: 1px solid var(--outline-variant); background: #fff; color: var(--on-surface-variant);
+    font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+  }
+  .link-picker-tabs button .material-icons { font-size: 15px; }
+  .link-picker-tabs button .count { font-weight: 700; opacity: .75; }
+  .link-picker-tabs button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .link-picker-results {
+    max-height: min(16rem, 40vh); overflow: auto; overscroll-behavior: contain;
+    border: 1px solid var(--outline-variant); border-radius: var(--r-md); background: #fff;
+  }
+  .link-picker-results h3 {
+    position: sticky; top: 0; z-index: 1; margin: 0; padding: 6px 10px;
+    background: var(--surface-low); color: var(--on-surface-variant);
+    font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  }
+  .link-option {
+    display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; cursor: pointer;
+    border-left: 4px solid var(--opt-color, transparent);
+  }
+  .link-option + .link-option { border-top: 1px solid var(--surface-container); }
+  .link-option:hover, .link-option.kb-first { background: var(--surface-low); }
+  .link-option.checked { background: rgba(var(--primary-rgb), .07); }
+  .link-option input { flex: none; width: 18px; height: 18px; accent-color: var(--primary); }
+  .link-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .link-option-name { overflow-wrap: anywhere; font-size: 14px; color: var(--on-surface); }
+  .link-option-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--outline); }
+  .link-option-meta .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .link-option.done .link-option-name { color: var(--outline); text-decoration: line-through; }
+  .link-option mark { background: rgba(255, 193, 7, .35); color: inherit; border-radius: 2px; padding: 0 1px; }
+  .link-picker-empty { padding: 18px 12px; text-align: center; color: var(--outline); font-size: 13px; }
+  .link-picker-more { width: 100%; padding: 8px; border: 0; border-top: 1px solid var(--surface-container); background: none; color: var(--primary); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .link-picker-hint { margin: 0; font-size: 11px; color: var(--outline); }
   @media (pointer: coarse) {
-    #note-target-options label { min-height: 48px; }
+    .link-option { min-height: 48px; }
+    .link-picker-hint { display: none; }
     #note-form .note-action { min-height: 48px; }
   }
   #note-error { color: var(--error); margin: 0; }
@@ -2659,11 +2729,17 @@
       <summary>Vista previa</summary>
       <div class="md-body" id="note-preview"></div>
     </details>
-    <fieldset>
+    <fieldset class="link-picker">
       <legend>Vínculos (opcional)</legend>
-      <label for="note-target-search">Buscar tareas, subtareas o recurrentes</label>
-      <input type="search" id="note-target-search" name="targetSearch">
-      <div id="note-target-options"></div>
+      <div class="link-picker-selected" id="note-selected-links" aria-live="polite"></div>
+      <div class="link-picker-search">
+        <span class="material-icons" aria-hidden="true">search</span>
+        <input type="search" id="note-target-search" placeholder="Buscar tarea, subtarea, recurrente o etiqueta"
+          aria-label="Buscar tareas, subtareas o recurrentes" aria-controls="note-target-options" autocomplete="off" enterkeyhint="done">
+      </div>
+      <div class="link-picker-tabs" id="note-target-tabs" role="group" aria-label="Tipo de elemento"></div>
+      <div id="note-target-options" class="link-picker-results"></div>
+      <p class="link-picker-hint">Enter vincula el primer resultado · Esc limpia la búsqueda</p>
     </fieldset>
     <p id="note-error" role="alert"></p>
     <div class="notes-actions">
@@ -2902,7 +2978,10 @@ function noteTargetButton(key, compact = false) {
     <span class="material-icons" aria-hidden="true">sticky_note_2</span>${compact ? (count || '') : label}</button>`;
 }
 
-const noteKindIcons = { task: 'task_alt', subtask: 'checklist', routine: 'event_repeat' };
+const noteKindIcons = { task: 'task_alt', subtask: 'subdirectory_arrow_right', routine: 'event_repeat' };
+// Insignia de tipo: forma (icono) + color fijo por tipo, independiente del color de la etiqueta.
+const kindBadge = (kind, extra = '') =>
+  `<span class="material-icons kind-badge kind-${kind}${extra ? ' ' + extra : ''}" role="img" aria-label="${noteKinds[kind]}" title="${noteKinds[kind]}">${noteKindIcons[kind]}</span>`;
 const noteTypeFilters = [
   { type: '', label: 'Todas', icon: 'notes' },
   { type: 'task', label: 'Tareas', icon: noteKindIcons.task },
@@ -2931,7 +3010,7 @@ function renderNotesView() {
   $('#notes-type-chips').innerHTML = noteTypeFilters.map(f => {
     const count = state.notes.filter(n => noteMatchesType(n, f.type)).length;
     return `<button type="button" class="chip-filter${notesType === f.type ? ' active' : ''}" data-notes-type="${f.type}" aria-pressed="${notesType === f.type}">
-      <span class="material-icons" aria-hidden="true">${f.icon}</span>${f.label}<span class="count">${count}</span></button>`;
+      <span class="material-icons${noteKinds[f.type] ? ` kind-${f.type}` : ''}" aria-hidden="true">${f.icon}</span>${f.label}<span class="count">${count}</span></button>`;
   }).join('');
 
   const showTarget = notesType && notesType !== 'none';
@@ -2977,7 +3056,7 @@ function renderNotesView() {
       <button type="button" class="note-expand" data-note-expand aria-expanded="false" hidden>Mostrar más</button>
       <div class="note-links" aria-label="Vínculos">${note.links.map(key => {
         const kind = noteLinkKind(key);
-        const icon = `<span class="material-icons" aria-hidden="true">${noteKindIcons[kind]}</span>`;
+        const icon = kindBadge(kind);
         if (!targets.has(key)) return `<span class="note-link missing">${icon}<span>${noteKinds[kind]} eliminada o no disponible</span></span>`;
         const color = noteTargetColor(key);
         return `<button type="button" class="note-link" data-jump-note="${escapeHtml(key)}" title="Ir a ${escapeHtml(targets.get(key))}"${color ? ` style="--link-color:${escapeHtml(color)}"` : ''}>${icon}<span>${escapeHtml(shortLabel(key))}</span></button>`;
@@ -3003,16 +3082,136 @@ function openNoteEditor(note, defaultLinks) {
   $('#note-preview').parentElement.open = false;
   $('#note-preview').innerHTML = mdToHtml($('#note-body').value);
   const targets = noteTargets();
-  const selected = new Set(note ? note.links : (defaultLinks || (targets.has(notesContext) ? [notesContext] : [])));
-  selected.forEach(key => {
-    if (!targets.has(key)) targets.set(key, `${noteKinds[JSON.parse(key)[0]]} eliminada o no disponible`);
-  });
-  const options = [...targets].sort((a, b) => Number(selected.has(b[0])) - Number(selected.has(a[0])) || a[1].localeCompare(b[1], 'es'));
-  $('#note-target-options').innerHTML = options.map(([key, label], i) => `
-    <div class="note-target-option"><label for="note-target-${i}"><input id="note-target-${i}" name="links"
-      type="checkbox" value="${escapeHtml(key)}"${selected.has(key) ? ' checked' : ''}>${escapeHtml(label)}</label></div>`
-  ).join('') || '<p>No hay elementos para vincular.</p>';
+  linkPicker.items = linkPickerItems();
+  linkPicker.selected = new Set(note ? note.links : (defaultLinks || (targets.has(notesContext) ? [notesContext] : [])));
+  linkPicker.type = '';
+  linkPicker.limit = LINK_PICKER_PAGE;
+  $('#note-target-search').value = '';
+  renderLinkPicker();
   $('#note-dialog').showModal();
+}
+
+// ---- Selector de vínculos del editor de notas ----
+const LINK_PICKER_PAGE = 60;
+const linkPicker = { items: [], selected: new Set(), type: '', limit: LINK_PICKER_PAGE };
+const foldText = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+
+function linkPickerItems() {
+  const items = [];
+  const label = id => (id && labelById(id)) || null;
+  state.tasks.filter(t => !t._pending).forEach(t => {
+    const l = label(t.labelId), done = isTaskDone_(t);
+    items.push({ key: noteKey('task', t.id), kind: 'task', name: t.name, meta: l ? l.name : 'Sin etiqueta', color: l && l.color, done });
+    parseSubtasks(t).forEach(s => items.push({
+      key: noteKey('subtask', t.id, s.id), kind: 'subtask', name: s.text,
+      meta: t.name + (l ? ` · ${l.name}` : ''), color: l && l.color, done: done || !!s.done
+    }));
+  });
+  state.routines.forEach(r => {
+    const l = label(r.labelId);
+    items.push({ key: noteKey('routine', r.id), kind: 'routine', name: r.name,
+      meta: (RUTINA_PERIOD_LABELS[r.period] || r.period || '') + (l ? ` · ${l.name}` : ''), color: l && l.color, done: false });
+  });
+  items.forEach(i => { i.haystack = foldText(`${i.name} ${i.meta} ${noteKinds[i.kind]}`); });
+  return items;
+}
+
+// Resalta las palabras buscadas ignorando tildes: mapea posiciones del texto plegado al original.
+function highlightTerms(text, words) {
+  if (!words.length) return escapeHtml(text);
+  const folded = foldText(text);
+  if (folded.length !== text.length) return escapeHtml(text);
+  const marks = new Array(text.length).fill(false);
+  words.forEach(w => { for (let i = folded.indexOf(w); i >= 0; i = folded.indexOf(w, i + 1)) marks.fill(true, i, i + w.length); });
+  let out = '', open = false;
+  for (let i = 0; i < text.length; i++) {
+    if (marks[i] !== open) { out += marks[i] ? '<mark>' : '</mark>'; open = marks[i]; }
+    out += escapeHtml(text[i]);
+  }
+  return out + (open ? '</mark>' : '');
+}
+
+function renderLinkPicker() {
+  const { items, selected, type } = linkPicker;
+  const byKey = new Map(items.map(i => [i.key, i]));
+  $('#note-selected-links').innerHTML = [...selected].map(key => {
+    const item = byKey.get(key), kind = JSON.parse(key)[0];
+    const name = item ? item.name : `${noteKinds[kind]} no disponible`;
+    return `<span class="link-chip${item ? '' : ' missing'}"${item && item.color ? ` style="--chip-color:${escapeHtml(item.color)}"` : ''} title="${escapeHtml(item ? `${noteKinds[kind]}: ${item.name} — ${item.meta}` : name)}">
+      ${kindBadge(kind)}<span>${escapeHtml(name)}</span>
+      <button type="button" data-unlink="${escapeHtml(key)}" aria-label="Quitar vínculo ${escapeHtml(name)}"><span class="material-icons" aria-hidden="true">close</span></button></span>`;
+  }).join('');
+
+  const words = foldText($('#note-target-search').value).split(/\s+/).filter(Boolean);
+  const matches = items.filter(i => words.every(w => i.haystack.includes(w)));
+  const counts = { '': matches.length, task: 0, subtask: 0, routine: 0 };
+  matches.forEach(i => counts[i.kind]++);
+  $('#note-target-tabs').innerHTML = [['', 'Todos', 'apps'], ['task', 'Tareas', noteKindIcons.task],
+    ['subtask', 'Subtareas', noteKindIcons.subtask], ['routine', 'Recurrentes', noteKindIcons.routine]]
+    .map(([t, label, icon]) => `<button type="button" data-link-type="${t}" aria-pressed="${type === t}">
+      <span class="material-icons${t ? ` kind-${t}` : ''}" aria-hidden="true">${icon}</span>${label}<span class="count">${counts[t]}</span></button>`).join('');
+
+  // Pendientes primero; al buscar, los que empiezan por el término suben.
+  const rank = i => (i.done ? 2 : 0) + (words.length && !foldText(i.name).startsWith(words[0]) ? 1 : 0);
+  const shown = matches.filter(i => !type || i.kind === type)
+    .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, 'es'));
+  const visible = shown.slice(0, linkPicker.limit);
+  const groups = ['task', 'subtask', 'routine'].map(kind => [kind, visible.filter(i => i.kind === kind)]).filter(([, g]) => g.length);
+  let first = true;
+  $('#note-target-options').innerHTML = groups.map(([kind, group]) => `
+    ${type ? '' : `<h3>${noteTypeFilters.find(f => f.type === kind).label}</h3>`}
+    ${group.map(i => {
+      const checked = selected.has(i.key), cls = `link-option${checked ? ' checked' : ''}${i.done ? ' done' : ''}${first ? ' kb-first' : ''}`;
+      first = false;
+      return `<label class="${cls}"${i.color ? ` style="--opt-color:${escapeHtml(i.color)}"` : ''}>
+        <input type="checkbox" data-link-key="${escapeHtml(i.key)}"${checked ? ' checked' : ''}>
+        ${kindBadge(i.kind, 'kind-badge-lg')}
+        <span class="link-option-text"><span class="link-option-name">${highlightTerms(i.name, words)}</span>
+          <span class="link-option-meta">${i.color ? `<span class="dot" style="background:${escapeHtml(i.color)}"></span>` : ''}${highlightTerms(i.meta, words)}${i.done ? ' · Completada' : ''}</span></span>
+      </label>`;
+    }).join('')}`).join('')
+    + (shown.length > visible.length ? `<button type="button" class="link-picker-more" data-link-more>Mostrar ${Math.min(LINK_PICKER_PAGE, shown.length - visible.length)} más de ${shown.length - visible.length}</button>` : '')
+    || `<div class="link-picker-empty">${items.length ? 'Sin resultados para esta búsqueda.' : 'No hay tareas ni recurrentes para vincular.'}</div>`;
+}
+
+function bindLinkPicker() {
+  const search = $('#note-target-search');
+  search.oninput = () => { linkPicker.limit = LINK_PICKER_PAGE; renderLinkPicker(); };
+  search.onkeydown = e => {
+    if (e.key === 'Enter') {
+      e.preventDefault(); // no enviar el formulario desde el buscador
+      const firstBox = $('#note-target-options input[data-link-key]');
+      if (firstBox) { firstBox.click(); search.select(); }
+    } else if (e.key === 'Escape' && search.value) {
+      e.preventDefault(); e.stopPropagation();
+      search.value = ''; renderLinkPicker();
+    }
+  };
+  $('#note-target-options').onchange = e => {
+    const key = e.target.dataset.linkKey;
+    if (!key) return;
+    if (e.target.checked) linkPicker.selected.add(key); else linkPicker.selected.delete(key);
+    const scroll = $('#note-target-options').scrollTop;
+    renderLinkPicker();
+    $('#note-target-options').scrollTop = scroll;
+  };
+  $('#note-target-options').onclick = e => {
+    if (!e.target.closest('[data-link-more]')) return;
+    linkPicker.limit += LINK_PICKER_PAGE; renderLinkPicker();
+  };
+  $('#note-target-tabs').onclick = e => {
+    const tab = e.target.closest('[data-link-type]');
+    if (!tab) return;
+    linkPicker.type = tab.dataset.linkType; linkPicker.limit = LINK_PICKER_PAGE;
+    renderLinkPicker();
+  };
+  $('#note-selected-links').onclick = e => {
+    const btn = e.target.closest('[data-unlink]');
+    if (!btn) return;
+    linkPicker.selected.delete(btn.dataset.unlink);
+    renderLinkPicker();
+    search.focus();
+  };
 }
 
 async function jumpToNoteTarget(key) {
@@ -3041,12 +3240,8 @@ function bindNotes() {
   const cancel = $('#cancel-note');
   $('#note-toolbar').innerHTML = mdToolbarHtml();
   bindMdEditor(form, $('#note-body'), $('#note-preview'));
-  $('#note-target-search').oninput = e => {
-    const term = e.target.value.trim().toLocaleLowerCase();
-    $$('#note-target-options .note-target-option').forEach(row => {
-      row.hidden = !row.querySelector('input').checked && !row.textContent.toLocaleLowerCase().includes(term);
-    });
-  };
+  bindLinkPicker();
+
   $('#new-note').onclick = () => openNoteEditor();
   $('#all-notes').onclick = () => {
     notesContext = notesType = notesSearch = '';
@@ -3080,7 +3275,7 @@ function bindNotes() {
     submit.disabled = cancel.disabled = true;
     $('#note-error').textContent = '';
     try {
-      const note = await call('saveNote', id, { title: data.get('title'), body: data.get('body'), links: data.getAll('links') });
+      const note = await call('saveNote', id, { title: data.get('title'), body: data.get('body'), links: [...linkPicker.selected] });
       state.notes = [note, ...state.notes.filter(n => n.id !== note.id)];
       dialog.close();
       refreshAll();
