@@ -1149,6 +1149,42 @@
   .label-swatch:hover { background: var(--sw); transform: scale(1.12); }
   .label-swatch.selected { box-shadow: 0 0 0 2px var(--on-surface); }
   .label-swatch:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  /* Selector de color: muestra "personalizado" (arcoíris hasta que se elige un color propio) + campo hex */
+  .color-picker .label-swatches { margin-top: 0; }
+  .label-swatch-custom { position: relative; display: inline-grid; place-items: center; cursor: pointer; background: conic-gradient(from 90deg, #f44336, #ffeb3b, #4caf50, #00bcd4, #3f51b5, #e91e63, #f44336); }
+  .label-swatch-custom.selected { background: var(--sw); }
+  .label-swatch-custom .material-icons { font-size: 15px; color: #fff; filter: drop-shadow(0 0 1px rgba(0,0,0,.6)); pointer-events: none; }
+  .label-swatch-custom.selected .material-icons { color: var(--sw-ink, #fff); filter: none; }
+  .label-swatch-custom .cp-native { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+  .label-swatch-custom:has(.cp-native:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .color-hex { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--on-surface-variant); }
+  .color-hex-field { display: inline-flex; align-items: center; gap: 2px; padding: 0 8px; border: 1px solid var(--outline-variant); border-radius: var(--r-md); background: #fff; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .color-hex-field:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(16,43,138,0.12); }
+  .color-hex-field:has(.cp-hex[aria-invalid="true"]) { border-color: var(--error); }
+  .color-hex .cp-hex { inline-size: 7ch; padding: 5px 0; border: 0; background: transparent; font: inherit; font-size: 13px; text-transform: uppercase; box-shadow: none; }
+  .color-hex .cp-hex:focus { box-shadow: none; }
+  .label-new-picker { margin-top: 12px; }
+  .label-new-preview { display: inline-grid; place-items: center; inline-size: 40px; block-size: 40px; flex: none; border-radius: 50%; background: color-mix(in oklab, var(--lc, #4285F4) 16%, white); color: var(--lc, #4285F4); border: 2px solid var(--lc, #4285F4); forced-color-adjust: none; transition: background .15s, color .15s, border-color .15s; }
+  .label-new-preview .material-icons { font-size: 20px; }
+  /* Panel de etiquetas del FAB */
+  .fab-labels-list li.fab-label-row { flex-wrap: wrap; gap: 8px; }
+  .fab-label-swatch { inline-size: 26px; block-size: 26px; flex: none; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2px solid #fff; background: var(--lc); color: transparent; box-shadow: 0 0 0 1px var(--outline-variant); cursor: pointer; forced-color-adjust: none; transition: color .15s, box-shadow .15s; }
+  .fab-label-swatch .material-icons { font-size: 14px; color: inherit !important; }
+  .fab-label-swatch:hover, .fab-label-swatch:focus-visible, .fab-label-swatch[aria-expanded="true"] { background: var(--lc); color: #fff; box-shadow: 0 0 0 2px var(--lc); }
+  .fab-label-swatch:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .fab-labels-list .sub-text { flex: 1; min-width: 0; cursor: text; padding: 2px 6px; border-radius: var(--r-sm); }
+  .fab-labels-list .sub-text:hover { background: var(--surface-low); }
+  .fab-labels-list .subtask-inline-input { flex: 1; min-width: 0; padding: 3px 6px; font: inherit; border: 1px solid var(--primary); border-radius: var(--r-sm); }
+  .fab-labels-list .fab-opt-count { min-inline-size: 22px; text-align: center; padding: 1px 6px; border-radius: 9999px; background: var(--surface-low); }
+  .fab-label-editor { flex-basis: 100%; padding: 8px 10px 10px; margin: 2px 0 4px; border-radius: var(--r-md); background: color-mix(in oklab, var(--lc) 7%, white); border: 1px solid color-mix(in oklab, var(--lc) 35%, white); }
+  .fab-label-editor .label-swatch, .fab-label-new-color .label-swatch { inline-size: 24px; block-size: 24px; }
+  .fab-label-editor .label-swatches, .fab-label-new-color .label-swatches { gap: 6px; }
+  .fab-label-form { flex-direction: column; gap: 8px; }
+  .fab-label-form-row { display: flex; align-items: center; gap: 8px; }
+  .fab-label-form-row input { flex: 1; min-width: 0; }
+  .fab-label-new-dot { inline-size: 14px; block-size: 14px; flex: none; border-radius: 50%; background: var(--lc); box-shadow: 0 0 0 3px color-mix(in oklab, var(--lc) 25%, white); forced-color-adjust: none; }
+  .fab-label-new-color { padding: 0 2px 4px; }
+  .fab-label-new-color .color-hex { margin-top: 8px; }
   .labels-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
   .labels-search { flex: 1 1 16rem; display: flex; align-items: center; gap: 6px; padding: 0 12px; min-height: 40px; border: 1px solid var(--outline-variant); border-radius: 9999px; background: #fff; }
   .labels-search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(16,43,138,0.12); }
@@ -2534,11 +2570,12 @@
       <form class="panel label-create" id="label-form">
         <h3>Nueva etiqueta</h3>
         <div class="label-create-row">
-          <input type="color" id="label-new-color" class="label-color-input" value="#4285F4" aria-label="Color de la nueva etiqueta">
+          <span class="label-new-preview" id="label-new-preview" aria-hidden="true"><span class="material-icons">label</span></span>
+          <input type="hidden" id="label-new-color" value="#4285F4">
           <input id="label-new-name" maxlength="60" required placeholder="Nombre de la etiqueta (ej. Cliente A, Formación…)" autocomplete="off" aria-label="Nombre de la nueva etiqueta">
           <button type="submit"><span class="material-icons" aria-hidden="true">add</span>Añadir</button>
         </div>
-        <div class="label-swatches" id="label-new-swatches" role="group" aria-label="Colores sugeridos"></div>
+        <div id="label-new-picker" class="label-new-picker"></div>
       </form>
 
       <div class="labels-toolbar">
@@ -4851,7 +4888,7 @@ function showView(name) {
   return renderView_(name);
 }
 
-// mode: null | 'timer' | 'task' | 'subtask' | 'routine' | 'log'; labelId: undefined = paso de etiquetas, '' = sin etiqueta
+// mode: null | 'timer' | 'task' | 'subtask' | 'routine' | 'log' | 'labels'; labelId: undefined = paso de etiquetas, '' = sin etiqueta
 const fabState = { mode: null, labelId: undefined, taskId: undefined, busy: false, showDone: localStorage.getItem('tasktime_fab_show_done') === '1' };
 const isTaskDone_ = (t) => t.completed === true || String(t.completed || '') === 'true';
 
@@ -4870,6 +4907,8 @@ function openFabPanel(mode) {
   fabState.labelId = undefined;
   fabState.taskId = undefined;
   fabState.logNew = false;
+  fabState.labelEdit = undefined;
+  fabState.labelNewColor = undefined;
   setFabOpen(false);
   $('#fab').classList.add('panel-open');
   $('#fab-main').setAttribute('aria-expanded', 'true');
@@ -4914,8 +4953,11 @@ function renderFabPanel() {
   const { mode, labelId, taskId, showDone } = fabState;
   if (!mode) return;
   const body = $('#fab-panel-body');
-  $('#fab-panel').classList.toggle('fab-panel-wide', mode === 'log');
+  $('#fab-panel').classList.toggle('fab-panel-wide', mode === 'log' || mode === 'labels');
+  if (mode === 'labels') { renderFabLabels_(body); return; }
   if (mode === 'routine') {
+    $('#fab-panel-done').hidden = true;
+    $('#fab-panel-back').setAttribute('aria-label', 'Volver al menú');
     $('#fab-panel-title').textContent = 'Recurrentes';
     const groups = [
       { period: 'daily', title: 'Hoy', items: state.routineStatus.today || [] },
@@ -5199,6 +5241,7 @@ function bindFab() {
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (fabState.logNew) { fabState.logNew = false; renderFabPanel(); return; }
+    if (fabState.mode === 'labels' && fabState.labelEdit) { fabState.labelEdit = undefined; renderFabPanel(); return; }
     if (fabState.mode && fabState.taskId !== undefined) { fabState.taskId = undefined; renderFabPanel(); return; }
     if (fabState.mode && fabState.labelId !== undefined) { fabState.labelId = undefined; renderFabPanel(); return; }
     setFabOpen(false); closeFabPanel();
@@ -5211,11 +5254,7 @@ function bindFab() {
   $('#fab-subtask').addEventListener('click', () => openFabPanel('subtask'));
   $('#fab-routine').addEventListener('click', () => openFabPanel('routine'));
   $('#fab-log').addEventListener('click', () => openFabPanel('log'));
-  $('#fab-labels').addEventListener('click', () => {
-    setFabOpen(false);
-    closeFabPanel();
-    showView('labels');
-  });
+  $('#fab-labels').addEventListener('click', () => openFabPanel('labels'));
   $('#fab-note').addEventListener('click', () => {
     setFabOpen(false);
     closeFabPanel();
@@ -5229,7 +5268,7 @@ function bindFab() {
   $('#fab-panel-back').addEventListener('click', () => {
     if (fabState.logNew) { fabState.logNew = false; renderFabPanel(); return; }
     if (fabState.taskId !== undefined) { fabState.taskId = undefined; renderFabPanel(); return; }
-    if (fabState.mode === 'routine') { closeFabPanel(); setFabOpen(true); return; }
+    if (fabState.mode === 'routine' || fabState.mode === 'labels') { closeFabPanel(); setFabOpen(true); return; }
     if (fabState.labelId === undefined) { setFabOpen(true); return; }
     fabState.labelId = undefined; renderFabPanel();
   });
@@ -8353,16 +8392,166 @@ function renderTaskFormLabelPicker_() {
   bindLabelPicker_(host.firstElementChild, lid => { input.value = lid; renderTaskFormLabelPicker_(); });
 }
 
+// ---- Selector de color: paleta + color personalizado (selector nativo y hex) ----
+function colorPickerHtml_(cur) {
+  const c = longHex_(cur).toLowerCase();
+  const inPalette = LABEL_PALETTE.some(p => p.toLowerCase() === c);
+  return `<div class="color-picker" data-color="${c}">
+    <div class="label-swatches" role="group" aria-label="Colores">
+      ${LABEL_PALETTE.map(p => `<button type="button" class="label-swatch${p.toLowerCase() === c ? ' selected' : ''}" style="--sw:${p}" data-color="${p}" aria-label="Color ${p}" aria-pressed="${p.toLowerCase() === c}"></button>`).join('')}
+      <label class="label-swatch label-swatch-custom${inPalette ? '' : ' selected'}" style="--sw:${c}; --sw-ink:${labelInk_(c)}" title="Color personalizado">
+        <input type="color" class="cp-native" value="${c}" aria-label="Elegir color personalizado">
+        <span class="material-icons" aria-hidden="true">colorize</span>
+      </label>
+    </div>
+    <label class="color-hex"><span class="color-hex-label">Personalizado</span><span class="color-hex-field"><span aria-hidden="true">#</span><input type="text" class="cp-hex" value="${c.slice(1).toUpperCase()}" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Código de color hexadecimal"></span></label>
+  </div>`;
+}
+// onChange(color, final): final=false mientras se arrastra/teclea (vista previa), true al confirmar.
+function bindColorPicker_(root, onChange) {
+  const native = root.querySelector('.cp-native'), hex = root.querySelector('.cp-hex'), custom = root.querySelector('.label-swatch-custom');
+  const set = (color, final) => {
+    const c = longHex_(color).toLowerCase();
+    root.dataset.color = c;
+    let inPalette = false;
+    root.querySelectorAll('button.label-swatch').forEach(b => {
+      const on = b.dataset.color.toLowerCase() === c;
+      if (on) inPalette = true;
+      b.classList.toggle('selected', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    custom.classList.toggle('selected', !inPalette);
+    custom.style.setProperty('--sw', c);
+    custom.style.setProperty('--sw-ink', labelInk_(c));
+    if (native.value.toLowerCase() !== c) native.value = c;
+    if (document.activeElement !== hex) hex.value = c.slice(1).toUpperCase();
+    hex.removeAttribute('aria-invalid');
+    onChange(c, final);
+  };
+  root.querySelectorAll('button.label-swatch').forEach(b => b.onclick = () => set(b.dataset.color, true));
+  native.oninput = () => set(native.value, false);
+  native.onchange = () => set(native.value, true);
+  const parseHex = () => {
+    const v = hex.value.trim().replace(/^#/, '');
+    return /^(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(v) ? '#' + v : null;
+  };
+  hex.oninput = () => { const c = parseHex(); if (c && c.length === 7) set(c, false); };
+  const commit = () => {
+    const c = parseHex();
+    if (!c) { hex.setAttribute('aria-invalid', 'true'); return; }
+    hex.value = longHex_(c).slice(1).toUpperCase();
+    set(c, true);
+  };
+  hex.onchange = commit;
+  hex.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } };
+}
+
+// ---- Panel de etiquetas del botón flotante ----
+function renderFabLabels_(body) {
+  $('#fab-panel-title').textContent = 'Etiquetas';
+  $('#fab-panel-done').hidden = true;
+  $('#fab-panel-back').setAttribute('aria-label', 'Volver al menú');
+  if (fabState.labelEdit && !labelById(fabState.labelEdit)) fabState.labelEdit = undefined;
+  if (!fabState.labelNewColor) fabState.labelNewColor = nextLabelColor_();
+  const usage = labelUsage_();
+  const newColor = fabState.labelNewColor;
+  body.innerHTML = (state.labels.length
+    ? `<ul class="fab-subs fab-labels-list">${state.labels.map(l => {
+        const c = safeLabelColor_(l.color);
+        const n = (usage.get(l.id) || { total: 0 }).total;
+        const open = fabState.labelEdit === l.id;
+        const name = escapeHtml(l.name);
+        return `<li class="fab-label-row${open ? ' editing' : ''}" data-lid="${escapeHtml(l.id)}" style="--lc:${c}">
+          <button type="button" class="fab-label-swatch" data-label-color aria-expanded="${open}" title="Cambiar color" aria-label="Cambiar color de ${name}"><span class="material-icons" aria-hidden="true">palette</span></button>
+          <span class="sub-text" tabindex="0" role="button" title="Clic para renombrar">${name}</span>
+          <span class="fab-opt-count" title="${n} tarea${n === 1 ? '' : 's'}">${n}</span>
+          <button type="button" class="fab-delete" data-delete-label title="Eliminar etiqueta" aria-label="Eliminar etiqueta ${name}"><span class="material-icons">delete</span></button>
+          ${open ? `<div class="fab-label-editor">${colorPickerHtml_(c)}</div>` : ''}
+        </li>`;
+      }).join('')}</ul>`
+    : '<div class="fab-empty">Aún no tienes etiquetas. Crea la primera abajo.</div>') +
+    `<form class="fab-new fab-label-form" id="fab-label-form">
+      <div class="fab-label-form-row">
+        <span class="fab-label-new-dot" id="fab-label-new-dot" style="--lc:${newColor}" aria-hidden="true"></span>
+        <input id="fab-label-name" maxlength="60" placeholder="Nueva etiqueta" required autocomplete="off" aria-label="Nombre de la nueva etiqueta">
+        <button type="submit" title="Crear etiqueta" aria-label="Crear etiqueta"><span class="material-icons">add</span></button>
+      </div>
+      <div class="fab-label-new-color">${colorPickerHtml_(newColor)}</div>
+    </form>`;
+
+  body.querySelectorAll('.fab-label-row').forEach(li => {
+    const id = li.dataset.lid;
+    li.querySelector('[data-label-color]').onclick = () => {
+      fabState.labelEdit = fabState.labelEdit === id ? undefined : id;
+      renderFabPanel();
+      const ed = body.querySelector('.fab-label-row.editing .color-picker');
+      if (ed) (ed.querySelector('button.label-swatch.selected') || ed.querySelector('.cp-hex')).focus();
+    };
+    li.querySelector('[data-delete-label]').onclick = async () => {
+      await deleteLabelConfirm_(id);
+      if (fabState.mode === 'labels') renderFabPanel();
+    };
+    const span = li.querySelector('.sub-text');
+    const rename = () => {
+      const l = labelById(id);
+      if (!l) return;
+      editTextInline(span, l.name, `Nombre de la etiqueta ${l.name}`, 60, name => {
+        if (state.labels.some(x => x.id !== id && x.name.trim().toLowerCase() === name.toLowerCase())) {
+          toast(`Ya existe la etiqueta "${name}"`, 'warn');
+          renderFabPanel();
+          return;
+        }
+        saveLabelPatch_(id, { name }).then(() => { if (fabState.mode === 'labels') renderFabPanel(); });
+      }, () => { if (fabState.mode === 'labels' && !span.isConnected) renderFabPanel(); });
+    };
+    span.onclick = rename;
+    span.onkeydown = e => { if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); rename(); } };
+    const editor = li.querySelector('.color-picker');
+    if (editor) bindColorPicker_(editor, (c, final) => {
+      li.style.setProperty('--lc', c);
+      const l = labelById(id);
+      if (final && l && longHex_(l.color).toLowerCase() !== c) {
+        saveLabelPatch_(id, { color: c }).then(() => { if (fabState.mode === 'labels') renderFabPanel(); });
+      }
+    });
+  });
+
+  const form = $('#fab-label-form');
+  bindColorPicker_(form.querySelector('.color-picker'), c => {
+    fabState.labelNewColor = c;
+    $('#fab-label-new-dot').style.setProperty('--lc', c);
+  });
+  let creating = false;
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const input = $('#fab-label-name');
+    if (creating || !input.value.trim()) return;
+    creating = true;
+    form.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+    const created = await createLabelQuick_(input.value, fabState.labelNewColor);
+    creating = false;
+    if (created) fabState.labelNewColor = undefined;
+    refreshAll();
+    if (fabState.mode !== 'labels') return;
+    renderFabPanel();
+    $('#fab-label-name')?.focus();
+  };
+}
+
 // ---- Vista de gestión de etiquetas ----
 let labelsSearch = '';
 let labelNewColorTouched = false;
-function renderLabelSwatches_(host, current, onPick) {
-  host.innerHTML = LABEL_PALETTE.map(c => `<button type="button" class="label-swatch${c.toLowerCase() === longHex_(current).toLowerCase() ? ' selected' : ''}" style="--sw:${c}" data-color="${c}" aria-label="Color ${c}" aria-pressed="${c.toLowerCase() === longHex_(current).toLowerCase()}"></button>`).join('');
-  host.querySelectorAll('.label-swatch').forEach(b => b.onclick = () => onPick(b.dataset.color));
-}
 function syncNewLabelColor_(color) {
-  $('#label-new-color').value = longHex_(color);
-  renderLabelSwatches_($('#label-new-swatches'), color, c => { labelNewColorTouched = true; syncNewLabelColor_(c); });
+  const c = longHex_(color);
+  $('#label-new-color').value = c;
+  $('#label-new-preview').style.setProperty('--lc', c);
+  const host = $('#label-new-picker');
+  host.innerHTML = colorPickerHtml_(c);
+  bindColorPicker_(host.firstElementChild, v => {
+    labelNewColorTouched = true;
+    $('#label-new-color').value = v;
+    $('#label-new-preview').style.setProperty('--lc', v);
+  });
 }
 async function saveLabelPatch_(id, patch) {
   const prev = state.labels;
@@ -8486,7 +8675,6 @@ function renderLabelsView() {
 }
 function bindLabelsView_() {
   $('#labels-search').addEventListener('input', e => { labelsSearch = e.target.value; renderLabelsView(); });
-  $('#label-new-color').addEventListener('input', e => { labelNewColorTouched = true; syncNewLabelColor_(e.target.value); });
   let creating = false;
   $('#label-form').addEventListener('submit', async e => {
     e.preventDefault();
