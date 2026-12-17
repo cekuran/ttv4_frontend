@@ -1098,6 +1098,90 @@
   .label-picker-menu .lp-opt.selected { background: rgba(var(--primary-rgb),0.08); color: var(--primary); font-weight: 600; }
   .label-picker-menu .lp-opt .material-icons { font-size: 18px; color: var(--on-surface-variant); }
   .label-picker-menu .lp-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin: 0 4px; }
+  /* Selector de etiqueta con búsqueda/creación (tareas) */
+  .js-label-picker .lp-btn-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--lc); box-shadow: 0 0 0 2px color-mix(in oklab, var(--lc) 30%, white); forced-color-adjust: none; }
+  .js-label-picker .lp-menu { min-width: 250px; padding: 0; display: flex; flex-direction: column; max-height: min(360px, 60vh); overflow: hidden; }
+  .js-label-picker .lp-menu[hidden] { display: none; }
+  .lp-search-wrap { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--outline-variant); }
+  .lp-search-wrap .material-icons { font-size: 18px; color: var(--outline); }
+  .lp-search-wrap .lp-search { flex: 1; min-width: 0; border: 0; padding: 4px 2px; box-shadow: none; font-size: 14px; }
+  .lp-search-wrap .lp-search:focus { box-shadow: none; }
+  .js-label-picker .lp-list { overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
+  .js-label-picker .lp-opt[hidden] { display: none; }
+  .js-label-picker .lp-opt:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; background: var(--surface-low); }
+  .js-label-picker .lp-opt-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .js-label-picker .lp-check { margin-left: auto; color: var(--primary) !important; }
+  .js-label-picker .lp-dot { forced-color-adjust: none; }
+  .lp-empty { padding: 4px 16px 10px; font-size: 13px; color: var(--outline); }
+  .lp-empty[hidden], .lp-action[hidden] { display: none; }
+  .lp-action { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; border: 0; border-top: 1px solid var(--outline-variant); border-radius: 0; background: #fff; color: var(--primary); font-size: 13px; font-weight: 600; text-align: left; }
+  .lp-action:hover, .lp-action:focus-visible { background: var(--surface-low); outline: none; }
+  .lp-action .material-icons { font-size: 18px; }
+  .lp-create-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lp-manage { color: var(--on-surface-variant); font-weight: 500; }
+  .task-form-label-host .label-picker-btn { display: inline-flex; align-items: center; gap: 8px; min-width: 180px; max-width: 260px; height: 40px; padding: 6px 10px 6px 12px; background: #fff; color: var(--on-surface); border: 1px solid var(--outline-variant); font-weight: 500; }
+  .task-form-label-host .label-picker-btn.has-label { background: color-mix(in oklab, var(--lc) 10%, white); border-color: color-mix(in oklab, var(--lc) 55%, white); }
+  .task-form-label-host .label-picker-btn:hover, .task-form-label-host .label-picker-btn[aria-expanded="true"] { border-color: var(--primary); background: var(--surface-low); }
+  .task-form-label-host .label-picker-btn.has-label:hover, .task-form-label-host .label-picker-btn.has-label[aria-expanded="true"] { background: color-mix(in oklab, var(--lc) 18%, white); }
+  .task-form-label-host .label-picker-btn:focus-visible { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb),0.12); }
+  #task-filter-chips { align-items: center; }
+  form.label-create { display: block; }
+  .label-chip-scroll { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+  .label-chip .dot { background: var(--lc); forced-color-adjust: none; }
+  .label-chip .count { font-size: 11px; padding: 1px 6px; border-radius: 9999px; background: var(--surface-low); color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+  .label-chip.active .count { background: rgba(255,255,255,0.25); color: inherit; }
+  .label-chip[style*="--lc"]:not(.active):hover { border-color: var(--lc); color: var(--on-surface); background: color-mix(in oklab, var(--lc) 8%, white); }
+  .label-chip.active[style*="--lc"] { background: var(--lc); border-color: var(--lc); color: var(--lc-ink); }
+  .label-chip.active[style*="--lc"] .dot { background: var(--lc-ink); }
+  .chip-filter.chip-manage { border-style: dashed; }
+  @media (forced-colors: active) { .label-chip.active { border: 2px solid Highlight; } }
+  /* Vista de etiquetas */
+  .label-create-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .label-create-row #label-new-name { flex: 1; min-width: 220px; }
+  .label-create-row button { display: inline-flex; align-items: center; gap: 6px; }
+  .label-create-row button .material-icons { font-size: 18px; }
+  .label-color-input { inline-size: 40px; block-size: 40px; padding: 3px; border-radius: 50%; cursor: pointer; flex: none; background: #fff; forced-color-adjust: none; }
+  .label-color-input::-webkit-color-swatch-wrapper { padding: 0; }
+  .label-color-input::-webkit-color-swatch { border: 0; border-radius: 50%; }
+  .label-color-input::-moz-color-swatch { border: 0; border-radius: 50%; }
+  .label-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .label-swatch { inline-size: 26px; block-size: 26px; padding: 0; border-radius: 50%; background: var(--sw); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--outline-variant); transition: transform .12s, box-shadow .12s; forced-color-adjust: none; }
+  .label-swatch:hover { background: var(--sw); transform: scale(1.12); }
+  .label-swatch.selected { box-shadow: 0 0 0 2px var(--on-surface); }
+  .label-swatch:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .labels-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .labels-search { flex: 1 1 16rem; display: flex; align-items: center; gap: 6px; padding: 0 12px; min-height: 40px; border: 1px solid var(--outline-variant); border-radius: 9999px; background: #fff; }
+  .labels-search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(16,43,138,0.12); }
+  .labels-search .material-icons { font-size: 20px; color: var(--outline); }
+  .labels-search input { flex: 1; min-width: 0; border: 0; padding: 8px 0; background: transparent; }
+  .labels-search input:focus { box-shadow: none; }
+  .labels-summary { font-size: 13px; color: var(--on-surface-variant); }
+  .labels-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+  .labels-list > .empty { grid-column: 1 / -1; }
+  .labels-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .labels-empty .material-icons { font-size: 40px; color: var(--outline-variant); }
+  .label-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: #fff; border: 1px solid var(--outline-variant); border-left: 5px solid var(--lc, var(--outline-variant)); border-radius: var(--r-lg); box-shadow: var(--shadow-1); transition: box-shadow .15s; }
+  .label-card:hover { box-shadow: var(--shadow-2); }
+  .label-card-main { flex: 1; min-width: 0; }
+  .label-card-name { font-weight: 600; font-size: 15px; min-width: 0; }
+  .label-name-text { display: inline-block; max-width: 100%; padding: 1px 6px; margin-left: -6px; border-radius: var(--r-sm); cursor: text; overflow-wrap: anywhere; }
+  .label-name-text:hover { background: var(--surface-low); }
+  .label-card .subtask-inline-input { width: 100%; padding: 2px 6px; margin-left: -6px; font: inherit; font-weight: 600; border: 1px solid var(--primary); border-radius: var(--r-sm); }
+  .label-card-stats { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-size: 12px; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+  .label-card-stats > span { display: inline-flex; align-items: center; gap: 4px; }
+  .label-card-stats .material-icons { font-size: 15px; color: var(--outline); }
+  .label-card-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+  .label-card-actions .secondary { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px 6px 8px; font-size: 13px; }
+  .label-card-actions .secondary .material-icons { font-size: 18px; }
+  .label-card-actions .secondary:disabled { opacity: .5; cursor: not-allowed; }
+  .label-card-actions .label-del:hover { color: var(--error); }
+  .label-card-none { border-left-style: dashed; background: var(--surface-low); }
+  .label-none-icon { inline-size: 40px; text-align: center; color: var(--outline); }
+  @media (max-width: 600px) {
+    .label-card { flex-wrap: wrap; }
+    .label-card-actions { width: 100%; justify-content: flex-end; }
+    .js-label-picker .lp-menu { min-width: min(280px, calc(100vw - 48px)); }
+  }
   .quickstart-form .play-btn {
     width: 44px; height: 44px; padding: 0; border-radius: 50%; flex-shrink: 0;
     display: inline-flex; align-items: center; justify-content: center;
@@ -1320,12 +1404,12 @@
   #task-table-wrap .task-info { flex: 1 1 10rem; }
   #task-table-wrap .task-name { white-space: normal; overflow: visible; }
   #task-table-wrap .task-body { margin-left: 0; }
-  #task-table-wrap .task-label-picker .label-picker-btn { background: var(--surface-low); }
-  @supports (background: color-mix(in srgb, white, black)) {
-    #task-table-wrap .task-label-picker .label-picker-btn {
-      background: color-mix(in srgb, var(--task-accent, var(--outline-variant)) 13%, white);
-    }
+  #task-table-wrap .task-label-picker .label-picker-btn.has-label {
+    background: color-mix(in oklab, var(--lc) 14%, white);
+    border-color: color-mix(in oklab, var(--lc) 55%, white);
   }
+  #task-table-wrap .task-label-picker .label-picker-btn.has-label:hover,
+  #task-table-wrap .task-label-picker .label-picker-btn.has-label[aria-expanded="true"] { background: color-mix(in oklab, var(--lc) 24%, white); border-color: var(--lc); }
   #task-table-wrap .subtask-add { flex-wrap: wrap; }
   #task-table-wrap .task-entries, .note-card .md-body, #note-preview { overflow-x: auto; }
   .notes-actions, .note-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -1423,6 +1507,8 @@
     padding: 10px 12px; font: inherit; font-size: 1rem; background: #fff; transition: border-color .15s, box-shadow .15s;
   }
   #note-form #note-title { font-size: 17px; font-weight: 600; }
+  #note-form #note-title::placeholder { font-weight: 400; }
+  .note-optional { font-weight: 400; opacity: .7; }
   #note-form input:not([type="checkbox"]):focus, #note-form textarea:focus { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb), .12); }
   #note-form [aria-invalid="true"] { border-color: var(--error) !important; box-shadow: 0 0 0 3px rgba(186,26,26,.12) !important; }
   .note-field-error { margin: 0; min-height: 0; color: var(--error); font-size: 12px; }
@@ -1770,6 +1856,9 @@
     form#task-form, form#manual-form { flex-direction: column; align-items: stretch; }
     form#task-form input, form#task-form select, form#task-form button,
     form#manual-form input, form#manual-form select, form#manual-form button { width: 100%; }
+    .task-form-label-host .label-picker, form#task-form .task-form-label-host .label-picker-btn { width: 100%; max-width: none; }
+    form#task-form .lp-search-wrap .lp-search { width: auto; }
+    form#task-form .lp-action { width: 100%; }
     input, select, button { padding: 10px 14px; font-size: 15px; }
     table.data { display: block; overflow-x: auto; white-space: nowrap; border-radius: var(--r-md); -webkit-overflow-scrolling: touch; }
     table.data th, table.data td { padding: 10px 12px; font-size: 13px; }
@@ -1853,6 +1942,48 @@
     .bottom-nav .nav-item:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
     .bottom-nav .nav-label { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     @media (prefers-reduced-motion: reduce) { .bottom-nav .nav-item .material-icons { transition: none; } }
+    .bottom-nav .nav-more[aria-expanded="true"]:not(.active) { color: var(--primary); }
+    .bottom-nav .nav-more[aria-expanded="true"]:not(.active) .material-icons { background: rgba(var(--primary-rgb), 0.10); }
+    /* Submenú "Más": misma estética glass que la barra; vive en el top layer (popover). */
+    .bottom-nav .nav-more-menu {
+      position: fixed; margin: 0; inset: auto;
+      right: max(12px, calc((100vw - 560px) / 2)); bottom: calc(84px + env(safe-area-inset-bottom));
+      min-inline-size: 190px; padding: 6px; gap: 2px; flex-direction: column;
+      background: rgba(255,255,255,0.86);
+      backdrop-filter: saturate(180%) blur(16px);
+      -webkit-backdrop-filter: saturate(180%) blur(16px);
+      border: 1px solid rgba(255,255,255,0.9); border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(16,43,138,0.16), 0 2px 6px rgba(16,43,138,0.06);
+      color: var(--on-surface);
+    }
+    @supports (position-area: block-start) {
+      .bottom-nav .nav-more-menu { inset: auto; position-area: block-start span-inline-start; margin-block-end: 14px; }
+    }
+    .bottom-nav .nav-more-menu:is(:popover-open, .is-open) { display: flex; }
+    @supports not selector(:popover-open) { .bottom-nav .nav-more-menu:not(.is-open) { display: none; } }
+    .bottom-nav .nav-more-menu .nav-item {
+      flex: none; width: 100%; min-height: 48px; flex-direction: row; justify-content: flex-start; gap: 12px;
+      padding: 6px 14px 6px 8px; font-size: 14px; font-weight: 500; border-radius: 14px;
+    }
+    .bottom-nav .nav-more-menu .nav-item:hover { background: rgba(var(--primary-rgb), 0.06); }
+    .bottom-nav .nav-more-menu .nav-item .material-icons { width: 34px; height: 34px; font-size: 21px; }
+    .bottom-nav .nav-more-menu .nav-item.active { background: rgba(var(--primary-rgb), 0.08); }
+    .bottom-nav .nav-more-menu .nav-item.active .material-icons {
+      width: 34px; height: 34px; margin: 0; font-size: 21px; transform: none;
+      box-shadow: 0 4px 10px rgba(var(--primary-rgb), 0.30);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .bottom-nav .nav-more-menu {
+        opacity: 0; translate: 0 8px;
+        transition: opacity .15s, translate .15s, display .15s, overlay .15s;
+        transition-behavior: allow-discrete;
+      }
+      .bottom-nav .nav-more-menu:is(:popover-open, .is-open) {
+        opacity: 1; translate: 0 0;
+        @starting-style { opacity: 0; translate: 0 8px; }
+      }
+    }
+    @media (forced-colors: active) { .bottom-nav .nav-more-menu { border: 1px solid CanvasText; } }
     /* === Admin view — tabs become horizontally scrollable, tables stack on mobile === */
     .ac-tabs { margin-bottom: 16px; }
     .ac-tab { padding: 10px 12px; font-size: 13px; }
@@ -2090,9 +2221,11 @@
   .fab-action .fab-routine { background: #00897b; }
   .fab-action .fab-log { background: #3949ab; }
   .fab-action .fab-note { background: #c2185b; }
+  .fab-action .fab-labels { background: #0277bd; }
   .fab.open .fab-action:nth-child(4) { transition-delay: .12s; }
   .fab.open .fab-action:nth-child(5) { transition-delay: .16s; }
   .fab.open .fab-action:nth-child(6) { transition-delay: .2s; }
+  .fab.open .fab-action:nth-child(7) { transition-delay: .24s; }
   .fab-panel.fab-panel-wide { width: 360px; max-height: min(72vh, 560px, var(--fab-avail, 100vh)); }
   /* Poca altura (móvil en horizontal, teclado abierto): acciones en fila y panel a la izquierda del botón */
   .fab.fab-compact { flex-direction: row-reverse; align-items: center; }
@@ -2274,6 +2407,7 @@
     </div>
     <button class="nav-item active" data-view="dashboard"><span class="material-icons">dashboard</span>Dashboard</button>
     <button class="nav-item" data-view="tasks"><span class="material-icons">checklist</span>Tasks</button>
+    <button class="nav-item" data-view="labels"><span class="material-icons" aria-hidden="true">label</span>Etiquetas</button>
     <button class="nav-item" data-view="notes"><span class="material-icons" aria-hidden="true">sticky_note_2</span>Notas</button>
     <button class="nav-item" data-view="logs"><span class="material-icons">history</span>Logs</button>
     <button class="nav-item" data-view="stats"><span class="material-icons">bar_chart</span>Stats</button>
@@ -2377,7 +2511,8 @@
 
       <form class="panel" id="task-form">
         <input id="task-name" placeholder="Task name" required style="flex:1; min-width:240px;">
-        <select id="task-label"><option value="">No label</option></select>
+        <input type="hidden" id="task-label" value="">
+        <div id="task-form-label-host" class="task-form-label-host"></div>
         <button type="submit">Add task</button>
       </form>
 
@@ -2387,6 +2522,30 @@
       </div>
       <div class="chip-row" id="task-filter-chips"></div>
       <div id="task-table-wrap"></div>
+    </section>
+
+    <!-- ====== Etiquetas ====== -->
+    <section id="view-labels" class="view">
+      <div class="view-header">
+        <h1>Etiquetas</h1>
+        <p>Crea, renombra, cambia el color o elimina las etiquetas con las que organizas tus tareas.</p>
+      </div>
+
+      <form class="panel label-create" id="label-form">
+        <h3>Nueva etiqueta</h3>
+        <div class="label-create-row">
+          <input type="color" id="label-new-color" class="label-color-input" value="#4285F4" aria-label="Color de la nueva etiqueta">
+          <input id="label-new-name" maxlength="60" required placeholder="Nombre de la etiqueta (ej. Cliente A, Formación…)" autocomplete="off" aria-label="Nombre de la nueva etiqueta">
+          <button type="submit"><span class="material-icons" aria-hidden="true">add</span>Añadir</button>
+        </div>
+        <div class="label-swatches" id="label-new-swatches" role="group" aria-label="Colores sugeridos"></div>
+      </form>
+
+      <div class="labels-toolbar">
+        <label class="labels-search"><span class="material-icons" aria-hidden="true">search</span><input type="search" id="labels-search" placeholder="Buscar etiqueta…" autocomplete="off" aria-label="Buscar etiqueta"></label>
+        <span class="labels-summary" id="labels-summary" aria-live="polite"></span>
+      </div>
+      <div class="labels-list" id="labels-list"></div>
     </section>
 
     <section id="view-notes" class="view">
@@ -2629,10 +2788,14 @@
   <nav class="bottom-nav" aria-label="Navegación principal">
     <button class="nav-item active" data-view="dashboard"><span class="material-icons" aria-hidden="true">dashboard</span><span class="nav-label">Dashboard</span></button>
     <button class="nav-item" data-view="tasks"><span class="material-icons" aria-hidden="true">checklist</span><span class="nav-label">Tasks</span></button>
+    <button class="nav-item" data-view="labels"><span class="material-icons" aria-hidden="true">label</span><span class="nav-label">Etiquetas</span></button>
     <button class="nav-item" data-view="notes"><span class="material-icons" aria-hidden="true">sticky_note_2</span><span class="nav-label">Notas</span></button>
-    <button class="nav-item" data-view="logs"><span class="material-icons" aria-hidden="true">history</span><span class="nav-label">Logs</span></button>
-    <button class="nav-item" data-view="stats"><span class="material-icons" aria-hidden="true">bar_chart</span><span class="nav-label">Stats</span></button>
     <button class="nav-item" data-view="routines"><span class="material-icons" aria-hidden="true">rule</span><span class="nav-label">Recurrentes</span></button>
+    <button type="button" class="nav-item nav-more" id="nav-more-btn" popovertarget="nav-more-menu" aria-controls="nav-more-menu" aria-expanded="false"><span class="material-icons" aria-hidden="true">more_horiz</span><span class="nav-label">Más</span></button>
+    <div class="nav-more-menu" id="nav-more-menu" popover="auto" role="group" aria-label="Más secciones">
+      <button class="nav-item" data-view="logs"><span class="material-icons" aria-hidden="true">history</span><span class="nav-label">Logs</span></button>
+      <button class="nav-item" data-view="stats"><span class="material-icons" aria-hidden="true">bar_chart</span><span class="nav-label">Stats</span></button>
+    </div>
   </nav>
 
   <!-- Top bar (sólo mobile) con avatar que abre el dropdown de usuario -->
@@ -2684,6 +2847,10 @@
       <li class="fab-action">
         <span class="fab-action-label" id="fab-note-label">Nota</span>
         <button type="button" class="fab-note" id="fab-note" aria-labelledby="fab-note-label" tabindex="-1"><span class="material-icons">sticky_note_2</span></button>
+      </li>
+      <li class="fab-action">
+        <span class="fab-action-label" id="fab-labels-label">Etiquetas</span>
+        <button type="button" class="fab-labels" id="fab-labels" aria-labelledby="fab-labels-label" tabindex="-1"><span class="material-icons">new_label</span></button>
       </li>
     </ul>
   </div>
@@ -3030,8 +3197,8 @@
     </header>
     <div class="note-dialog-body">
       <div class="note-field">
-        <label for="note-title">Título</label>
-        <input id="note-title" name="title" maxlength="160" required autocomplete="off" placeholder="Ej.: Ideas para el informe" aria-describedby="note-title-error">
+        <label for="note-title">Título <span class="note-optional">(opcional)</span></label>
+        <input id="note-title" name="title" maxlength="160" autocomplete="off" placeholder="Opcional" aria-describedby="note-title-error">
         <p class="note-field-error" id="note-title-error" aria-live="polite"></p>
       </div>
       <div class="note-field">
@@ -3570,8 +3737,21 @@ function highlightTerms(text, words) {
   return out + (open ? '</mark>' : '');
 }
 
+// Título usado cuando el usuario deja el campo vacío: el del primer elemento vinculado (priorizando tareas) o la fecha.
+function defaultNoteTitle() {
+  const targets = noteTargets();
+  const keys = [...linkPicker.selected].filter(k => targets.has(k));
+  const order = { task: 0, subtask: 1, routine: 2 };
+  keys.sort((a, b) => order[JSON.parse(a)[0]] - order[JSON.parse(b)[0]]);
+  const title = keys.length
+    ? `Nota: ${targets.get(keys[0]).replace(`${noteKinds[JSON.parse(keys[0])[0]]}: `, '')}${keys.length > 1 ? ` (+${keys.length - 1})` : ''}`
+    : `Nota del ${new Date().toLocaleString('es', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
+  return title.length > 160 ? title.slice(0, 159) + '…' : title;
+}
+
 function renderLinkPicker() {
   const { items, selected, type, status } = linkPicker;
+  $('#note-title').placeholder = `Opcional · ${defaultNoteTitle()}`;
   $('#note-links-count').textContent = selected.size || '';
   const byKey = new Map(items.map(i => [i.key, i]));
   $('#note-selected-links').innerHTML = [...selected].map(key => {
@@ -3781,16 +3961,15 @@ function bindNotes() {
     e.preventDefault();
     if (submit.disabled) return;
     const title = $('#note-title'), body = $('#note-body');
-    setNoteFieldError(title, title.value.trim() ? '' : 'Escribe un título para la nota.');
+    setNoteFieldError(title, '');
     setNoteFieldError(body, body.value.trim() ? '' : 'La nota no puede estar vacía.');
-    const invalid = [title, body].find(i => !i.value.trim());
-    if (invalid) { invalid.focus(); return; }
+    if (!body.value.trim()) { body.focus(); return; }
     const id = form.dataset.noteId;
     discardBar.hidden = true;
     $('#note-error').textContent = '';
     setNoteSaving(true);
     try {
-      const note = await call('saveNote', id, { title: title.value, body: body.value, links: [...linkPicker.selected] });
+      const note = await call('saveNote', id, { title: title.value.trim() || defaultNoteTitle(), body: body.value, links: [...linkPicker.selected] });
       state.notes = [note, ...state.notes.filter(n => n.id !== note.id)];
       setNoteSaving(false);
       dialog.close();
@@ -4607,14 +4786,42 @@ function togglePw(btn) {
 }
 
 function bindNav() {
-  $$('.nav-item').forEach(b => b.addEventListener('click', () => {
+  $$('.nav-item[data-view]').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.view === 'notes') {
       notesContext = notesType = notesSearch = '';
       const search = $('#notes-search');
       if (search) search.value = '';
     }
+    closeNavMore_();
     showView(b.dataset.view);
   }));
+  bindNavMore_();
+}
+const supportsPopover_ = Object.hasOwn(HTMLElement.prototype, 'popover');
+function closeNavMore_() {
+  const menu = $('#nav-more-menu');
+  if (!menu) return;
+  if (supportsPopover_) { if (menu.matches(':popover-open')) menu.hidePopover(); }
+  else { menu.classList.remove('is-open'); $('#nav-more-btn').setAttribute('aria-expanded', 'false'); }
+}
+function bindNavMore_() {
+  const btn = $('#nav-more-btn'), menu = $('#nav-more-menu');
+  if (!btn || !menu) return;
+  if (supportsPopover_) {
+    menu.addEventListener('toggle', e => btn.setAttribute('aria-expanded', String(e.newState === 'open')));
+    return;
+  }
+  // Sin Popover API: disclosure manual con cierre al pulsar fuera o Escape.
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    const open = !menu.classList.contains('is-open');
+    menu.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', e => { if (!menu.contains(e.target)) closeNavMore_(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && menu.classList.contains('is-open')) { closeNavMore_(); btn.focus(); }
+  });
 }
 let uiBound = false; // listeners globales ya registrados (startApp corre en cada login)
 
@@ -4622,6 +4829,7 @@ function renderView_(name) {
   if (name === 'dashboard') renderDashboard();
   else if (name === 'logs') renderLogs();
   else if (name === 'tasks') return renderTasksView();
+  else if (name === 'labels') renderLabelsView();
   else if (name === 'notes') renderNotesView();
   else if (name === 'stats') renderStats();
   else if (name === 'routines') renderRoutinesView();
@@ -4632,11 +4840,13 @@ function showView(name) {
   // ponytail: guarda de rol — un usuario no-admin no puede aterrizar en 'admin'
   // por ninguna vía (nav, estado heredado). Se redirige a dashboard.
   if (name === 'admin' && (readSession() || {}).rol !== 'admin') name = 'dashboard';
-  $$('.nav-item').forEach(b => {
+  $$('.nav-item[data-view]').forEach(b => {
     const on = b.dataset.view === name;
     b.classList.toggle('active', on);
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
+  const more = $('#nav-more-btn');
+  if (more) more.classList.toggle('active', !!$(`#nav-more-menu .nav-item[data-view="${name}"]`));
   $$('.view').forEach(v => v.classList.toggle('active', v.id === `view-${name}`));
   return renderView_(name);
 }
@@ -5001,6 +5211,11 @@ function bindFab() {
   $('#fab-subtask').addEventListener('click', () => openFabPanel('subtask'));
   $('#fab-routine').addEventListener('click', () => openFabPanel('routine'));
   $('#fab-log').addEventListener('click', () => openFabPanel('log'));
+  $('#fab-labels').addEventListener('click', () => {
+    setFabOpen(false);
+    closeFabPanel();
+    showView('labels');
+  });
   $('#fab-note').addEventListener('click', () => {
     setFabOpen(false);
     closeFabPanel();
@@ -5196,6 +5411,7 @@ function bindGlobal() {
   $$('#timer-details-modal [data-modal-close]').forEach(el => el.addEventListener('click', () => { $('#timer-details-modal').hidden = true; }));
   $('#manual-form').addEventListener('submit', onManualSubmit);
   $('#task-form').addEventListener('submit', onTaskCreate);
+  bindLabelsView_();
   $('#routine-form').addEventListener('submit', onRoutineCreate);
   // ponytail: el heading "Gestionar rutinas →" del dashboard salta a la vista completa
   const rutinasGo = $('#rutinas-go');
@@ -7636,15 +7852,6 @@ function editTextInline(span, original, ariaLabel, maxLength, onSave, after) {
   };
   input.onblur = () => finish(true);
 }
-function setTaskLabelMenu(p, open) {
-  p.querySelector('.label-picker-menu').hidden = !open;
-  p.querySelector('.label-picker-btn').setAttribute('aria-expanded', String(open));
-}
-function closeTaskLabelMenus(except) {
-  $$('#task-table-wrap .task-label-picker').forEach(p => { if (p !== except) setTaskLabelMenu(p, false); });
-}
-document.addEventListener('click', e => closeTaskLabelMenus(e.target.closest('.task-label-picker')));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTaskLabelMenus(); });
 async function updateTaskInline(tid, patch) {
   const prev = taskById(tid);
   if (!prev) return;
@@ -7661,52 +7868,47 @@ async function updateTaskInline(tid, patch) {
 }
 
 async function renderTasksView() {
-  await ensureTaskLabelSelect();
-  const sel = $('#task-label');
-  sel.onchange = async () => {
-    if (sel.value !== '__new__') return;
-    sel.value = '';
-    const name = (prompt('New label name:') || '').trim();
-    if (!name) return;
-    const created = await call('createLabel', name);
-    state.labels = [...state.labels, created];
-    renderTasksView();
-    $('#task-label').value = created.id;
-  };
+  renderTaskFormLabelPicker_();
+  if (taskFilter && taskFilter !== LABEL_NONE && !labelById(taskFilter)) taskFilter = '';
+
+  const completedMatch = t => t.completed === true || String(t.completed || '') === 'true';
+  const tabFiltered = state.tasks.filter(t => taskTab === 'completed' ? completedMatch(t) : !completedMatch(t));
+  const lidOf = t => (t.labelId && labelById(t.labelId)) ? t.labelId : LABEL_NONE;
+  const labelCounts = new Map();
+  tabFiltered.forEach(t => labelCounts.set(lidOf(t), (labelCounts.get(lidOf(t)) || 0) + 1));
 
   // Filter chips
   const chips = $('#task-filter-chips');
-  chips.innerHTML = `<button class="chip-filter ${taskFilter===''?'active':''}" data-lid="">All</button>` +
-    state.labels.map(l => `<button class="chip-filter ${taskFilter===l.id?'active':''}" data-lid="${l.id}"><span class="dot" style="background:${l.color}"></span>${escapeHtml(l.name)}</button>`).join('') +
-    (taskFilter && labelById(taskFilter) ? `<button class="chip-filter" id="label-rename-btn" title="Editar nombre de la etiqueta" aria-label="Editar nombre de la etiqueta"><span class="material-icons" style="font-size:16px;">edit</span>Editar etiqueta</button>` : '') +
-    `<button class="chip-filter${taskOpenSubsOnly ? ' active' : ''}" id="task-open-subs-filter" aria-pressed="${taskOpenSubsOnly}" title="Mostrar solo tareas con subtareas pendientes" style="margin-left:auto;"><span class="material-icons" style="font-size:16px;">checklist</span>Con subtareas pendientes</button>`;
+  const chip = (lid, name, color, icon) => {
+    const on = taskFilter === lid;
+    const n = lid ? (labelCounts.get(lid) || 0) : tabFiltered.length;
+    const c = color ? safeLabelColor_(color) : '';
+    return `<button type="button" class="chip-filter label-chip${on ? ' active' : ''}" data-lid="${escapeHtml(lid)}" aria-pressed="${on}"${c ? ` style="--lc:${c}; --lc-ink:${labelInk_(c)}"` : ''}>` +
+      (c ? '<span class="dot"></span>' : `<span class="material-icons" aria-hidden="true" style="font-size:16px;">${icon}</span>`) +
+      `${escapeHtml(name)}<span class="count">${n}</span></button>`;
+  };
+  chips.innerHTML = `<div class="label-chip-scroll" role="group" aria-label="Filtrar por etiqueta">` +
+    chip('', 'Todas', '', 'apps') +
+    state.labels.map(l => chip(l.id, l.name, l.color)).join('') +
+    (labelCounts.get(LABEL_NONE) || taskFilter === LABEL_NONE ? chip(LABEL_NONE, 'Sin etiqueta', '', 'label_off') : '') +
+    `<button type="button" class="chip-filter chip-manage" id="label-manage-btn" title="Crear, renombrar, recolorear o eliminar etiquetas"><span class="material-icons" aria-hidden="true" style="font-size:16px;">tune</span>Gestionar</button>` +
+    `</div>` +
+    `<button type="button" class="chip-filter${taskOpenSubsOnly ? ' active' : ''}" id="task-open-subs-filter" aria-pressed="${taskOpenSubsOnly}" title="Mostrar solo tareas con subtareas pendientes" style="margin-left:auto;"><span class="material-icons" style="font-size:16px;">checklist</span>Con subtareas pendientes</button>`;
   $('#task-open-subs-filter').onclick = () => {
     taskOpenSubsOnly = !taskOpenSubsOnly;
     renderTasksView();
   };
   $$('#task-filter-chips .chip-filter[data-lid]').forEach(b => b.onclick = () => {
-    taskFilter = b.dataset.lid;
+    taskFilter = taskFilter === b.dataset.lid ? '' : b.dataset.lid;
     renderTasksView();
   });
-  const renameBtn = $('#label-rename-btn');
-  if (renameBtn) renameBtn.onclick = async () => {
-    const lbl = labelById(taskFilter);
-    if (!lbl) return;
-    const name = (prompt('Nuevo nombre de la etiqueta:', lbl.name) || '').trim();
-    if (!name || name === lbl.name) return;
-    try {
-      state.labels = await call('updateLabel', lbl.id, { name });
-      refreshAll();
-    } catch (e) { toast(e.message, 'warn'); }
-  };
+  $('#label-manage-btn').onclick = () => showView('labels');
 
   // Tab panel (Active / Completed)
   $$('#task-tabs .task-tab').forEach(b => b.onclick = () => {
     taskTab = b.dataset.tab;
     renderTasksView();
   });
-  const completedMatch = t => t.completed === true || String(t.completed || '') === 'true';
-  const tabFiltered = state.tasks.filter(t => taskTab === 'completed' ? completedMatch(t) : !completedMatch(t));
   const countActive = state.tasks.filter(t => !completedMatch(t)).length;
   const countDone = state.tasks.length - countActive;
   $$('#task-tabs .task-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === taskTab));
@@ -7714,7 +7916,7 @@ async function renderTasksView() {
   $('#task-count-completed').textContent = countDone ? `(${countDone})` : '';
 
   const visible = tabFiltered.filter(t =>
-    (!taskFilter || t.labelId === taskFilter) &&
+    (!taskFilter || lidOf(t) === taskFilter) &&
     (!taskOpenSubsOnly || parseSubtasks(t).some(s => !s.done)));
 
   if (state.tasks.length === 0) {
@@ -7740,18 +7942,8 @@ async function renderTasksView() {
     const entries = byTask[t.id] || [];
     const total = entries.reduce((s,e) => s + Number(e.durationMinutes || 0), 0);
     const labelObj = lid ? labelById(lid) : null;
-    const accent = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(labelObj?.color) ? labelObj.color : 'var(--outline-variant)';
-    const lpOpt = (id, name, color) => `<button type="button" class="lp-opt${id === lid ? ' selected' : ''}" role="option" aria-selected="${id === lid}" data-lid="${escapeHtml(id)}">` +
-      (color ? `<span class="lp-dot" style="background:${color}"></span>` : '<span class="material-icons">label_outline</span>') +
-      `<span>${escapeHtml(name)}</span></button>`;
-    const labelTag = `<div class="label-picker task-label-picker" data-tid="${t.id}">
-            <button type="button" class="label-picker-btn" aria-haspopup="listbox" aria-expanded="false" title="Cambiar etiqueta">
-              <span class="material-icons" style="color:${labelObj ? labelObj.color : ''}">${labelObj ? 'label' : 'label_outline'}</span>
-              <span class="lp-name">${labelObj ? escapeHtml(labelObj.name) : 'Sin etiqueta'}</span>
-              <span class="material-icons lp-caret">expand_more</span>
-            </button>
-            <div class="label-picker-menu" role="listbox" hidden>${lpOpt('', 'Sin etiqueta', '') + state.labels.map(l => lpOpt(l.id, l.name, l.color)).join('')}</div>
-          </div>`;
+    const accent = labelObj ? safeLabelColor_(labelObj.color) : 'var(--outline-variant)';
+    const labelTag = labelPickerHtml_(labelObj ? lid : '', { cls: 'task-label-picker', tid: t.id });
     const isDone = t.completed === true || String(t.completed || '') === 'true';
     const isActiveTask = state.activeTimer && state.activeTimer.taskId === t.id;
     const playDisabled = (isDone || (state.activeTimer && !isActiveTask)) ? 'disabled' : '';
@@ -7876,20 +8068,10 @@ async function renderTasksView() {
     sp.onkeydown = e => { if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); startTitleEdit(tid); } };
   });
   $$('#task-table-wrap .task-label-picker').forEach(p => {
-    const btn = p.querySelector('.label-picker-btn');
-    btn.onclick = e => {
-      e.stopPropagation();
-      const open = p.querySelector('.label-picker-menu').hidden;
-      closeTaskLabelMenus();
-      setTaskLabelMenu(p, open);
-    };
-    p.querySelector('.label-picker-menu').onclick = e => {
-      const o = e.target.closest('.lp-opt');
-      if (!o) return;
-      setTaskLabelMenu(p, false);
+    bindLabelPicker_(p, newLid => {
       const t = taskById(p.dataset.tid);
-      if (t && (t.labelId || '') !== o.dataset.lid) updateTaskInline(p.dataset.tid, { labelId: o.dataset.lid });
-    };
+      if (t && (t.labelId || '') !== newLid) updateTaskInline(p.dataset.tid, { labelId: newLid });
+    });
   });
   $$('#task-table-wrap .task-toggle-done').forEach(b => b.onclick = async () => {
     const tid = b.dataset.id;
@@ -8007,21 +8189,323 @@ async function onTaskCreate(e) {
   }
 }
 
-// ==== Labels (folded into Tasks) ====
-async function ensureTaskLabelSelect() {
-  const sel = $('#task-label');
-  if (!sel) return;
-  const prev = sel.value;
-  sel.innerHTML = '<option value="">No label</option>';
-  state.labels.forEach(l => {
-    const o = document.createElement('option');
-    o.value = l.id; o.textContent = l.name;
-    sel.appendChild(o);
+// ==== Etiquetas ====
+const LABEL_PALETTE = ['#4285F4', '#EA4335', '#FBBC04', '#34A853', '#A142F4', '#24C1E0', '#FF6D00', '#7B1FA2', '#E91E63', '#795548', '#607D8B', '#009688'];
+const LABEL_NONE = '__none__';
+const isHexColor_ = c => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(c || ''));
+const safeLabelColor_ = c => isHexColor_(c) ? c : '#9aa0a6';
+// <input type="color"> sólo acepta #rrggbb.
+const longHex_ = c => { const h = safeLabelColor_(c); return h.length === 4 ? '#' + [...h.slice(1)].map(x => x + x).join('') : h; };
+// Texto legible sobre el color de la etiqueta (luminancia relativa WCAG).
+function labelInk_(c) {
+  const h = longHex_(c).slice(1);
+  const lin = i => { const v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const L = 0.2126 * lin(0) + 0.7152 * lin(2) + 0.0722 * lin(4);
+  return (L + 0.05) / 0.05 > 1.05 / (L + 0.05) ? '#1b1b1f' : '#fff';
+}
+function nextLabelColor_() {
+  const used = new Set(state.labels.map(l => longHex_(l.color).toLowerCase()));
+  return LABEL_PALETTE.find(c => !used.has(c.toLowerCase())) || LABEL_PALETTE[state.labels.length % LABEL_PALETTE.length];
+}
+function labelUsage_() {
+  const usage = new Map();
+  const taskLabel = new Map();
+  const get = lid => usage.get(lid) || usage.set(lid, { total: 0, active: 0, minutes: 0 }).get(lid);
+  state.tasks.forEach(t => {
+    const lid = t.labelId && labelById(t.labelId) ? t.labelId : LABEL_NONE;
+    taskLabel.set(t.id, lid);
+    const u = get(lid);
+    u.total++;
+    if (!isTaskDone_(t)) u.active++;
   });
-  const newOpt = document.createElement('option');
-  newOpt.value = '__new__'; newOpt.textContent = '+ New label…';
-  sel.appendChild(newOpt);
-  if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+  state.entries.forEach(e => { const lid = taskLabel.get(e.taskId); if (lid) get(lid).minutes += Number(e.durationMinutes || 0); });
+  return usage;
+}
+
+async function createLabelQuick_(rawName, color) {
+  const name = String(rawName || '').trim();
+  if (!name) return null;
+  const dup = state.labels.find(l => l.name.trim().toLowerCase() === name.toLowerCase());
+  if (dup) { toast(`Ya existe la etiqueta "${dup.name}"`, 'warn'); return dup; }
+  try {
+    const created = await call('createLabel', name, color || nextLabelColor_());
+    state.labels = [...state.labels, created];
+    toast(`Etiqueta "${created.name}" creada`);
+    return created;
+  } catch (e) { toast(e.message, 'warn'); return null; }
+}
+
+// Selector de etiqueta con búsqueda y creación en línea. Se pinta como HTML (las tarjetas
+// se regeneran con innerHTML) y se enlaza con bindLabelPicker_.
+function labelPickerHtml_(lid, opts = {}) {
+  const l = lid ? labelById(lid) : null;
+  const color = l ? safeLabelColor_(l.color) : '';
+  const opt = (id, name, c) => `<button type="button" class="lp-opt${id === (lid || '') ? ' selected' : ''}" role="option" aria-selected="${id === (lid || '')}" data-lid="${escapeHtml(id)}" data-name="${escapeHtml(name.toLowerCase())}" tabindex="-1">` +
+    (c ? `<span class="lp-dot" style="background:${safeLabelColor_(c)}"></span>` : '<span class="material-icons" aria-hidden="true">label_off</span>') +
+    `<span class="lp-opt-name">${escapeHtml(name)}</span>${id === (lid || '') ? '<span class="material-icons lp-check" aria-hidden="true">check</span>' : ''}</button>`;
+  return `<div class="label-picker js-label-picker ${opts.cls || ''}"${l ? ` style="--lc:${color}"` : ''}${opts.tid ? ` data-tid="${escapeHtml(opts.tid)}"` : ''}>
+    <button type="button" class="label-picker-btn${l ? ' has-label' : ''}" aria-haspopup="listbox" aria-expanded="false" title="${l ? 'Etiqueta: ' + escapeHtml(l.name) + ' (clic para cambiar)' : 'Asignar etiqueta'}">
+      ${l ? '<span class="lp-dot lp-btn-dot" aria-hidden="true"></span>' : '<span class="material-icons" aria-hidden="true">new_label</span>'}
+      <span class="lp-name">${l ? escapeHtml(l.name) : (opts.emptyText || 'Sin etiqueta')}</span>
+      <span class="material-icons lp-caret" aria-hidden="true">expand_more</span>
+    </button>
+    <div class="label-picker-menu lp-menu" hidden>
+      <div class="lp-search-wrap"><span class="material-icons" aria-hidden="true">search</span><input type="text" class="lp-search" placeholder="Buscar o crear…" maxlength="60" autocomplete="off" aria-label="Buscar o crear etiqueta"></div>
+      <div class="lp-list" role="listbox" aria-label="Etiquetas">${opt('', 'Sin etiqueta', '') + state.labels.map(x => opt(x.id, x.name, x.color)).join('')}</div>
+      <div class="lp-empty" hidden>Sin coincidencias</div>
+      <button type="button" class="lp-action lp-create" hidden><span class="material-icons" aria-hidden="true">add</span><span class="lp-create-text"></span></button>
+      <button type="button" class="lp-action lp-manage"><span class="material-icons" aria-hidden="true">settings</span>Gestionar etiquetas</button>
+    </div>
+  </div>`;
+}
+function setLabelPickerOpen_(p, open) {
+  const menu = p.querySelector('.label-picker-menu');
+  if (!menu || menu.hidden === !open) return;
+  menu.hidden = !open;
+  p.classList.toggle('open', open);
+  p.querySelector('.label-picker-btn').setAttribute('aria-expanded', String(open));
+  if (open) {
+    const s = p.querySelector('.lp-search');
+    s.value = '';
+    filterLabelPicker_(p);
+    s.focus();
+  }
+}
+function closeLabelPickers_(except) {
+  $$('.js-label-picker.open').forEach(p => { if (p !== except) setLabelPickerOpen_(p, false); });
+}
+function filterLabelPicker_(p) {
+  const q = p.querySelector('.lp-search').value.trim();
+  const ql = q.toLowerCase();
+  let shown = 0;
+  p.querySelectorAll('.lp-opt').forEach(o => {
+    const hit = !ql || (o.dataset.lid && o.dataset.name.includes(ql));
+    o.hidden = !hit;
+    if (hit) shown++;
+  });
+  const exact = state.labels.some(l => l.name.trim().toLowerCase() === ql);
+  const create = p.querySelector('.lp-create');
+  create.hidden = !q || exact;
+  p.querySelector('.lp-create-text').textContent = `Crear "${q}"`;
+  p.querySelector('.lp-empty').hidden = shown > 0 || !create.hidden;
+}
+function bindLabelPicker_(p, onPick) {
+  const btn = p.querySelector('.label-picker-btn');
+  const search = p.querySelector('.lp-search');
+  const visibleOpts = () => [...p.querySelectorAll('.lp-opt:not([hidden])')];
+  const pick = lid => { setLabelPickerOpen_(p, false); btn.focus(); onPick(lid); };
+  const create = async () => {
+    const name = search.value.trim();
+    if (!name) return;
+    setLabelPickerOpen_(p, false);
+    const created = await createLabelQuick_(name);
+    if (created) onPick(created.id);
+  };
+  btn.onclick = e => {
+    e.stopPropagation();
+    const open = p.querySelector('.label-picker-menu').hidden;
+    closeLabelPickers_(p);
+    setLabelPickerOpen_(p, open);
+  };
+  btn.onkeydown = e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); closeLabelPickers_(p); setLabelPickerOpen_(p, true); }
+  };
+  search.oninput = () => filterLabelPicker_(p);
+  search.onkeydown = e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); const o = visibleOpts()[0]; if (o) o.focus(); }
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      const q = search.value.trim().toLowerCase();
+      const opts = visibleOpts();
+      const exact = opts.find(o => o.dataset.lid && o.dataset.name === q);
+      if (exact) pick(exact.dataset.lid);
+      else if (q && opts.length) pick(opts[0].dataset.lid);
+      else if (q) create();
+    }
+  };
+  p.querySelector('.lp-list').onkeydown = e => {
+    const opts = visibleOpts();
+    const i = opts.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); (opts[i + 1] || p.querySelector('.lp-action:not([hidden])') || opts[i]).focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? opts[i - 1] : search).focus(); }
+  };
+  p.querySelector('.lp-list').onclick = e => {
+    const o = e.target.closest('.lp-opt');
+    if (o) pick(o.dataset.lid);
+  };
+  p.querySelector('.lp-create').onclick = create;
+  p.querySelector('.lp-manage').onclick = () => { setLabelPickerOpen_(p, false); showView('labels'); };
+}
+document.addEventListener('click', e => closeLabelPickers_(e.target.closest('.js-label-picker')));
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const p = e.target.closest && e.target.closest('.js-label-picker.open');
+  closeLabelPickers_();
+  if (p) p.querySelector('.label-picker-btn').focus();
+});
+
+function renderTaskFormLabelPicker_() {
+  const host = $('#task-form-label-host');
+  const input = $('#task-label');
+  if (!host || !input) return;
+  if (input.value && !labelById(input.value)) input.value = '';
+  host.innerHTML = labelPickerHtml_(input.value, { cls: 'lp-field', emptyText: 'Sin etiqueta' });
+  bindLabelPicker_(host.firstElementChild, lid => { input.value = lid; renderTaskFormLabelPicker_(); });
+}
+
+// ---- Vista de gestión de etiquetas ----
+let labelsSearch = '';
+let labelNewColorTouched = false;
+function renderLabelSwatches_(host, current, onPick) {
+  host.innerHTML = LABEL_PALETTE.map(c => `<button type="button" class="label-swatch${c.toLowerCase() === longHex_(current).toLowerCase() ? ' selected' : ''}" style="--sw:${c}" data-color="${c}" aria-label="Color ${c}" aria-pressed="${c.toLowerCase() === longHex_(current).toLowerCase()}"></button>`).join('');
+  host.querySelectorAll('.label-swatch').forEach(b => b.onclick = () => onPick(b.dataset.color));
+}
+function syncNewLabelColor_(color) {
+  $('#label-new-color').value = longHex_(color);
+  renderLabelSwatches_($('#label-new-swatches'), color, c => { labelNewColorTouched = true; syncNewLabelColor_(c); });
+}
+async function saveLabelPatch_(id, patch) {
+  const prev = state.labels;
+  state.labels = state.labels.map(l => l.id === id ? { ...l, ...patch } : l);
+  refreshAll();
+  try {
+    state.labels = await call('updateLabel', id, patch);
+  } catch (e) {
+    state.labels = prev;
+    toast(e.message, 'warn');
+  }
+  refreshAll();
+}
+async function deleteLabelConfirm_(id) {
+  const l = labelById(id);
+  if (!l) return;
+  const n = state.tasks.filter(t => t.labelId === id).length;
+  const msg = n
+    ? `¿Eliminar la etiqueta "${l.name}"? ${n} tarea${n === 1 ? '' : 's'} quedará${n === 1 ? '' : 'n'} sin etiqueta (no se borran tareas ni registros).`
+    : `¿Eliminar la etiqueta "${l.name}"?`;
+  if (!await showConfirm('Eliminar etiqueta', msg, 'Eliminar')) return;
+  const prevLabels = state.labels, prevTasks = state.tasks;
+  state.labels = state.labels.filter(x => x.id !== id);
+  state.tasks = state.tasks.map(t => t.labelId === id ? { ...t, labelId: '' } : t);
+  if (taskFilter === id) taskFilter = '';
+  refreshAll();
+  try {
+    state.labels = await call('deleteLabel', id);
+    toast(`Etiqueta "${l.name}" eliminada`);
+  } catch (e) {
+    state.labels = prevLabels;
+    state.tasks = prevTasks;
+    toast(e.message, 'warn');
+  }
+  refreshAll();
+}
+function goToLabelTasks_(lid) {
+  taskFilter = lid;
+  taskOpenSubsOnly = false;
+  taskTab = 'active';
+  showView('tasks');
+}
+function renderLabelsView() {
+  if (!labelNewColorTouched) syncNewLabelColor_(nextLabelColor_());
+  const usage = labelUsage_();
+  const empty = { total: 0, active: 0, minutes: 0 };
+  const q = labelsSearch.trim().toLowerCase();
+  const list = state.labels.filter(l => !q || l.name.toLowerCase().includes(q));
+  $('#labels-summary').textContent = state.labels.length
+    ? `${state.labels.length} etiqueta${state.labels.length === 1 ? '' : 's'}${q ? ` · ${list.length} coincidencia${list.length === 1 ? '' : 's'}` : ''}`
+    : '';
+  const wrap = $('#labels-list');
+  if (!state.labels.length) {
+    wrap.innerHTML = `<div class="empty labels-empty"><span class="material-icons" aria-hidden="true">label</span><div>Aún no tienes etiquetas. Crea la primera arriba para agrupar tus tareas.</div></div>`;
+    return;
+  }
+  const none = usage.get(LABEL_NONE) || empty;
+  const card = (l, u) => {
+    const color = safeLabelColor_(l.color);
+    return `<article class="label-card" style="--lc:${color}" data-lid="${escapeHtml(l.id)}">
+      <input type="color" class="label-color-input" value="${longHex_(color)}" aria-label="Color de ${escapeHtml(l.name)}" title="Cambiar color">
+      <div class="label-card-main">
+        <div class="label-card-name"><span class="label-name-text" tabindex="0" role="button" title="Clic para renombrar">${escapeHtml(l.name)}</span></div>
+        <div class="label-card-stats">
+          <span title="Tareas activas"><span class="material-icons" aria-hidden="true">checklist</span>${u.active} activa${u.active === 1 ? '' : 's'}</span>
+          <span title="Tareas totales"><span class="material-icons" aria-hidden="true">inventory_2</span>${u.total} en total</span>
+          <span title="Tiempo registrado"><span class="material-icons" aria-hidden="true">schedule</span>${fmtHM(u.minutes)}</span>
+        </div>
+      </div>
+      <div class="label-card-actions">
+        <button type="button" class="secondary label-go" ${u.total ? '' : 'disabled'} title="Ver tareas con esta etiqueta"><span class="material-icons" aria-hidden="true">arrow_forward</span><span class="label-go-text">Ver tareas</span></button>
+        <button type="button" class="icon-btn label-rename" title="Renombrar" aria-label="Renombrar ${escapeHtml(l.name)}"><span class="material-icons">edit</span></button>
+        <button type="button" class="icon-btn label-del" title="Eliminar etiqueta" aria-label="Eliminar ${escapeHtml(l.name)}"><span class="material-icons">delete</span></button>
+      </div>
+    </article>`;
+  };
+  wrap.innerHTML = (list.length ? list.map(l => card(l, usage.get(l.id) || empty)).join('') : `<div class="empty">Ninguna etiqueta coincide con "${escapeHtml(labelsSearch)}".</div>`) +
+    (!q && none.total ? `<article class="label-card label-card-none">
+      <span class="label-none-icon material-icons" aria-hidden="true">label_off</span>
+      <div class="label-card-main">
+        <div class="label-card-name">Sin etiqueta</div>
+        <div class="label-card-stats">
+          <span><span class="material-icons" aria-hidden="true">checklist</span>${none.active} activa${none.active === 1 ? '' : 's'}</span>
+          <span><span class="material-icons" aria-hidden="true">inventory_2</span>${none.total} en total</span>
+          <span><span class="material-icons" aria-hidden="true">schedule</span>${fmtHM(none.minutes)}</span>
+        </div>
+      </div>
+      <div class="label-card-actions"><button type="button" class="secondary label-go-none"><span class="material-icons" aria-hidden="true">arrow_forward</span><span class="label-go-text">Ver tareas</span></button></div>
+    </article>` : '');
+
+  wrap.querySelectorAll('.label-card[data-lid]').forEach(cardEl => {
+    const id = cardEl.dataset.lid;
+    const colorInput = cardEl.querySelector('.label-color-input');
+    colorInput.oninput = () => cardEl.style.setProperty('--lc', colorInput.value);
+    colorInput.onchange = () => {
+      const l = labelById(id);
+      if (l && longHex_(l.color).toLowerCase() !== colorInput.value.toLowerCase()) saveLabelPatch_(id, { color: colorInput.value });
+    };
+    const rename = () => {
+      const span = cardEl.querySelector('.label-name-text');
+      const l = labelById(id);
+      if (!span || !l) return;
+      editTextInline(span, l.name, `Nombre de la etiqueta ${l.name}`, 60, name => {
+        if (state.labels.some(x => x.id !== id && x.name.trim().toLowerCase() === name.toLowerCase())) {
+          toast(`Ya existe la etiqueta "${name}"`, 'warn');
+          renderLabelsView();
+          return;
+        }
+        saveLabelPatch_(id, { name });
+      });
+    };
+    const span = cardEl.querySelector('.label-name-text');
+    span.onclick = rename;
+    span.onkeydown = e => { if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); rename(); } };
+    cardEl.querySelector('.label-rename').onclick = rename;
+    cardEl.querySelector('.label-del').onclick = () => deleteLabelConfirm_(id);
+    cardEl.querySelector('.label-go').onclick = () => goToLabelTasks_(id);
+  });
+  const goNone = wrap.querySelector('.label-go-none');
+  if (goNone) goNone.onclick = () => goToLabelTasks_(LABEL_NONE);
+}
+function bindLabelsView_() {
+  $('#labels-search').addEventListener('input', e => { labelsSearch = e.target.value; renderLabelsView(); });
+  $('#label-new-color').addEventListener('input', e => { labelNewColorTouched = true; syncNewLabelColor_(e.target.value); });
+  let creating = false;
+  $('#label-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (creating) return;
+    const nameInput = $('#label-new-name');
+    if (!nameInput.value.trim()) return;
+    creating = true;
+    const controls = [...$('#label-form').querySelectorAll('input, button')];
+    controls.forEach(c => { c.disabled = true; });
+    try {
+      const created = await createLabelQuick_(nameInput.value, $('#label-new-color').value);
+      if (created) { nameInput.value = ''; labelNewColorTouched = false; }
+    } finally {
+      creating = false;
+      controls.forEach(c => { c.disabled = false; });
+      refreshAll();
+      nameInput.focus();
+    }
+  });
 }
 
 // ==== Stats ====
