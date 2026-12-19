@@ -1626,6 +1626,21 @@
   .link-picker-tabs button .material-icons { font-size: 15px; }
   .link-picker-tabs button .count { font-weight: 700; opacity: .75; }
   .link-picker-tabs button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .link-picker-labels { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+  .link-picker-labels:empty { display: none; }
+  .link-picker-labels button {
+    display: inline-flex; flex: none; align-items: center; gap: 5px; max-width: 14rem; padding: 3px 10px; border-radius: 9999px;
+    border: 1px solid var(--outline-variant); background: #fff; color: var(--on-surface-variant);
+    font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+  }
+  .link-picker-labels button .material-icons { font-size: 15px; }
+  .link-picker-labels button .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--lbl-color, var(--outline)); }
+  .link-picker-labels button .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .link-picker-labels button .count { font-weight: 700; opacity: .7; }
+  .link-picker-labels button[aria-pressed="true"] {
+    border-color: var(--lbl-color, var(--primary)); background: var(--surface-container); color: var(--on-surface); font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--lbl-color, var(--primary));
+  }
   .link-picker-results {
     max-height: min(16rem, 40vh); overflow: auto; overscroll-behavior: contain;
     border: 1px solid var(--outline-variant); border-radius: var(--r-md); background: #fff;
@@ -3260,6 +3275,7 @@
           <div class="link-picker-tabs" id="note-target-tabs" role="group" aria-label="Tipo de elemento"></div>
           <div class="link-picker-status" id="note-target-status" role="group" aria-label="Estado"></div>
         </div>
+        <div class="link-picker-labels" id="note-target-labels" role="group" aria-label="Filtrar por etiqueta"></div>
         <div id="note-target-options" class="link-picker-results"></div>
         <p class="link-picker-hint">Enter vincula el primer resultado · Esc limpia la búsqueda</p>
       </fieldset>
@@ -3695,6 +3711,7 @@ function openNoteEditor(note, defaultLinks) {
   linkPicker.selected = new Set(note ? note.links : (defaultLinks || (targets.has(notesContext) ? [notesContext] : [])));
   linkPicker.type = '';
   linkPicker.status = 'open';
+  linkPicker.label = '';
   linkPicker.limit = LINK_PICKER_PAGE;
   $('#note-target-search').value = '';
   renderLinkPicker();
@@ -3734,7 +3751,9 @@ function setNoteSaving(busy) {
 
 // ---- Selector de vínculos del editor de notas ----
 const LINK_PICKER_PAGE = 60;
-const linkPicker = { items: [], selected: new Set(), type: '', status: 'open', limit: LINK_PICKER_PAGE };
+// label: '' = todas, NO_LABEL = sin etiqueta, o el id de una etiqueta.
+const NO_LABEL = '__sin_etiqueta__';
+const linkPicker = { items: [], selected: new Set(), type: '', status: 'open', label: '', limit: LINK_PICKER_PAGE };
 const LINK_STATUSES = [['open', 'Pendientes', 'radio_button_unchecked'], ['done', 'Completadas', 'check_circle'], ['all', 'Todas', 'filter_list']];
 const statusMatch = (i, status) => status === 'all' || (status === 'done' ? i.done : !i.done);
 const foldText = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
@@ -3744,15 +3763,16 @@ function linkPickerItems() {
   const label = id => (id && labelById(id)) || null;
   state.tasks.filter(t => !t._pending).forEach(t => {
     const l = label(t.labelId), done = isTaskDone_(t);
-    items.push({ key: noteKey('task', t.id), kind: 'task', name: t.name, meta: l ? l.name : 'Sin etiqueta', color: l && l.color, done });
+    const labelId = l ? String(l.id) : '';
+    items.push({ key: noteKey('task', t.id), kind: 'task', name: t.name, meta: l ? l.name : 'Sin etiqueta', color: l && l.color, labelId, done });
     parseSubtasks(t).forEach(s => items.push({
-      key: noteKey('subtask', t.id, s.id), kind: 'subtask', name: s.text,
+      key: noteKey('subtask', t.id, s.id), kind: 'subtask', name: s.text, labelId,
       meta: t.name + (l ? ` · ${l.name}` : ''), color: l && l.color, done: done || !!s.done
     }));
   });
   state.routines.forEach(r => {
     const l = label(r.labelId);
-    items.push({ key: noteKey('routine', r.id), kind: 'routine', name: r.name,
+    items.push({ key: noteKey('routine', r.id), kind: 'routine', name: r.name, labelId: l ? String(l.id) : '',
       meta: (RUTINA_PERIOD_LABELS[r.period] || r.period || '') + (l ? ` · ${l.name}` : ''), color: l && l.color, done: false });
   });
   items.forEach(i => { i.haystack = foldText(`${i.name} ${i.meta} ${noteKinds[i.kind]}`); });
@@ -3800,7 +3820,10 @@ function renderLinkPicker() {
   }).join('');
 
   const words = foldText($('#note-target-search').value).split(/\s+/).filter(Boolean);
-  const matches = items.filter(i => words.every(w => i.haystack.includes(w)));
+  const wordMatches = items.filter(i => words.every(w => i.haystack.includes(w)));
+  const labelMatch = (i, lbl) => !lbl || (lbl === NO_LABEL ? !i.labelId : i.labelId === lbl);
+  renderLinkPickerLabels(items, wordMatches.filter(i => (!type || i.kind === type) && statusMatch(i, status)));
+  const matches = wordMatches.filter(i => labelMatch(i, linkPicker.label));
   const inStatus = matches.filter(i => statusMatch(i, status));
   const counts = { '': inStatus.length, task: 0, subtask: 0, routine: 0 };
   inStatus.forEach(i => counts[i.kind]++);
@@ -3835,9 +3858,25 @@ function renderLinkPicker() {
     || `<div class="link-picker-empty">${linkPickerEmptyText(items.length, inType.length, status)}</div>`;
 }
 
+function renderLinkPickerLabels(items, pool) {
+  const used = new Set(items.map(i => i.labelId));
+  const labels = (state.labels || []).filter(l => used.has(String(l.id)))
+    .sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'));
+  if (linkPicker.label && linkPicker.label !== NO_LABEL && !labels.some(l => String(l.id) === linkPicker.label)) linkPicker.label = '';
+  if (!labels.length) { $('#note-target-labels').innerHTML = ''; return; }
+  const count = id => pool.filter(i => (id === NO_LABEL ? !i.labelId : i.labelId === id)).length;
+  const chip = (value, inner, n, color) => `<button type="button" data-link-label="${escapeHtml(value)}" aria-pressed="${linkPicker.label === value}"${color ? ` style="--lbl-color:${escapeHtml(color)}"` : ''}>${inner}<span class="count">${n}</span></button>`;
+  $('#note-target-labels').innerHTML =
+    chip('', '<span class="material-icons" aria-hidden="true">label</span><span class="name">Todas las etiquetas</span>', pool.length)
+    + labels.map(l => chip(String(l.id), `<span class="dot" aria-hidden="true"></span><span class="name">${escapeHtml(l.name)}</span>`, count(String(l.id)), l.color)).join('')
+    + (used.has('') ? chip(NO_LABEL, '<span class="material-icons" aria-hidden="true">label_off</span><span class="name">Sin etiqueta</span>', count(NO_LABEL)) : '');
+}
+
 function linkPickerEmptyText(total, hidden, status) {
   if (!total) return 'No hay tareas ni recurrentes para vincular.';
-  if (!hidden) return 'Sin resultados para esta búsqueda.';
+  if (!hidden) return linkPicker.label
+    ? 'Sin resultados con esta etiqueta.<br><button type="button" data-link-label="">Ver todas las etiquetas</button>'
+    : 'Sin resultados para esta búsqueda.';
   const label = status === 'open' ? 'pendientes' : 'completadas';
   return `No hay elementos ${label} que coincidan, pero hay ${hidden} con otro estado.<br><button type="button" data-link-status="all">Ver todos</button>`;
 }
@@ -3873,8 +3912,17 @@ function bindLinkPicker() {
     return true;
   };
   $('#note-target-status').onclick = setStatus;
+  const setLabel = e => {
+    const btn = e.target.closest('[data-link-label]');
+    if (!btn) return false;
+    linkPicker.label = btn.dataset.linkLabel; linkPicker.limit = LINK_PICKER_PAGE;
+    renderLinkPicker();
+    $(`#note-target-labels [data-link-label="${CSS.escape(linkPicker.label)}"]`)?.focus();
+    return true;
+  };
+  $('#note-target-labels').onclick = setLabel;
   $('#note-target-options').onclick = e => {
-    if (setStatus(e)) return;
+    if (setStatus(e) || setLabel(e)) return;
     if (!e.target.closest('[data-link-more]')) return;
     const scroll = $('#note-target-options').scrollTop;
     linkPicker.limit += LINK_PICKER_PAGE; renderLinkPicker();
