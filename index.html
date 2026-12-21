@@ -1365,8 +1365,8 @@
   .task-disclosures { display: flex; flex-wrap: wrap; gap: 0 8px; }
   .task-notes { margin-top: 10px; padding: 10px 12px; background: var(--surface-low); border-left: 3px solid var(--primary); border-radius: var(--r-md); }
   .task-notes[hidden] { display: none; }
-  .notes-panel { display: grid; gap: 8px; }
-  .np-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .notes-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .np-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
   .np-note { background: #fff; color: var(--on-surface); border: 1px solid var(--outline-variant); border-radius: var(--r-md); transition: box-shadow .3s; }
   .np-note > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 38px; padding: 6px 10px; cursor: pointer; list-style: none; border-radius: var(--r-md); }
   .np-note > summary::-webkit-details-marker { display: none; }
@@ -1451,6 +1451,7 @@
   .notes-actions, .note-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .notes-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
   .notes-search {
+    min-width: 0;
     flex: 1 1 16rem; display: flex; align-items: center; gap: 6px; padding: 0 10px; min-height: 40px;
     border: 1px solid var(--outline-variant); border-radius: 9999px; background: #fff;
   }
@@ -1533,16 +1534,20 @@
   }
   .note-dialog-head h2 { flex: 1; margin: 0; font-size: 18px; }
   .note-dialog-icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: var(--surface-container); color: var(--primary); font-size: 20px; }
+  .note-dialog-body, .note-field, .link-picker, .note-dialog-foot { grid-template-columns: minmax(0, 1fr); }
   .note-dialog-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 16px; padding: 16px 20px 20px; }
-  .note-field { display: grid; gap: 6px; }
+  .note-field { display: grid; gap: 8px; }
+  #note-toolbar .md-toolbar { margin: 0; }
+  #note-toolbar button { min-width: 32px; height: 32px; }
+  #note-toolbar .md-hint { flex-basis: 100%; }
   .note-field-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
   #note-form label { font-size: 13px; font-weight: 600; color: var(--on-surface-variant); }
   #note-form textarea { resize: vertical; min-height: 7.5rem; }
   #note-form input:not([type="checkbox"]), #note-form textarea {
-    box-sizing: border-box; width: 100%; border: 1px solid var(--outline-variant); border-radius: var(--r-md);
+    box-sizing: border-box; width: 100%; min-width: 0; border: 1px solid var(--outline-variant); border-radius: var(--r-md);
     padding: 10px 12px; font: inherit; font-size: 1rem; background: #fff; transition: border-color .15s, box-shadow .15s;
   }
-  #note-form #note-title { font-size: 17px; font-weight: 600; }
+  #note-form #note-title { font-size: 17px; font-weight: 600; text-overflow: ellipsis; }
   #note-form #note-title::placeholder { font-weight: 400; }
   .note-optional { font-weight: 400; opacity: .7; }
   #note-form input:not([type="checkbox"]):focus, #note-form textarea:focus { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb), .12); }
@@ -1555,7 +1560,7 @@
   .note-preview-toggle .md-body { padding: 10px 12px; border: 1px dashed var(--outline-variant); border-radius: var(--r-md); }
   #note-form fieldset { min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--outline-variant); border-radius: var(--r-md); }
   .note-dialog-foot { display: grid; gap: 8px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--outline-variant); background: var(--surface); }
-  .note-dialog-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .note-dialog-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
   .note-dialog-actions .note-action { min-height: 40px; padding: 8px 16px; border-radius: 9999px; }
   #save-note .material-icons { font-size: 18px; }
   #save-note[aria-busy="true"] .material-icons { animation: note-spin .8s linear infinite; }
@@ -1575,7 +1580,7 @@
   .link-picker-count:not(:empty) { display: inline-block; min-width: 18px; margin-left: 4px; padding: 0 6px; border-radius: 9999px; background: var(--primary); color: var(--on-primary); font-size: 11px; line-height: 18px; text-align: center; }
   .link-picker-optional { margin-left: 6px; font-size: 11px; font-weight: 400; color: var(--outline); }
   .link-picker-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-  .link-picker-status { display: inline-flex; padding: 2px; border-radius: 9999px; background: var(--surface-container); }
+  .link-picker-status { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: var(--r-md); background: var(--surface-container); }
   .link-picker-status button {
     display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 0; border-radius: 9999px;
     background: none; color: var(--on-surface-variant); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
@@ -1591,10 +1596,13 @@
     .note-dialog-body { padding: 14px 16px 18px; }
     .note-dialog-foot { padding-left: 16px; padding-right: 16px; }
     .note-shortcut { display: none; }
-    .note-dialog-actions .note-action { flex: 1; justify-content: center; }
+    .note-dialog-actions .note-action { flex: 1 1 auto; justify-content: center; padding-inline: 10px; }
+    .link-picker-filters > div { width: 100%; }
+    .link-picker-filters button { flex: 1 0 auto; justify-content: center; min-height: 34px; }
+    .link-picker-tabs button { flex-basis: 45%; }
   }
   @media (prefers-reduced-motion: reduce) { #note-dialog[open] { animation: none; } }
-  .link-picker { display: grid; gap: 8px; }
+  .link-picker { display: grid; gap: 12px; background: var(--surface-low); }
   .link-picker legend { padding: 0 4px; font-size: 14px; font-weight: 600; }
   .link-picker-selected { display: flex; flex-wrap: wrap; gap: 6px; }
   .link-picker-selected:empty { display: none; }
@@ -1611,7 +1619,7 @@
   }
   .link-chip button:hover { background: rgba(var(--primary-rgb), .12); }
   .link-picker-search {
-    display: flex; align-items: center; gap: 6px; padding: 0 10px;
+    display: flex; align-items: center; gap: 6px; padding: 0 10px; min-width: 0;
     border: 1px solid var(--outline); border-radius: 9999px; background: #fff;
   }
   .link-picker-search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb), .12); }
@@ -1658,10 +1666,10 @@
   .link-option:hover, .link-option.kb-first { background: var(--surface-low); }
   .link-option.checked { background: rgba(var(--primary-rgb), .07); }
   .link-option input { flex: none; width: 18px; height: 18px; accent-color: var(--primary); }
-  .link-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .link-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; line-height: 1.4; }
   .link-option-name { overflow-wrap: anywhere; font-size: 14px; color: var(--on-surface); }
-  .link-option-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--outline); }
-  .link-option-meta .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .link-option-meta { overflow-wrap: anywhere; font-size: 12px; font-weight: 400; color: var(--on-surface-variant); }
+  .link-option-meta .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
   .link-option.done .link-option-name { color: var(--outline); text-decoration: line-through; }
   .link-option mark { background: rgba(255, 193, 7, .35); color: inherit; border-radius: 2px; padding: 0 1px; }
   .link-picker-empty { padding: 18px 12px; text-align: center; color: var(--outline); font-size: 13px; }
@@ -1672,7 +1680,7 @@
     .link-picker-hint { display: none; }
     #note-form .note-action { min-height: 48px; }
   }
-  #note-error { color: var(--error); margin: 0; font-size: 13px; }
+  #note-error { color: var(--error); margin: 0; font-size: 13px; overflow-wrap: anywhere; }
   #note-error:empty { display: none; }
   /* Notas en markdown: botonera + vista previa renderizada */
   .md-toolbar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin: 6px 0 4px; }
@@ -3808,7 +3816,7 @@ function defaultNoteTitle() {
 
 function renderLinkPicker() {
   const { items, selected, type, status } = linkPicker;
-  $('#note-title').placeholder = `Opcional · ${defaultNoteTitle()}`;
+  $('#note-title').placeholder = defaultNoteTitle();
   $('#note-links-count').textContent = selected.size || '';
   const byKey = new Map(items.map(i => [i.key, i]));
   $('#note-selected-links').innerHTML = [...selected].map(key => {
@@ -9069,7 +9077,9 @@ function renderPendingSubtasks() {
     const chip = `<span class="chip" style="background:${lid ? labelColor(lid) : 'var(--outline)'}">${escapeHtml(lid ? labelName(lid) : 'Sin etiqueta')}</span>`;
     const pendingCount = items.filter(x => !x.s.done).length;
     return `<div class="pending-subs-group"><h4>${chip}<span class="count">${pendingCount}</span></h4><ul class="subtask-list">${items.map(({ t, s }) =>
-      `<li class="${s.done ? 'done' : ''}" data-tid="${escapeHtml(t.id)}" data-sid="${escapeHtml(s.id)}"><div class="sub-label"><input type="checkbox" class="subtask-check" ${s.done ? 'checked' : ''} aria-label="${s.done ? 'Marcar como pendiente' : 'Marcar como hecha'}"><span class="pending-subs-body">${subTextSpan(s.text)} <span class="pending-subs-task">${escapeHtml(t.name)}</span></span></div>${s.done ? '' : dueInput(s)}<button type="button" class="icon-btn subtask-del" title="Eliminar subtarea" aria-label="Eliminar subtarea ${escapeHtml(s.text)}"><span class="material-icons">delete</span></button></li>`).join('')}</ul></div>`;
+      `<li class="${s.done ? 'done' : ''}" data-tid="${escapeHtml(t.id)}" data-sid="${escapeHtml(s.id)}"><div class="sub-label"><input type="checkbox" class="subtask-check" ${s.done ? 'checked' : ''} aria-label="${s.done ? 'Marcar como pendiente' : 'Marcar como hecha'}"><span class="pending-subs-body">${subTextSpan(s.text)} <span class="pending-subs-task">${escapeHtml(t.name)}</span></span></div>${s.done ? '' : dueInput(s)}
+        ${noteTargetButton(noteKey('subtask', t.id, s.id), true)}
+        <button type="button" class="icon-btn subtask-del" title="Eliminar subtarea" aria-label="Eliminar subtarea ${escapeHtml(s.text)}"><span class="material-icons">delete</span></button></li>`).join('')}</ul></div>`;
   }).join('');
   host.querySelectorAll('.subtask-check').forEach(cb => cb.onchange = () => {
     const { tid, sid } = cb.closest('li').dataset;
