@@ -1517,43 +1517,21 @@
   .note-action:hover { background: var(--surface-low); }
   .note-action .material-icons { font-size: 17px; }
   .note-action.compact { flex: none; padding: 4px; font-size: 11px; }
-  #new-note, #save-note { background: var(--primary); color: white; }
-  #note-dialog {
+  #new-note, #save-note, #move-subtask-ok { background: var(--primary); color: white; }
+  #note-dialog, #move-subtask-modal {
     box-sizing: border-box; width: min(40rem, calc(100% - 24px)); max-height: min(92vh, 900px);
     padding: 0; border: 0; border-radius: var(--r-xl); color: var(--on-surface); overflow: hidden;
     box-shadow: 0 24px 60px rgba(var(--primary-rgb), .25);
   }
-  #note-dialog[open] { display: flex; animation: note-pop .18s ease-out; }
+  #note-dialog[open], #move-subtask-modal[open] { display: flex; animation: note-pop .18s ease-out; }
   #note-dialog::backdrop, #move-subtask-modal::backdrop { background: rgba(11,28,48,.5); backdrop-filter: blur(2px); }
-  #move-subtask-modal {
-    width: min(34rem, calc(100% - 24px)); max-height: 92dvh; padding: 0; border: 0;
-    border-radius: var(--r-xl); color: var(--on-surface); overscroll-behavior: contain;
-    box-shadow: 0 24px 60px rgba(var(--primary-rgb), .25);
-  }
-  #move-subtask-modal[open] { display: flex; flex-direction: column; }
-  #move-subtask-modal .ac-modal-header, #move-subtask-modal .ac-modal-actions { padding: 14px 18px; }
-  #form-move-subtask { padding: 16px 18px; gap: 12px; overflow: auto; }
-  #form-move-subtask > * { flex: none; }
-  #move-subtask-text { background: var(--surface-low); border-radius: var(--r-md); padding: 12px; overflow-wrap: anywhere; }
-  #form-move-subtask .move-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .move-filters select { min-width: 0; width: 100%; }
-  #form-move-subtask .move-results { flex-direction: row; align-items: center; justify-content: space-between; font-size: 13px; }
-  .move-results button { background: none; border: none; color: var(--primary); font: inherit; cursor: pointer; padding: 6px; }
-  #move-subtask-target { max-height: 30dvh; overflow: auto; gap: 4px; }
-  #move-subtask-target label {
-    display: flex; flex: none; gap: 10px; align-items: center; margin: 0; padding: 10px;
-    text-transform: none; font: inherit; letter-spacing: normal; color: inherit; overflow-wrap: anywhere;
-    border: 1px solid transparent; border-radius: var(--r-md); cursor: pointer;
-  }
-  #move-subtask-target label:hover, #move-subtask-target label:has(:checked) { background: var(--surface-low); }
-  #move-subtask-target label:has(:checked), #move-subtask-target label:focus-within { border-color: var(--primary); }
-  #move-subtask-target input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
-  #move-subtask-target small, #move-subtask-text small { display: block; margin-top: 3px; color: var(--on-surface-variant); }
-  #move-subtask-target small::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--label-color); margin-right: 5px; }
+  #form-move-subtask .note-dialog-body { align-content: start; grid-auto-rows: max-content; }
+  #move-subtask-text { display: flex; align-items: center; gap: 10px; }
+  #move-clear { background: none; border: 0; color: var(--primary); font: inherit; font-size: 12px; cursor: pointer; padding: 6px; }
   #move-subtask-ok:disabled { opacity: .5; cursor: not-allowed; }
   @keyframes note-pop { from { opacity: 0; transform: translateY(12px) scale(.98); } }
-  body:has(#note-dialog[open]) { overflow: hidden; }
-  #note-form { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; }
+  body:has(#note-dialog[open], #move-subtask-modal[open]) { overflow: hidden; }
+  #note-form, #form-move-subtask { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; width: 100%; }
   .note-dialog-head {
     display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px 20px;
     border-bottom: 1px solid var(--outline-variant); background: #fff;
@@ -1567,9 +1545,9 @@
   #note-toolbar button { min-width: 32px; height: 32px; }
   #note-toolbar .md-hint { flex-basis: 100%; }
   .note-field-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  #note-form label { font-size: 13px; font-weight: 600; color: var(--on-surface-variant); }
+  #note-form label, #form-move-subtask label { font-size: 13px; font-weight: 600; color: var(--on-surface-variant); }
   #note-form textarea { resize: vertical; min-height: 7.5rem; }
-  #note-form input:not([type="checkbox"]), #note-form textarea {
+  #note-form input:not([type="checkbox"]), #note-form textarea, #move-search {
     box-sizing: border-box; width: 100%; min-width: 0; border: 1px solid var(--outline-variant); border-radius: var(--r-md);
     padding: 10px 12px; font: inherit; font-size: 1rem; background: #fff; transition: border-color .15s, box-shadow .15s;
   }
@@ -1584,11 +1562,11 @@
   .note-counter.near { color: #b45309; font-weight: 600; }
   .note-preview-toggle summary { cursor: pointer; font-size: 13px; color: var(--primary); font-weight: 600; }
   .note-preview-toggle .md-body { padding: 10px 12px; border: 1px dashed var(--outline-variant); border-radius: var(--r-md); }
-  #note-form fieldset { min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--outline-variant); border-radius: var(--r-md); }
+  #note-form fieldset, #form-move-subtask fieldset { min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--outline-variant); border-radius: var(--r-md); }
   .note-dialog-foot { display: grid; gap: 8px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--outline-variant); background: var(--surface); }
   .note-dialog-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
   .note-dialog-actions .note-action { min-height: 40px; padding: 8px 16px; border-radius: 9999px; }
-  #save-note .material-icons { font-size: 18px; }
+  #save-note .material-icons, #move-subtask-ok .material-icons { font-size: 18px; }
   #save-note[aria-busy="true"] .material-icons { animation: note-spin .8s linear infinite; }
   @keyframes note-spin { to { transform: rotate(360deg); } }
   #save-note:disabled, #cancel-note:disabled { opacity: .6; cursor: progress; }
@@ -1616,8 +1594,8 @@
   .link-picker-status button[aria-pressed="true"] { background: #fff; color: var(--primary); font-weight: 600; box-shadow: var(--shadow-1); }
   .link-picker-empty button { margin-top: 6px; padding: 0; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
   @media (max-width: 600px) {
-    #note-dialog { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; border-radius: 0; }
-    #note-dialog[open] { animation: note-sheet .22s ease-out; }
+    #note-dialog, #move-subtask-modal { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; border-radius: 0; }
+    #note-dialog[open], #move-subtask-modal[open] { animation: note-sheet .22s ease-out; }
     @keyframes note-sheet { from { transform: translateY(40px); opacity: 0; } }
     .note-dialog-body { padding: 14px 16px 18px; }
     .note-dialog-foot { padding-left: 16px; padding-right: 16px; }
@@ -1627,7 +1605,7 @@
     .link-picker-filters button { flex: 1 0 auto; justify-content: center; min-height: 34px; }
     .link-picker-tabs button { flex-basis: 45%; }
   }
-  @media (prefers-reduced-motion: reduce) { #note-dialog[open] { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #note-dialog[open], #move-subtask-modal[open] { animation: none; } }
   .link-picker { display: grid; gap: 12px; background: var(--surface-low); }
   .link-picker legend { padding: 0 4px; font-size: 14px; font-weight: 600; }
   .link-picker-selected { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1650,7 +1628,7 @@
   }
   .link-picker-search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb), .12); }
   .link-picker-search .material-icons { font-size: 20px; color: var(--outline); }
-  #note-form .link-picker-search input:not([type="checkbox"]), #note-form .link-picker-search input:not([type="checkbox"]):focus { border: 0; outline: 0; box-shadow: none; padding: 8px 0; background: transparent; border-radius: 0; }
+  #note-form .link-picker-search input:not([type="checkbox"]), #note-form .link-picker-search input:not([type="checkbox"]):focus, #form-move-subtask #move-search { border: 0; outline: 0; box-shadow: none; padding: 8px 0; background: transparent; border-radius: 0; }
   .link-picker-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
   .link-picker-tabs button {
     display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 9999px;
@@ -1690,7 +1668,7 @@
   }
   .link-option + .link-option { border-top: 1px solid var(--surface-container); }
   .link-option:hover, .link-option.kb-first { background: var(--surface-low); }
-  .link-option.checked { background: rgba(var(--primary-rgb), .07); }
+  .link-option.checked, .link-option:has(:checked) { background: rgba(var(--primary-rgb), .07); }
   .link-option input { flex: none; width: 18px; height: 18px; accent-color: var(--primary); }
   .link-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; line-height: 1.4; }
   .link-option-name { overflow-wrap: anywhere; font-size: 14px; color: var(--on-surface); }
@@ -1704,7 +1682,7 @@
   @media (pointer: coarse) {
     .link-option { min-height: 48px; }
     .link-picker-hint { display: none; }
-    #note-form .note-action { min-height: 48px; }
+    #note-form .note-action, #form-move-subtask .note-action { min-height: 48px; }
   }
   #note-error { color: var(--error); margin: 0; font-size: 13px; overflow-wrap: anywhere; }
   #note-error:empty { display: none; }
@@ -3045,38 +3023,41 @@
 
   <!-- Mover subtarea a otra tarea (openMoveSubtask_) -->
   <dialog id="move-subtask-modal" aria-labelledby="move-subtask-title" closedby="any">
-      <div class="ac-modal-header">
+    <form id="form-move-subtask" method="dialog">
+      <header class="note-dialog-head">
+        <span class="material-icons note-dialog-icon" aria-hidden="true">drive_file_move</span>
         <h2 id="move-subtask-title">Mover subtarea</h2>
-        <button class="ac-icon-btn" data-modal-close aria-label="Cerrar"><span class="material-icons">close</span></button>
+        <button type="button" class="icon-btn" data-modal-close aria-label="Cerrar" title="Cerrar (Esc)"><span class="material-icons" aria-hidden="true">close</span></button>
+      </header>
+      <div class="note-dialog-body">
+        <div id="move-subtask-text">
+          <span class="material-icons kind-badge kind-subtask kind-badge-lg" aria-hidden="true">subdirectory_arrow_right</span>
+          <span class="link-option-text"><strong class="link-option-name"></strong><small class="link-option-meta"></small></span>
+        </div>
+        <fieldset class="link-picker">
+          <legend>Tarea de destino <span class="link-picker-count" id="move-count" role="status"></span></legend>
+          <div class="link-picker-search">
+            <span class="material-icons" aria-hidden="true">search</span>
+            <input type="search" id="move-search" autofocus autocomplete="off" placeholder="Buscar tarea o etiqueta"
+              aria-label="Buscar tarea o etiqueta" aria-controls="move-subtask-target" enterkeyhint="done">
+          </div>
+          <div class="link-picker-filters">
+            <div class="link-picker-status" id="move-status" role="group" aria-label="Estado"></div>
+            <button type="button" id="move-clear">Limpiar filtros</button>
+          </div>
+          <div class="link-picker-labels" id="move-label" role="group" aria-label="Filtrar por etiqueta"></div>
+          <div id="move-subtask-target" class="link-picker-results" role="radiogroup" aria-label="Tarea de destino"></div>
+          <p class="link-picker-hint">Enter selecciona la primera tarea · Esc limpia la búsqueda</p>
+        </fieldset>
+        <small class="link-option-meta">Se añade al final y conserva su estado, fecha límite y notas.</small>
       </div>
-      <form id="form-move-subtask" class="ac-modal-body" method="dialog">
-        <div id="move-subtask-text"><strong></strong><small></small></div>
-        <div>
-          <label for="move-search">Tarea de destino</label>
-          <input type="search" id="move-search" autofocus autocomplete="off" placeholder="Buscar por nombre…">
+      <footer class="note-dialog-foot">
+        <div class="note-dialog-actions">
+          <button type="button" class="note-action" data-modal-close>Cancelar</button>
+          <button type="submit" class="note-action" id="move-subtask-ok" disabled><span class="material-icons" aria-hidden="true">check</span>Mover</button>
         </div>
-        <div class="move-filters">
-          <label for="move-label">Etiqueta</label>
-          <label for="move-status">Estado</label>
-          <select id="move-label"></select>
-          <select id="move-status">
-            <option value="">Todas</option>
-            <option value="active">Activas</option>
-            <option value="done">Completadas</option>
-          </select>
-        </div>
-        <div class="move-results">
-          <span role="status" id="move-count"></span>
-          <button type="button" id="move-clear">Limpiar filtros</button>
-        </div>
-        <div id="move-subtask-target" role="radiogroup" aria-label="Tarea de destino"></div>
-        <small>Se añade al final y conserva su estado, fecha límite y notas.</small>
-      </form>
-      <div class="ac-modal-actions">
-        <div class="ac-modal-spacer"></div>
-        <button type="button" class="ac-btn-secondary" data-modal-close>Cancelar</button>
-        <button type="submit" form="form-move-subtask" class="ac-btn-primary" id="move-subtask-ok" disabled>Mover</button>
-      </div>
+      </footer>
+    </form>
   </dialog>
 
   <!-- Sheet ID viewer modal (Stitch-style overlay) -->
@@ -3842,16 +3823,21 @@ const LINK_STATUSES = [['open', 'Pendientes', 'radio_button_unchecked'], ['done'
 const statusMatch = (i, status) => status === 'all' || (status === 'done' ? i.done : !i.done);
 const foldText = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
 
+function taskPickerItem(t) {
+  const l = t.labelId && labelById(t.labelId);
+  return { key: noteKey('task', t.id), id: t.id, kind: 'task', name: t.name, meta: l ? l.name : 'Sin etiqueta',
+    color: l ? safeLabelColor_(l.color) : null, labelId: l ? String(l.id) : '', done: isTaskDone_(t) };
+}
+
 function linkPickerItems() {
   const items = [];
   const label = id => (id && labelById(id)) || null;
   state.tasks.filter(t => !t._pending).forEach(t => {
-    const l = label(t.labelId), done = isTaskDone_(t);
-    const labelId = l ? String(l.id) : '';
-    items.push({ key: noteKey('task', t.id), kind: 'task', name: t.name, meta: l ? l.name : 'Sin etiqueta', color: l && l.color, labelId, done });
+    const task = taskPickerItem(t);
+    items.push(task);
     parseSubtasks(t).forEach(s => items.push({
-      key: noteKey('subtask', t.id, s.id), kind: 'subtask', name: s.text, labelId,
-      meta: t.name + (l ? ` · ${l.name}` : ''), color: l && l.color, done: done || !!s.done
+      key: noteKey('subtask', t.id, s.id), kind: 'subtask', name: s.text, labelId: task.labelId,
+      meta: t.name + (task.labelId ? ` · ${task.meta}` : ''), color: task.color, done: task.done || !!s.done
     }));
   });
   state.routines.forEach(r => {
@@ -3891,7 +3877,7 @@ function defaultNoteTitle() {
 }
 
 function renderLinkPicker() {
-  const { items, selected, type, status } = linkPicker;
+  const { items, selected, type } = linkPicker;
   $('#note-title').placeholder = defaultNoteTitle();
   $('#note-links-count').textContent = selected.size || '';
   const byKey = new Map(items.map(i => [i.key, i]));
@@ -3903,62 +3889,78 @@ function renderLinkPicker() {
       <button type="button" data-unlink="${escapeHtml(key)}" aria-label="Quitar vínculo ${escapeHtml(name)}"><span class="material-icons" aria-hidden="true">close</span></button></span>`;
   }).join('');
 
-  const words = foldText($('#note-target-search').value).split(/\s+/).filter(Boolean);
-  const wordMatches = items.filter(i => words.every(w => i.haystack.includes(w)));
-  const labelMatch = (i, lbl) => !lbl || (lbl === NO_LABEL ? !i.labelId : i.labelId === lbl);
-  renderLinkPickerLabels(items, wordMatches.filter(i => (!type || i.kind === type) && statusMatch(i, status)));
-  const matches = wordMatches.filter(i => labelMatch(i, linkPicker.label));
-  const inStatus = matches.filter(i => statusMatch(i, status));
+  const { words, inStatus, shown, visible, empty } = filterPickerItems(linkPicker, $('#note-target-search'), $('#note-target-status'), $('#note-target-labels'));
   const counts = { '': inStatus.length, task: 0, subtask: 0, routine: 0 };
   inStatus.forEach(i => counts[i.kind]++);
-  const inType = matches.filter(i => !type || i.kind === type);
-  $('#note-target-status').innerHTML = LINK_STATUSES.map(([st, label, icon]) => `<button type="button" data-link-status="${st}" aria-pressed="${status === st}">
-    <span class="material-icons" aria-hidden="true">${icon}</span>${label}<span class="count">${inType.filter(i => statusMatch(i, st)).length}</span></button>`).join('');
   $('#note-target-tabs').innerHTML = [['', 'Todos', 'apps'], ['task', 'Tareas', noteKindIcons.task],
     ['subtask', 'Subtareas', noteKindIcons.subtask], ['routine', 'Recurrentes', noteKindIcons.routine]]
     .map(([t, label, icon]) => `<button type="button" data-link-type="${t}" aria-pressed="${type === t}">
       <span class="material-icons${t ? ` kind-${t}` : ''}" aria-hidden="true">${icon}</span>${label}<span class="count">${counts[t]}</span></button>`).join('');
 
-  // Pendientes primero; al buscar, los que empiezan por el término suben.
-  const rank = i => (i.done ? 2 : 0) + (words.length && !foldText(i.name).startsWith(words[0]) ? 1 : 0);
-  const shown = inType.filter(i => statusMatch(i, status))
-    .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, 'es'));
-  const visible = shown.slice(0, linkPicker.limit);
   const groups = ['task', 'subtask', 'routine'].map(kind => [kind, visible.filter(i => i.kind === kind)]).filter(([, g]) => g.length);
   let first = true;
   $('#note-target-options').innerHTML = groups.map(([kind, group]) => `
     ${type ? '' : `<h3>${noteTypeFilters.find(f => f.type === kind).label}</h3>`}
     ${group.map(i => {
-      const checked = selected.has(i.key), cls = `link-option${checked ? ' checked' : ''}${i.done ? ' done' : ''}${first ? ' kb-first' : ''}`;
+      const checked = selected.has(i.key);
+      const input = `<input type="checkbox" data-link-key="${escapeHtml(i.key)}"${checked ? ' checked' : ''}>`;
+      const option = pickerOption(i, words, input, first, checked);
       first = false;
-      return `<label class="${cls}"${i.color ? ` style="--opt-color:${escapeHtml(i.color)}"` : ''}>
-        <input type="checkbox" data-link-key="${escapeHtml(i.key)}"${checked ? ' checked' : ''}>
+      return option;
+    }).join('')}`).join('') + pickerMore(shown.length - visible.length) || empty;
+}
+
+function filterPickerItems(picker, search, statusHost, labelHost) {
+  const { items, type, status } = picker;
+  const words = foldText(search.value).split(/\s+/).filter(Boolean);
+  const wordMatches = items.filter(i => words.every(w => i.haystack.includes(w)));
+  const labelMatch = (i, lbl) => !lbl || (lbl === NO_LABEL ? !i.labelId : i.labelId === lbl);
+  renderLinkPickerLabels(picker, labelHost, wordMatches.filter(i => (!type || i.kind === type) && statusMatch(i, status)));
+  const matches = wordMatches.filter(i => labelMatch(i, picker.label));
+  const inStatus = matches.filter(i => statusMatch(i, status));
+  const inType = matches.filter(i => !type || i.kind === type);
+  statusHost.innerHTML = LINK_STATUSES.map(([st, label, icon]) => `<button type="button" data-link-status="${st}" aria-pressed="${status === st}">
+    <span class="material-icons" aria-hidden="true">${icon}</span>${label}<span class="count">${inType.filter(i => statusMatch(i, st)).length}</span></button>`).join('');
+
+  // Pendientes primero; al buscar, los que empiezan por el término suben.
+  const rank = i => (i.done ? 2 : 0) + (words.length && !foldText(i.name).startsWith(words[0]) ? 1 : 0);
+  const shown = inType.filter(i => statusMatch(i, status))
+    .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, 'es'));
+  const empty = shown.length ? '' : `<div class="link-picker-empty">${linkPickerEmptyText(items.length, inType.length, status, picker.label)}</div>`;
+  return { words, inStatus, shown, visible: shown.slice(0, picker.limit), empty };
+}
+
+function pickerMore(remaining) {
+  return remaining ? `<button type="button" class="link-picker-more" data-link-more>Mostrar ${Math.min(LINK_PICKER_PAGE, remaining)} más de ${remaining}</button>` : '';
+}
+
+function pickerOption(i, words, input, first, checked) {
+  const cls = `link-option${checked ? ' checked' : ''}${i.done ? ' done' : ''}${first ? ' kb-first' : ''}`;
+  return `<label class="${cls}"${i.color ? ` style="--opt-color:${escapeHtml(i.color)}"` : ''}>
+        ${input}
         ${kindBadge(i.kind, 'kind-badge-lg')}
         <span class="link-option-text"><span class="link-option-name">${highlightTerms(i.name, words)}</span>
           <span class="link-option-meta">${i.color ? `<span class="dot" style="background:${escapeHtml(i.color)}"></span>` : ''}${highlightTerms(i.meta, words)}${i.done ? ' · Completada' : ''}</span></span>
       </label>`;
-    }).join('')}`).join('')
-    + (shown.length > visible.length ? `<button type="button" class="link-picker-more" data-link-more>Mostrar ${Math.min(LINK_PICKER_PAGE, shown.length - visible.length)} más de ${shown.length - visible.length}</button>` : '')
-    || `<div class="link-picker-empty">${linkPickerEmptyText(items.length, inType.length, status)}</div>`;
 }
 
-function renderLinkPickerLabels(items, pool) {
-  const used = new Set(items.map(i => i.labelId));
+function renderLinkPickerLabels(picker, host, pool) {
+  const used = new Set(picker.items.map(i => i.labelId));
   const labels = (state.labels || []).filter(l => used.has(String(l.id)))
     .sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'));
-  if (linkPicker.label && linkPicker.label !== NO_LABEL && !labels.some(l => String(l.id) === linkPicker.label)) linkPicker.label = '';
-  if (!labels.length) { $('#note-target-labels').innerHTML = ''; return; }
+  if (picker.label && picker.label !== NO_LABEL && !labels.some(l => String(l.id) === picker.label)) picker.label = '';
+  if (!labels.length) { host.innerHTML = ''; return; }
   const count = id => pool.filter(i => (id === NO_LABEL ? !i.labelId : i.labelId === id)).length;
-  const chip = (value, inner, n, color) => `<button type="button" data-link-label="${escapeHtml(value)}" aria-pressed="${linkPicker.label === value}"${color ? ` style="--lbl-color:${escapeHtml(color)}"` : ''}>${inner}<span class="count">${n}</span></button>`;
-  $('#note-target-labels').innerHTML =
+  const chip = (value, inner, n, color) => `<button type="button" data-link-label="${escapeHtml(value)}" aria-pressed="${picker.label === value}"${color ? ` style="--lbl-color:${escapeHtml(color)}"` : ''}>${inner}<span class="count">${n}</span></button>`;
+  host.innerHTML =
     chip('', '<span class="material-icons" aria-hidden="true">label</span><span class="name">Todas las etiquetas</span>', pool.length)
     + labels.map(l => chip(String(l.id), `<span class="dot" aria-hidden="true"></span><span class="name">${escapeHtml(l.name)}</span>`, count(String(l.id)), l.color)).join('')
     + (used.has('') ? chip(NO_LABEL, '<span class="material-icons" aria-hidden="true">label_off</span><span class="name">Sin etiqueta</span>', count(NO_LABEL)) : '');
 }
 
-function linkPickerEmptyText(total, hidden, status) {
+function linkPickerEmptyText(total, hidden, status, labelFilter) {
   if (!total) return 'No hay tareas ni recurrentes para vincular.';
-  if (!hidden) return linkPicker.label
+  if (!hidden) return labelFilter
     ? 'Sin resultados con esta etiqueta.<br><button type="button" data-link-label="">Ver todas las etiquetas</button>'
     : 'Sin resultados para esta búsqueda.';
   const label = status === 'open' ? 'pendientes' : 'completadas';
@@ -7972,33 +7974,63 @@ function pickMoveTarget_(tid, subtask) {
     const modal = $('#move-subtask-modal'), form = $('#form-move-subtask');
     const search = $('#move-search'), label = $('#move-label'), status = $('#move-status');
     const list = $('#move-subtask-target'), ok = $('#move-subtask-ok');
-    const targets = state.tasks.filter(t => t.id !== tid && !t._pending).map(t => ({
-      id: t.id, name: t.name, text: foldText(t.name), label: labelById(t.labelId),
-      status: String(t.completed) === 'true' ? 'done' : 'active'
-    }));
-    const labels = new Set(targets.map(t => t.label?.id || ''));
-    label.replaceChildren(new Option('Todas las etiquetas', ''));
-    state.labels.filter(l => labels.has(l.id)).forEach(l => label.add(new Option(l.name, l.id)));
-    if (labels.has('')) label.add(new Option('Sin etiqueta', PENDING_SUBS_NO_LABEL));
+    const items = state.tasks.filter(t => !t._pending && t.id !== tid).map(taskPickerItem);
+    items.forEach(i => { i.haystack = foldText(`${i.name} ${i.meta}`); });
+    const picker = { items, type: 'task', status: 'all', label: '', limit: LINK_PICKER_PAGE };
     $('#move-subtask-text strong').textContent = subtask.text;
     $('#move-subtask-text small').textContent = `Origen: ${taskById(tid).name}`;
-    const render = () => {
-      const query = foldText(search.value.trim());
-      const matches = targets.filter(t => t.text.includes(query) &&
-        (!label.value || (t.label?.id || PENDING_SUBS_NO_LABEL) === label.value) &&
-        (!status.value || status.value === t.status));
-      $('#move-count').textContent = matches.length ? `${matches.length} de ${targets.length} tareas` : 'Sin coincidencias';
-      list.innerHTML = matches.map(t => `<label>
-        <input type="radio" name="destination" value="${escapeHtml(t.id)}" required>
-        <span>${escapeHtml(t.name)}<small style="--label-color:${t.label ? safeLabelColor_(t.label.color) : 'var(--outline)'}">${escapeHtml(t.label?.name || 'Sin etiqueta')} · ${t.status === 'done' ? 'Completada' : 'Activa'}</small></span>
-      </label>`).join('');
-      list.scrollTop = 0;
-      ok.disabled = true;
-      ok.value = '';
+    const render = (more = false) => {
+      if (!more) {
+        picker.limit = LINK_PICKER_PAGE;
+        ok.disabled = true;
+        ok.value = '';
+        list.scrollTop = 0;
+      }
+      const { words, visible, shown, empty } = filterPickerItems(picker, search, status, label);
+      $('#move-count').textContent = shown.length;
+      list.innerHTML = visible.map((t, index) => {
+        const input = `<input type="radio" name="destination" value="${escapeHtml(t.id)}" required${t.id === ok.value ? ' checked' : ''}>`;
+        return pickerOption(t, words, input, index === 0);
+      }).join('') + pickerMore(shown.length - visible.length) || empty;
     };
-    search.oninput = label.onchange = status.onchange = render;
+    search.oninput = () => render();
+    search.onkeydown = e => {
+      if (e.isComposing) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const first = list.querySelector('input');
+        if (first) { first.click(); first.focus(); }
+      } else if (e.key === 'Escape' && search.value) {
+        e.preventDefault();
+        search.value = '';
+        render();
+      }
+    };
+    form.onclick = e => {
+      const button = e.target.closest('[data-link-status], [data-link-label], [data-link-more]');
+      if (!button) return;
+      if (button.hasAttribute('data-link-more')) {
+        const next = picker.limit;
+        picker.limit += LINK_PICKER_PAGE;
+        render(true);
+        list.querySelectorAll('input')[next]?.focus();
+        return;
+      }
+      const byStatus = button.hasAttribute('data-link-status');
+      if (byStatus) picker.status = button.dataset.linkStatus;
+      else picker.label = button.dataset.linkLabel;
+      render();
+      (byStatus ? status : label).querySelector('[aria-pressed="true"]')?.focus();
+    };
     list.onchange = e => { ok.value = e.target.value; ok.disabled = false; };
-    const clear = () => { form.reset(); render(); search.focus(); };
+    const clear = () => {
+      search.value = '';
+      picker.status = 'all';
+      picker.label = '';
+      label.scrollLeft = 0;
+      render();
+      search.focus();
+    };
     $('#move-clear').onclick = clear;
     clear();
     modal.returnValue = '';
