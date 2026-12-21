@@ -826,7 +826,7 @@
   /* !important: display:flex de .ac-modal gana al [hidden] del UA sin esta regla */
   .ac-modal[hidden] { display: none !important; }
   /* La confirmación puede abrirse desde otro modal (p. ej. borrar una nota en la sesión activa) */
-  #confirm-modal { z-index: 260; }
+  #confirm-modal, #move-subtask-modal { z-index: 260; }
   .ac-modal-overlay {
     position: absolute; inset: 0;
     background: rgba(0, 0, 0, 0.5);
@@ -1709,7 +1709,7 @@
   .subtask-list li label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; cursor: pointer; overflow-wrap: anywhere; }
   .subtask-list li .sub-label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
   .subtask-list li.done label span, .subtask-list li.done .sub-label span { text-decoration: line-through; color: var(--outline); }
-  .subtask-list .subtask-del .material-icons { font-size: 16px; }
+  .subtask-list .subtask-del .material-icons, .subtask-list .subtask-move .material-icons { font-size: 16px; }
   .subtask-add { display: flex; gap: 6px; margin-top: 6px; }
   .subtask-check {
     appearance: none; -webkit-appearance: none; margin: 0; padding: 0; flex-shrink: 0;
@@ -2999,6 +2999,30 @@
         <div class="ac-modal-spacer"></div>
         <button type="button" class="ac-btn-secondary" data-modal-close>Cancelar</button>
         <button type="button" class="ac-btn-danger" id="confirm-ok">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mover subtarea a otra tarea (openMoveSubtask_) -->
+  <div class="ac-modal" id="move-subtask-modal" hidden>
+    <div class="ac-modal-overlay" data-modal-close></div>
+    <div class="ac-modal-card" role="dialog" aria-modal="true" aria-labelledby="move-subtask-title" style="max-width: 440px;">
+      <div class="ac-modal-header">
+        <h2 id="move-subtask-title">Mover subtarea</h2>
+        <button class="ac-icon-btn" data-modal-close aria-label="Cerrar"><span class="material-icons">close</span></button>
+      </div>
+      <form id="form-move-subtask" class="ac-modal-body">
+        <p id="move-subtask-text" class="ac-confirm-message"></p>
+        <div>
+          <label for="move-subtask-target">Tarea destino</label>
+          <select id="move-subtask-target" required></select>
+          <div class="ac-modal-hint">Se añade al final de la tarea destino, conservando su estado, fecha límite y notas.</div>
+        </div>
+      </form>
+      <div class="ac-modal-actions">
+        <div class="ac-modal-spacer"></div>
+        <button type="button" class="ac-btn-secondary" data-modal-close>Cancelar</button>
+        <button type="submit" form="form-move-subtask" class="ac-btn-primary" id="move-subtask-ok">Mover</button>
       </div>
     </div>
   </div>
@@ -7882,6 +7906,84 @@ async function confirmDeleteSubtask_(tid, sid) {
   if (!await showConfirm('Eliminar subtarea', `¿Eliminar la subtarea "${subtask.text}"?`, 'Eliminar')) return;
   await saveSubtasks(tid, parseSubtasks(taskById(tid)).filter(s => String(s.id) !== String(sid)));
 }
+// ==== Mover subtarea entre tareas ====
+function subtaskMoveBtn_(tid, s) {
+  return `<button type="button" class="icon-btn subtask-move" data-move-tid="${escapeHtml(tid)}" data-move-sid="${escapeHtml(s.id)}" title="Mover a otra tarea" aria-label="Mover subtarea ${escapeHtml(s.text)} a otra tarea"><span class="material-icons" aria-hidden="true">drive_file_move</span></button>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.subtask-move[data-move-tid]');
+  if (b) openMoveSubtask_(b.dataset.moveTid, b.dataset.moveSid, b);
+});
+// Devuelve el id de la tarea destino elegida, o '' si se cancela.
+function pickMoveTarget_(tid, subtask) {
+  return new Promise(resolve => {
+    const modal = $('#move-subtask-modal'), form = $('#form-move-subtask'), sel = $('#move-subtask-target');
+    const isDone = t => t.completed === true || String(t.completed || '') === 'true';
+    const others = state.tasks.filter(t => t.id !== tid && !t._pending);
+    const opts = list => list.map(t => {
+      const label = t.labelId ? labelById(t.labelId) : null;
+      return `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}${label ? ` · ${escapeHtml(label.name)}` : ''}</option>`;
+    }).join('');
+    const open = others.filter(t => !isDone(t)), done = others.filter(isDone);
+    sel.innerHTML = `<option value="" disabled selected>Elige una tarea…</option>` +
+      (open.length ? `<optgroup label="Activas">${opts(open)}</optgroup>` : '') +
+      (done.length ? `<optgroup label="Completadas">${opts(done)}</optgroup>` : '');
+    $('#move-subtask-text').textContent = `"${subtask.text}" — de "${(taskById(tid) || {}).name || ''}"`;
+    const closeEls = $$('#move-subtask-modal [data-modal-close]');
+    const done_ = result => {
+      modal.hidden = true;
+      form.removeEventListener('submit', onSubmit);
+      closeEls.forEach(el => el.removeEventListener('click', onCancel));
+      document.removeEventListener('keydown', onKey, true);
+      resolve(result);
+    };
+    const onSubmit = ev => { ev.preventDefault(); if (sel.value) done_(sel.value); };
+    const onCancel = () => done_('');
+    const onKey = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); done_(''); } };
+    form.addEventListener('submit', onSubmit);
+    closeEls.forEach(el => el.addEventListener('click', onCancel));
+    document.addEventListener('keydown', onKey, true);
+    modal.hidden = false;
+    setTimeout(() => sel.focus(), 50);
+  });
+}
+async function openMoveSubtask_(tid, sid, returnFocus) {
+  const subtask = parseSubtasks(taskById(tid)).find(s => String(s.id) === String(sid));
+  if (!subtask) return;
+  if (!state.tasks.some(t => t.id !== tid && !t._pending)) { toast('No hay otra tarea a la que moverla', 'warn'); return; }
+  const toTid = await pickMoveTarget_(tid, subtask);
+  if (!toTid) { if (returnFocus && returnFocus.isConnected) returnFocus.focus(); return; }
+  await moveSubtaskTo_(tid, sid, toTid);
+}
+async function moveSubtaskTo_(fromTid, sid, toTid) {
+  const from = taskById(fromTid), to = taskById(toTid);
+  const subtask = parseSubtasks(from).find(s => String(s.id) === String(sid));
+  if (!from || !to || !subtask) return;
+  const prevTasks = state.tasks, prevNotes = state.notes;
+  const oldKey = noteKey('subtask', fromTid, sid), newKey = noteKey('subtask', toTid, sid);
+  const enc = list => list.length ? JSON.stringify(list) : '';
+  const rerender = () => { refreshAll(); renderPendingSubtasks(); };
+  // Optimista: si el id choca en destino el servidor asigna otro y se corrige con su respuesta.
+  state.tasks = state.tasks.map(t =>
+    t.id === fromTid ? { ...t, subtasks: enc(parseSubtasks(t).filter(s => String(s.id) !== String(sid))) } :
+    t.id === toTid ? { ...t, subtasks: enc([...parseSubtasks(t), subtask]) } : t);
+  state.notes = state.notes.map(n => n.links.includes(oldKey) ? { ...n, links: [...new Set(n.links.map(l => l === oldKey ? newKey : l))] } : n);
+  if (showDoneSubs.has(fromTid) && subtask.done) showDoneSubs.add(toTid);
+  rerender();
+  try {
+    const res = await call('moveSubtask', fromTid, sid, toTid);
+    const byId = new Map(res.tasks.map(t => [t.id, t]));
+    state.tasks = state.tasks.map(t => byId.has(t.id) ? { ...t, ...byId.get(t.id) } : t);
+    const notesById = new Map(res.notes.map(n => [n.id, n]));
+    state.notes = state.notes.map(n => notesById.get(n.id) || n);
+    toast(`Subtarea movida a "${to.name}"`);
+  } catch (e) {
+    state.tasks = prevTasks;
+    state.notes = prevNotes;
+    toast(e.message, 'warn');
+  }
+  rerender();
+}
 // Pendientes de la tarea con timer activo; firma evita re-pintar (y perder foco) sin cambios.
 function renderActiveSubtasks(host, allowAdd = true) {
   if (!host) return;
@@ -7893,7 +7995,7 @@ function renderActiveSubtasks(host, allowAdd = true) {
   host.dataset.sig = sig;
   host.hidden = !tid || (!allowAdd && !pending.length);
   host.innerHTML = `<div class="active-subtasks-hdr">Subtareas${pending.length ? ` · ${pending.length} pendiente${pending.length === 1 ? '' : 's'}` : ''}</div>` +
-    `<ul class="subtask-list">${pending.map((s, i) => `<li data-sid="${escapeHtml(s.id)}" data-sort-id="${escapeHtml(s.id)}">${allowAdd ? sortHandle_('subtask-drag', `active-sub:${host.id}:${s.id}`, 'subtarea', s.text) : ''}<div class="sub-label"><input type="checkbox" class="subtask-check" aria-label="Marcar como hecha">${subTextSpan(s.text, allowAdd)}${allowAdd ? '' : dueBadge(s)}</div>${allowAdd ? dueInput(s) : ''}${noteButtons[i]}<button type="button" class="icon-btn subtask-del" title="Eliminar subtarea" aria-label="Eliminar subtarea ${escapeHtml(s.text)}"><span class="material-icons">delete</span></button></li>`).join('')}</ul>` +
+    `<ul class="subtask-list">${pending.map((s, i) => `<li data-sid="${escapeHtml(s.id)}" data-sort-id="${escapeHtml(s.id)}">${allowAdd ? sortHandle_('subtask-drag', `active-sub:${host.id}:${s.id}`, 'subtarea', s.text) : ''}<div class="sub-label"><input type="checkbox" class="subtask-check" aria-label="Marcar como hecha">${subTextSpan(s.text, allowAdd)}${allowAdd ? '' : dueBadge(s)}</div>${allowAdd ? dueInput(s) : ''}${noteButtons[i]}${allowAdd ? subtaskMoveBtn_(tid, s) : ''}<button type="button" class="icon-btn subtask-del" title="Eliminar subtarea" aria-label="Eliminar subtarea ${escapeHtml(s.text)}"><span class="material-icons">delete</span></button></li>`).join('')}</ul>` +
     (allowAdd ? SUBTASK_ADD_FORM : '');
   host.querySelectorAll('.subtask-check').forEach(cb => cb.onchange = () => {
     const sid = cb.closest('li').dataset.sid;
@@ -8051,6 +8153,7 @@ async function renderTasksView() {
                 <span class="subtask-text" tabindex="0" role="button" title="Clic para editar">${escapeHtml(s.text)}</span>
                 ${s.done ? '' : dueInput(s)}
                 ${noteTargetButton(noteKey('subtask', t.id, s.id), true)}
+                ${subtaskMoveBtn_(t.id, s)}
                 <button type="button" class="subtask-del icon-btn" title="Eliminar subtarea" aria-label="Eliminar subtarea"><span class="material-icons">close</span></button>
               </li>`;
     const pendingSubs = subs.filter(s => !s.done);
@@ -9079,6 +9182,7 @@ function renderPendingSubtasks() {
     return `<div class="pending-subs-group"><h4>${chip}<span class="count">${pendingCount}</span></h4><ul class="subtask-list">${items.map(({ t, s }) =>
       `<li class="${s.done ? 'done' : ''}" data-tid="${escapeHtml(t.id)}" data-sid="${escapeHtml(s.id)}"><div class="sub-label"><input type="checkbox" class="subtask-check" ${s.done ? 'checked' : ''} aria-label="${s.done ? 'Marcar como pendiente' : 'Marcar como hecha'}"><span class="pending-subs-body">${subTextSpan(s.text)} <span class="pending-subs-task">${escapeHtml(t.name)}</span></span></div>${s.done ? '' : dueInput(s)}
         ${noteTargetButton(noteKey('subtask', t.id, s.id), true)}
+        ${subtaskMoveBtn_(t.id, s)}
         <button type="button" class="icon-btn subtask-del" title="Eliminar subtarea" aria-label="Eliminar subtarea ${escapeHtml(s.text)}"><span class="material-icons">delete</span></button></li>`).join('')}</ul></div>`;
   }).join('');
   host.querySelectorAll('.subtask-check').forEach(cb => cb.onchange = () => {
