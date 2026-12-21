@@ -826,7 +826,7 @@
   /* !important: display:flex de .ac-modal gana al [hidden] del UA sin esta regla */
   .ac-modal[hidden] { display: none !important; }
   /* La confirmación puede abrirse desde otro modal (p. ej. borrar una nota en la sesión activa) */
-  #confirm-modal, #move-subtask-modal { z-index: 260; }
+  #confirm-modal { z-index: 260; }
   .ac-modal-overlay {
     position: absolute; inset: 0;
     background: rgba(0, 0, 0, 0.5);
@@ -1524,7 +1524,33 @@
     box-shadow: 0 24px 60px rgba(var(--primary-rgb), .25);
   }
   #note-dialog[open] { display: flex; animation: note-pop .18s ease-out; }
-  #note-dialog::backdrop { background: rgba(11,28,48,.5); backdrop-filter: blur(2px); }
+  #note-dialog::backdrop, #move-subtask-modal::backdrop { background: rgba(11,28,48,.5); backdrop-filter: blur(2px); }
+  #move-subtask-modal {
+    width: min(34rem, calc(100% - 24px)); max-height: 92dvh; padding: 0; border: 0;
+    border-radius: var(--r-xl); color: var(--on-surface); overscroll-behavior: contain;
+    box-shadow: 0 24px 60px rgba(var(--primary-rgb), .25);
+  }
+  #move-subtask-modal[open] { display: flex; flex-direction: column; }
+  #move-subtask-modal .ac-modal-header, #move-subtask-modal .ac-modal-actions { padding: 14px 18px; }
+  #form-move-subtask { padding: 16px 18px; gap: 12px; overflow: auto; }
+  #form-move-subtask > * { flex: none; }
+  #move-subtask-text { background: var(--surface-low); border-radius: var(--r-md); padding: 12px; overflow-wrap: anywhere; }
+  #form-move-subtask .move-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .move-filters select { min-width: 0; width: 100%; }
+  #form-move-subtask .move-results { flex-direction: row; align-items: center; justify-content: space-between; font-size: 13px; }
+  .move-results button { background: none; border: none; color: var(--primary); font: inherit; cursor: pointer; padding: 6px; }
+  #move-subtask-target { max-height: 30dvh; overflow: auto; gap: 4px; }
+  #move-subtask-target label {
+    display: flex; flex: none; gap: 10px; align-items: center; margin: 0; padding: 10px;
+    text-transform: none; font: inherit; letter-spacing: normal; color: inherit; overflow-wrap: anywhere;
+    border: 1px solid transparent; border-radius: var(--r-md); cursor: pointer;
+  }
+  #move-subtask-target label:hover, #move-subtask-target label:has(:checked) { background: var(--surface-low); }
+  #move-subtask-target label:has(:checked), #move-subtask-target label:focus-within { border-color: var(--primary); }
+  #move-subtask-target input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
+  #move-subtask-target small, #move-subtask-text small { display: block; margin-top: 3px; color: var(--on-surface-variant); }
+  #move-subtask-target small::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--label-color); margin-right: 5px; }
+  #move-subtask-ok:disabled { opacity: .5; cursor: not-allowed; }
   @keyframes note-pop { from { opacity: 0; transform: translateY(12px) scale(.98); } }
   body:has(#note-dialog[open]) { overflow: hidden; }
   #note-form { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; }
@@ -1753,6 +1779,20 @@
   .pending-subs .subtask-list li.done .pending-subs-body,
   .pending-subs .subtask-list li.done .pending-subs-task { text-decoration: none; }
   .pending-subs .subtask-list li.done .pending-subs-body { color: inherit; }
+  .pending-subs .subtask-list li { position: relative; flex-wrap: wrap; padding: 8px 40px 8px 0; min-height: 48px; }
+  .pending-subs .pending-subs-task { display: block; margin-top: 2px; }
+  .pending-actions { flex-basis: 100%; }
+  .pending-actions:not([open]) { flex-basis: 0; }
+  .pending-actions summary {
+    position: absolute; right: 0; top: 5px; width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center; color: var(--on-surface-variant); cursor: pointer;
+  }
+  .pending-actions summary::-webkit-details-marker { display: none; }
+  .pending-actions[open] summary, .pending-actions summary:hover { background: var(--surface-low); color: var(--primary); }
+  .pending-actions > div { display: flex; flex-wrap: wrap; gap: 6px; margin-right: -40px; padding-left: 24px; }
+  .pending-actions .chip-filter { min-height: 36px; padding: 4px 10px; }
+  .pending-actions .subtask-del { color: var(--error); }
+  .pending-actions .chip-filter.subtask-due { opacity: 1; padding: 4px 10px; font-size: 13px; font-weight: 500; }
   .subtask-add input { flex: 1; min-width: 0; padding: 6px 10px; font-size: 13px; border: 1px solid var(--outline-variant); border-radius: var(--r-sm); font-family: inherit; }
 
   /* === Deadlines de subtareas === */
@@ -3004,28 +3044,40 @@
   </div>
 
   <!-- Mover subtarea a otra tarea (openMoveSubtask_) -->
-  <div class="ac-modal" id="move-subtask-modal" hidden>
-    <div class="ac-modal-overlay" data-modal-close></div>
-    <div class="ac-modal-card" role="dialog" aria-modal="true" aria-labelledby="move-subtask-title" style="max-width: 440px;">
+  <dialog id="move-subtask-modal" aria-labelledby="move-subtask-title" closedby="any">
       <div class="ac-modal-header">
         <h2 id="move-subtask-title">Mover subtarea</h2>
         <button class="ac-icon-btn" data-modal-close aria-label="Cerrar"><span class="material-icons">close</span></button>
       </div>
-      <form id="form-move-subtask" class="ac-modal-body">
-        <p id="move-subtask-text" class="ac-confirm-message"></p>
+      <form id="form-move-subtask" class="ac-modal-body" method="dialog">
+        <div id="move-subtask-text"><strong></strong><small></small></div>
         <div>
-          <label for="move-subtask-target">Tarea destino</label>
-          <select id="move-subtask-target" required></select>
-          <div class="ac-modal-hint">Se añade al final de la tarea destino, conservando su estado, fecha límite y notas.</div>
+          <label for="move-search">Tarea de destino</label>
+          <input type="search" id="move-search" autofocus autocomplete="off" placeholder="Buscar por nombre…">
         </div>
+        <div class="move-filters">
+          <label for="move-label">Etiqueta</label>
+          <label for="move-status">Estado</label>
+          <select id="move-label"></select>
+          <select id="move-status">
+            <option value="">Todas</option>
+            <option value="active">Activas</option>
+            <option value="done">Completadas</option>
+          </select>
+        </div>
+        <div class="move-results">
+          <span role="status" id="move-count"></span>
+          <button type="button" id="move-clear">Limpiar filtros</button>
+        </div>
+        <div id="move-subtask-target" role="radiogroup" aria-label="Tarea de destino"></div>
+        <small>Se añade al final y conserva su estado, fecha límite y notas.</small>
       </form>
       <div class="ac-modal-actions">
         <div class="ac-modal-spacer"></div>
         <button type="button" class="ac-btn-secondary" data-modal-close>Cancelar</button>
-        <button type="submit" form="form-move-subtask" class="ac-btn-primary" id="move-subtask-ok">Mover</button>
+        <button type="submit" form="form-move-subtask" class="ac-btn-primary" id="move-subtask-ok" disabled>Mover</button>
       </div>
-    </div>
-  </div>
+  </dialog>
 
   <!-- Sheet ID viewer modal (Stitch-style overlay) -->
   <div class="ac-modal" id="view-sheet-id-modal" hidden>
@@ -7917,34 +7969,42 @@ document.addEventListener('click', e => {
 // Devuelve el id de la tarea destino elegida, o '' si se cancela.
 function pickMoveTarget_(tid, subtask) {
   return new Promise(resolve => {
-    const modal = $('#move-subtask-modal'), form = $('#form-move-subtask'), sel = $('#move-subtask-target');
-    const isDone = t => t.completed === true || String(t.completed || '') === 'true';
-    const others = state.tasks.filter(t => t.id !== tid && !t._pending);
-    const opts = list => list.map(t => {
-      const label = t.labelId ? labelById(t.labelId) : null;
-      return `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}${label ? ` · ${escapeHtml(label.name)}` : ''}</option>`;
-    }).join('');
-    const open = others.filter(t => !isDone(t)), done = others.filter(isDone);
-    sel.innerHTML = `<option value="" disabled selected>Elige una tarea…</option>` +
-      (open.length ? `<optgroup label="Activas">${opts(open)}</optgroup>` : '') +
-      (done.length ? `<optgroup label="Completadas">${opts(done)}</optgroup>` : '');
-    $('#move-subtask-text').textContent = `"${subtask.text}" — de "${(taskById(tid) || {}).name || ''}"`;
-    const closeEls = $$('#move-subtask-modal [data-modal-close]');
-    const done_ = result => {
-      modal.hidden = true;
-      form.removeEventListener('submit', onSubmit);
-      closeEls.forEach(el => el.removeEventListener('click', onCancel));
-      document.removeEventListener('keydown', onKey, true);
-      resolve(result);
+    const modal = $('#move-subtask-modal'), form = $('#form-move-subtask');
+    const search = $('#move-search'), label = $('#move-label'), status = $('#move-status');
+    const list = $('#move-subtask-target'), ok = $('#move-subtask-ok');
+    const targets = state.tasks.filter(t => t.id !== tid && !t._pending).map(t => ({
+      id: t.id, name: t.name, text: foldText(t.name), label: labelById(t.labelId),
+      status: String(t.completed) === 'true' ? 'done' : 'active'
+    }));
+    const labels = new Set(targets.map(t => t.label?.id || ''));
+    label.replaceChildren(new Option('Todas las etiquetas', ''));
+    state.labels.filter(l => labels.has(l.id)).forEach(l => label.add(new Option(l.name, l.id)));
+    if (labels.has('')) label.add(new Option('Sin etiqueta', PENDING_SUBS_NO_LABEL));
+    $('#move-subtask-text strong').textContent = subtask.text;
+    $('#move-subtask-text small').textContent = `Origen: ${taskById(tid).name}`;
+    const render = () => {
+      const query = foldText(search.value.trim());
+      const matches = targets.filter(t => t.text.includes(query) &&
+        (!label.value || (t.label?.id || PENDING_SUBS_NO_LABEL) === label.value) &&
+        (!status.value || status.value === t.status));
+      $('#move-count').textContent = matches.length ? `${matches.length} de ${targets.length} tareas` : 'Sin coincidencias';
+      list.innerHTML = matches.map(t => `<label>
+        <input type="radio" name="destination" value="${escapeHtml(t.id)}" required>
+        <span>${escapeHtml(t.name)}<small style="--label-color:${t.label ? safeLabelColor_(t.label.color) : 'var(--outline)'}">${escapeHtml(t.label?.name || 'Sin etiqueta')} · ${t.status === 'done' ? 'Completada' : 'Activa'}</small></span>
+      </label>`).join('');
+      list.scrollTop = 0;
+      ok.disabled = true;
+      ok.value = '';
     };
-    const onSubmit = ev => { ev.preventDefault(); if (sel.value) done_(sel.value); };
-    const onCancel = () => done_('');
-    const onKey = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); done_(''); } };
-    form.addEventListener('submit', onSubmit);
-    closeEls.forEach(el => el.addEventListener('click', onCancel));
-    document.addEventListener('keydown', onKey, true);
-    modal.hidden = false;
-    setTimeout(() => sel.focus(), 50);
+    search.oninput = label.onchange = status.onchange = render;
+    list.onchange = e => { ok.value = e.target.value; ok.disabled = false; };
+    const clear = () => { form.reset(); render(); search.focus(); };
+    $('#move-clear').onclick = clear;
+    clear();
+    modal.returnValue = '';
+    modal.querySelectorAll('[data-modal-close]').forEach(b => b.onclick = () => modal.close(''));
+    modal.onclose = () => resolve(modal.returnValue);
+    modal.showModal();
   });
 }
 async function openMoveSubtask_(tid, sid, returnFocus) {
@@ -9180,10 +9240,8 @@ function renderPendingSubtasks() {
     const chip = `<span class="chip" style="background:${lid ? labelColor(lid) : 'var(--outline)'}">${escapeHtml(lid ? labelName(lid) : 'Sin etiqueta')}</span>`;
     const pendingCount = items.filter(x => !x.s.done).length;
     return `<div class="pending-subs-group"><h4>${chip}<span class="count">${pendingCount}</span></h4><ul class="subtask-list">${items.map(({ t, s }) =>
-      `<li class="${s.done ? 'done' : ''}" data-tid="${escapeHtml(t.id)}" data-sid="${escapeHtml(s.id)}"><div class="sub-label"><input type="checkbox" class="subtask-check" ${s.done ? 'checked' : ''} aria-label="${s.done ? 'Marcar como pendiente' : 'Marcar como hecha'}"><span class="pending-subs-body">${subTextSpan(s.text)} <span class="pending-subs-task">${escapeHtml(t.name)}</span></span></div>${s.done ? '' : dueInput(s)}
-        ${noteTargetButton(noteKey('subtask', t.id, s.id), true)}
-        ${subtaskMoveBtn_(t.id, s)}
-        <button type="button" class="icon-btn subtask-del" title="Eliminar subtarea" aria-label="Eliminar subtarea ${escapeHtml(s.text)}"><span class="material-icons">delete</span></button></li>`).join('')}</ul></div>`;
+      `<li class="${s.done ? 'done' : ''}" data-tid="${escapeHtml(t.id)}" data-sid="${escapeHtml(s.id)}"><div class="sub-label"><input type="checkbox" class="subtask-check" ${s.done ? 'checked' : ''} aria-label="${s.done ? 'Marcar como pendiente' : 'Marcar como hecha'}"><span class="pending-subs-body">${subTextSpan(s.text)} <span class="pending-subs-task">${escapeHtml(t.name)}</span></span></div>${!s.done && s.due ? dueInput(s) : ''}
+        ${pendingActions_(t.id, s)}</li>`).join('')}</ul></div>`;
   }).join('');
   host.querySelectorAll('.subtask-check').forEach(cb => cb.onchange = () => {
     const { tid, sid } = cb.closest('li').dataset;
@@ -9198,6 +9256,19 @@ function renderPendingSubtasks() {
     setSubtaskDue(tid, sid, inp.value);
   });
   bindSubtaskTextEdit(host, li => ({ tid: li.dataset.tid, sid: li.dataset.sid }));
+}
+
+function pendingActions_(tid, s) {
+  const key = noteKey('subtask', tid, s.id), count = notesForTarget(key).length;
+  return `<details class="pending-actions" name="pending-actions">
+    <summary aria-label="Acciones de ${escapeHtml(s.text)}" title="Acciones de subtarea"><span class="material-icons" aria-hidden="true">more_horiz</span></summary>
+    <div>
+      ${s.done || s.due ? '' : '<span class="chip-filter subtask-due">Añadir fecha<input type="date" class="subtask-due-input" aria-label="Añadir fecha límite"></span>'}
+      <button type="button" class="chip-filter" data-note-open="${escapeHtml(key)}">${count ? `Notas (${count})` : 'Añadir nota'}</button>
+      <button type="button" class="chip-filter subtask-move" data-move-tid="${escapeHtml(tid)}" data-move-sid="${escapeHtml(s.id)}">Mover</button>
+      <button type="button" class="chip-filter subtask-del">Eliminar</button>
+    </div>
+  </details>`;
 }
 
 function renderActivityPanel(host, title, entries) {
