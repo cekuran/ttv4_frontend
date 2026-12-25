@@ -1787,10 +1787,24 @@
   }
   .pending-actions summary::-webkit-details-marker { display: none; }
   .pending-actions[open] summary, .pending-actions summary:hover { background: var(--surface-low); color: var(--primary); }
-  .pending-actions > div { display: flex; flex-wrap: wrap; gap: 6px; margin-right: -40px; padding-left: 24px; }
-  .pending-actions .chip-filter { min-height: 36px; padding: 4px 10px; }
-  .pending-actions .subtask-del { color: var(--error); }
-  .pending-actions .chip-filter.subtask-due { opacity: 1; padding: 4px 10px; font-size: 13px; font-weight: 500; }
+  .pending-actions > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin-right: -40px; padding-left: 24px; }
+  .pending-actions .pa-btn {
+    position: relative; display: inline-grid; place-items: center; padding: 0;
+    border: 1px solid var(--outline-variant); border-radius: 50%; background: #fff; color: var(--on-surface-variant); cursor: pointer;
+  }
+  /* Anula el tamaño/opacidad de .subtask-list li .icon-btn (más específico). */
+  .subtask-list li .pending-actions .pa-btn { width: 36px; height: 36px; opacity: 1; }
+  .subtask-list .pending-actions .pa-btn .material-icons { font-size: 19px; }
+  .pending-actions .pa-btn:hover, .pending-actions .pa-btn:focus-within { background: var(--surface-low); color: var(--primary); border-color: var(--primary); }
+  .pending-actions .pa-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .pending-actions .pa-btn[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .pending-actions .pa-btn.subtask-due { opacity: 1; padding: 0; border-radius: 50%; }
+  .pending-actions .pa-btn.subtask-del { color: var(--error); }
+  .pending-actions .pa-btn.subtask-del:hover { background: rgba(186,26,26,0.08); border-color: var(--error); }
+  .pending-actions .pa-badge {
+    position: absolute; top: -4px; right: -4px; min-width: 16px; padding: 0 4px; border-radius: 9999px;
+    background: var(--primary); color: var(--on-primary); font-size: 10px; font-weight: 700; line-height: 16px; text-align: center;
+  }
   .subtask-add input { flex: 1; min-width: 0; padding: 6px 10px; font-size: 13px; border: 1px solid var(--outline-variant); border-radius: var(--r-sm); font-family: inherit; }
 
   /* === Deadlines de subtareas === */
@@ -9400,17 +9414,21 @@ function renderPendingSubtasks() {
 function pendingActions_(tid, s) {
   const key = noteKey('subtask', tid, s.id), count = notesForTarget(key).length;
   const shown = pendingSubNotesShown_(key);
+  const name = escapeHtml(s.text);
+  const btn = (attrs, icon, label, extra = '', cls = '') =>
+    `<button type="button" class="icon-btn pa-btn${cls ? ' ' + cls : ''}" ${attrs} title="${label}" aria-label="${label}: ${name}"><span class="material-icons" aria-hidden="true">${icon}</span>${extra}</button>`;
   const notesBtn = count
-    ? `<button type="button" class="chip-filter${shown ? ' active' : ''}" data-pending-notes="${escapeHtml(key)}" aria-pressed="${shown}">${shown ? 'Ocultar notas' : `Ver notas (${count})`}</button>
-      <button type="button" class="chip-filter" data-add-note="${escapeHtml(key)}">Añadir nota</button>`
-    : `<button type="button" class="chip-filter" data-note-open="${escapeHtml(key)}">Añadir nota</button>`;
+    ? btn(`data-pending-notes="${escapeHtml(key)}" aria-pressed="${shown}"`, shown ? 'speaker_notes_off' : 'sticky_note_2',
+        shown ? 'Ocultar notas' : `Ver notas (${count})`, shown ? '' : `<span class="pa-badge" aria-hidden="true">${count}</span>`)
+      + btn(`data-add-note="${escapeHtml(key)}"`, 'note_add', 'Añadir nota')
+    : btn(`data-note-open="${escapeHtml(key)}"`, 'note_add', 'Añadir nota');
   return `<details class="pending-actions" name="pending-actions">
-    <summary aria-label="Acciones de ${escapeHtml(s.text)}" title="Acciones de subtarea"><span class="material-icons" aria-hidden="true">more_horiz</span></summary>
-    <div>
-      ${s.done || s.due ? '' : '<span class="chip-filter subtask-due">Añadir fecha<input type="date" class="subtask-due-input" aria-label="Añadir fecha límite"></span>'}
+    <summary aria-label="Acciones de ${name}" title="Acciones de subtarea"><span class="material-icons" aria-hidden="true">more_horiz</span></summary>
+    <div role="group" aria-label="Acciones de ${name}">
+      ${s.done || s.due ? '' : `<span class="icon-btn pa-btn subtask-due" title="Añadir fecha límite"><span class="material-icons" aria-hidden="true">event</span><input type="date" class="subtask-due-input" aria-label="Añadir fecha límite: ${name}"></span>`}
       ${notesBtn}
-      <button type="button" class="chip-filter subtask-move" data-move-tid="${escapeHtml(tid)}" data-move-sid="${escapeHtml(s.id)}">Mover</button>
-      <button type="button" class="chip-filter subtask-del">Eliminar</button>
+      ${btn(`data-move-tid="${escapeHtml(tid)}" data-move-sid="${escapeHtml(s.id)}"`, 'drive_file_move', 'Mover a otra tarea', '', 'subtask-move')}
+      ${btn('', 'delete', 'Eliminar subtarea', '', 'subtask-del')}
     </div>
   </details>`;
 }
