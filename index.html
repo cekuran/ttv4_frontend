@@ -1362,6 +1362,26 @@
   .active-notes { margin-top: 14px; padding: 10px 12px; text-align: left; background: rgba(255,255,255,0.10); border-radius: var(--r-md); }
   .active-notes .active-subtasks-hdr { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.8; font-weight: 600; margin-bottom: 4px; }
   .active-notes[hidden] { display: none; }
+  .notes-toggle {
+    display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; padding: 5px 12px; border-radius: 9999px;
+    border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12); color: inherit;
+    font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .notes-toggle:hover { background: rgba(255,255,255,0.24); }
+  .notes-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .notes-toggle[aria-pressed="true"] { background: #fff; color: var(--primary); border-color: #fff; }
+  .notes-toggle .material-icons { font-size: 16px; }
+  .notes-toggle .count:not(:empty) { min-width: 18px; padding: 0 5px; border-radius: 9999px; background: rgba(0,0,0,0.12); line-height: 18px; text-align: center; }
+  /* Notas en línea bajo una subtarea (modal de sesión activa y Subtareas pendientes) */
+  .subtask-list li:has(> .li-notes) { flex-wrap: wrap; }
+  .li-notes { flex-basis: 100%; min-width: 0; margin: 4px 0 2px 24px; padding-left: 10px; border-left: 2px solid var(--outline-variant); }
+  .active-subtasks .li-notes { border-left-color: rgba(255,255,255,0.35); }
+  .li-notes-hdr { display: flex; align-items: center; gap: 4px; margin-bottom: 2px; font-size: 11px; font-weight: 600; color: var(--outline); text-transform: uppercase; letter-spacing: .04em; }
+  .li-notes-hdr .kind-badge { font-size: 14px; }
+  .li-notes + .li-notes { margin-top: 6px; }
+  .subtask-list .li-notes .np-list > li, .pending-subs .subtask-list .li-notes .np-list > li {
+    display: block; position: static; min-height: 0; padding: 0; border-bottom: 0; font-size: inherit; font-weight: inherit;
+  }
   .task-disclosures { display: flex; flex-wrap: wrap; gap: 0 8px; }
   .task-notes { margin-top: 10px; padding: 10px 12px; background: var(--surface-low); border-left: 3px solid var(--primary); border-radius: var(--r-md); }
   .task-notes[hidden] { display: none; }
@@ -2555,7 +2575,10 @@
       <div class="panel pending-subs" id="pending-subs-wrap">
         <h3 style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
           <span>Subtareas pendientes</span>
-          <button type="button" class="chip-filter" id="pending-subs-done-toggle" aria-pressed="false" style="text-transform:none; letter-spacing:normal; padding:4px 10px; font-size:12px;"><span class="material-icons" style="font-size:16px;">done_all</span>Mostrar completadas</button>
+          <span style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="chip-filter" id="pending-subs-notes-toggle" aria-pressed="false" style="text-transform:none; letter-spacing:normal; padding:4px 10px; font-size:12px;"><span class="material-icons" style="font-size:16px;">sticky_note_2</span><span class="nt-label">Mostrar notas</span><span class="count"></span></button>
+            <button type="button" class="chip-filter" id="pending-subs-done-toggle" aria-pressed="false" style="text-transform:none; letter-spacing:normal; padding:4px 10px; font-size:12px;"><span class="material-icons" style="font-size:16px;">done_all</span>Mostrar completadas</button>
+          </span>
         </h3>
         <div class="chip-row" id="pending-subs-due-filter"></div>
         <div class="chip-row" id="pending-subs-label-filter" aria-label="Filtrar por etiqueta"></div>
@@ -3188,6 +3211,7 @@
       <div class="elapsed" id="timer-details-elapsed">00:00:00</div>
       <div class="meta" id="timer-details-label"></div>
       <div class="meta" id="timer-details-start"></div>
+      <button type="button" class="notes-toggle on-color" id="timer-details-notes-toggle" aria-pressed="false"><span class="material-icons" aria-hidden="true">sticky_note_2</span><span class="nt-label">Mostrar notas</span><span class="count"></span></button>
       <div class="active-subtasks" id="timer-details-subtasks" aria-label="Subtareas pendientes" hidden></div>
       <div class="active-notes" id="timer-details-notes" hidden></div>
     </div>
@@ -3614,8 +3638,13 @@ function notesPanelSig(key) {
   return JSON.stringify([key, notesForTarget(key).map(n => [n.id, n.updatedAt]), parseSubtasks(taskById(tid)).map(st => [st.id, st.text])]);
 }
 
-function notesPanelHtml(key, { onColor = false } = {}) {
-  const notes = [...notesForTarget(key)].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+// direct: solo notas vinculadas a la propia clave. exclude: ids ya mostrados en otro sitio (se omiten salvo vínculo directo).
+function panelNotes_(key, { direct = false, exclude = null } = {}) {
+  return notesForTarget(key).filter(n => n.links.includes(key) || (!direct && !(exclude && exclude.has(n.id))));
+}
+
+function notesPanelHtml(key, { onColor = false, direct = false, exclude = null, foot = true } = {}) {
+  const notes = [...panelNotes_(key, { direct, exclude })].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const kindLabel = noteKinds[JSON.parse(key)[0]].toLowerCase();
   const rows = notes.map(n => {
     const rowKey = `${key}|${n.id}`, d = new Date(n.updatedAt), id = escapeHtml(n.id);
@@ -3629,11 +3658,19 @@ function notesPanelHtml(key, { onColor = false } = {}) {
   }).join('');
   return `<div class="notes-panel${onColor ? ' on-color' : ''}" data-notes-panel="${escapeHtml(key)}">
     ${rows ? `<ul class="np-list">${rows}</ul>` : `<p class="np-empty">Sin notas en esta ${kindLabel}.</p>`}
-    <div class="np-foot">
+    ${foot ? `<div class="np-foot">
       <button type="button" class="np-btn primary" data-add-note="${escapeHtml(key)}"><span class="material-icons" aria-hidden="true">add</span>Añadir nota</button>
       ${rows ? `<button type="button" class="np-btn" data-note-target="${escapeHtml(key)}"><span class="material-icons" aria-hidden="true">open_in_new</span>Ver en Notas</button>` : ''}
-    </div></div>`;
+    </div>` : ''}</div>`;
 }
+
+// Bloque de notas bajo una subtarea; vacío si no hay notas que mostrar.
+function inlineNotesHtml(key, { onColor = false, direct = false, title = '' } = {}) {
+  if (!panelNotes_(key, { direct }).length) return '';
+  const hdr = title ? `<div class="li-notes-hdr">${kindBadge(JSON.parse(key)[0])}<span>${escapeHtml(title)}</span></div>` : '';
+  return `<div class="li-notes">${hdr}${notesPanelHtml(key, { onColor, direct, foot: false })}</div>`;
+}
+const notesSig_ = keys => JSON.stringify(keys.map(k => notesForTarget(k).map(n => [n.id, n.updatedAt, n.links.length])));
 
 function openNotesView(key) {
   notesContext = key;
@@ -3648,12 +3685,18 @@ function openNotesView(key) {
 async function revealNotesFor(button, key) {
   const [kind, tid] = JSON.parse(key);
   if (!notesForTarget(key).length) { openNoteEditor(null, [key]); return; }
-  let scope = button.closest('.task-card, .active-card');
+  let scope = button.closest('.task-card, .active-card, #pending-subs-list li');
   if (scope && scope.classList.contains('task-card')) {
     if (!expandedTaskNotes.has(tid)) { expandedTaskNotes.add(tid); await renderTasksView(); }
     scope = $(`#task-table-wrap .task-card[data-tid="${CSS.escape(tid)}"]`);
+  } else if (scope && scope.closest('#timer-details-modal') && !timerNotesOn) {
+    setTimerNotes_(true);
+  } else if (scope && scope.matches('#pending-subs-list li')) {
+    if (!pendingSubsShowNotes) setPendingSubsNotes_(true);
+    const { tid: ltid, sid } = scope.dataset;
+    scope = $(`#pending-subs-list li[data-tid="${CSS.escape(ltid)}"][data-sid="${CSS.escape(sid)}"]`);
   }
-  const panel = scope && scope.querySelector('[data-notes-panel]');
+  const panel = scope && (scope.querySelector(`[data-notes-panel="${CSS.escape(key)}"]`) || scope.querySelector('[data-notes-panel]'));
   if (!panel) { openNotesView(key); return; }
   const hits = [...panel.querySelectorAll('.np-note')].filter(r => kind === 'task' || r.dataset.noteLinks.split('\n').includes(key));
   hits.forEach(r => {
@@ -5582,6 +5625,8 @@ function bindGlobal() {
   if (detailsStop) detailsStop.addEventListener('click', () => { $('#timer-details-modal').hidden = true; onStop(); });
   // ponytail: timer-details modal — overlay + close button
   $$('#timer-details-modal [data-modal-close]').forEach(el => el.addEventListener('click', () => { $('#timer-details-modal').hidden = true; }));
+  $('#timer-details-notes-toggle').addEventListener('click', () => setTimerNotes_(!timerNotesOn));
+  $('#pending-subs-notes-toggle').addEventListener('click', () => setPendingSubsNotes_(!pendingSubsShowNotes));
   $('#manual-form').addEventListener('submit', onManualSubmit);
   $('#task-form').addEventListener('submit', onTaskCreate);
   bindLabelsView_();
@@ -7221,16 +7266,44 @@ function renderActiveCard() {
   renderActiveNotes($('#active-notes'));
 }
 
-function renderActiveNotes(host) {
+function renderActiveNotes(host, optional = false) {
   if (!host) return;
   const task = state.activeTimer && taskById(state.activeTimer.taskId);
-  const key = task ? noteKey('task', task.id) : '';
-  const sig = key ? notesPanelSig(key) : '';
+  const key = task && (!optional || timerNotesOn) ? noteKey('task', task.id) : '';
+  // En el modal, las notas de subtareas pendientes ya se ven bajo cada subtarea.
+  const exclude = key && optional ? new Set(parseSubtasks(task).filter(s => !s.done)
+    .flatMap(s => notesForTarget(noteKey('subtask', task.id, s.id)).map(n => n.id))) : null;
+  const sig = key ? JSON.stringify([notesPanelSig(key), exclude && [...exclude]]) : '';
   if (host.dataset.sig === sig) return;
   host.dataset.sig = sig;
   host.hidden = !key;
-  const count = key ? notesForTarget(key).length : 0;
-  host.innerHTML = key ? `<div class="active-subtasks-hdr">Notas${count ? ` · ${count}` : ''}</div>${notesPanelHtml(key, { onColor: true })}` : '';
+  const count = key ? panelNotes_(key, { exclude }).length : 0;
+  host.innerHTML = key ? `<div class="active-subtasks-hdr">${optional ? 'Notas de la tarea' : 'Notas'}${count ? ` · ${count}` : ''}</div>${notesPanelHtml(key, { onColor: true, exclude })}` : '';
+}
+
+// Notas opcionales en el modal de la sesión activa y en "Subtareas pendientes" (preferencia persistida).
+let timerNotesOn = localStorage.getItem('tasktime_timer_notes') === '1';
+let pendingSubsShowNotes = localStorage.getItem('tasktime_pending_subs_notes') === '1';
+function setTimerNotes_(on) {
+  timerNotesOn = on;
+  localStorage.setItem('tasktime_timer_notes', on ? '1' : '0');
+  renderActiveWidget();
+}
+function setPendingSubsNotes_(on) {
+  pendingSubsShowNotes = on;
+  localStorage.setItem('tasktime_pending_subs_notes', on ? '1' : '0');
+  renderPendingSubtasks();
+}
+function syncNotesToggle_(btn, on, count) {
+  if (!btn) return;
+  btn.setAttribute('aria-pressed', String(on));
+  btn.classList.toggle('active', on);
+  const text = on ? 'Ocultar notas' : 'Mostrar notas';
+  const label = btn.querySelector('.nt-label');
+  if (label) label.textContent = text;
+  const c = btn.querySelector('.count');
+  if (c) c.textContent = count ? String(count) : '';
+  btn.title = `${text}${count ? ` (${count} vinculada${count === 1 ? '' : 's'})` : ''}`;
 }
 
 // ponytail: pinta card/widget con el color de la etiqueta activa; sin etiqueta → gradiente default
@@ -7281,8 +7354,9 @@ function renderActiveWidget() {
       $('#timer-details-elapsed').textContent = hms;
       const st = state.activeTimer.startTime;
       $('#timer-details-start').textContent = `Inicio: ${fmtDate(st)} · ${fmtTime(st)}`;
-      renderActiveSubtasks($('#timer-details-subtasks'), false);
-      renderActiveNotes($('#timer-details-notes'));
+      renderActiveSubtasks($('#timer-details-subtasks'), false, timerNotesOn);
+      renderActiveNotes($('#timer-details-notes'), true);
+      syncNotesToggle_($('#timer-details-notes-toggle'), timerNotesOn, notesForTarget(noteKey('task', state.activeTimer.taskId)).length);
       // ponytail: tintar el card del modal con el color de la etiqueta
       paintModalByLabel(modalEl, lid);
     }
@@ -8077,17 +8151,18 @@ async function moveSubtaskTo_(fromTid, sid, toTid) {
   rerender();
 }
 // Pendientes de la tarea con timer activo; firma evita re-pintar (y perder foco) sin cambios.
-function renderActiveSubtasks(host, allowAdd = true) {
+function renderActiveSubtasks(host, allowAdd = true, showNotes = false) {
   if (!host) return;
   const tid = state.activeTimer ? state.activeTimer.taskId : '';
   const pending = tid ? parseSubtasks(taskById(tid)).filter(s => !s.done) : [];
-  const noteButtons = pending.map(s => noteTargetButton(noteKey('subtask', tid, s.id), true));
-  const sig = JSON.stringify([tid, pending, noteButtons]);
+  const subKeys = pending.map(s => noteKey('subtask', tid, s.id));
+  const noteButtons = subKeys.map(k => noteTargetButton(k, true));
+  const sig = JSON.stringify([tid, pending, noteButtons, showNotes && notesSig_(subKeys)]);
   if (host.dataset.sig === sig) return;
   host.dataset.sig = sig;
   host.hidden = !tid || (!allowAdd && !pending.length);
   host.innerHTML = `<div class="active-subtasks-hdr">Subtareas${pending.length ? ` · ${pending.length} pendiente${pending.length === 1 ? '' : 's'}` : ''}</div>` +
-    `<ul class="subtask-list">${pending.map((s, i) => `<li data-sid="${escapeHtml(s.id)}" data-sort-id="${escapeHtml(s.id)}">${allowAdd ? sortHandle_('subtask-drag', `active-sub:${host.id}:${s.id}`, 'subtarea', s.text) : ''}<div class="sub-label"><input type="checkbox" class="subtask-check" aria-label="Marcar como hecha">${subTextSpan(s.text, allowAdd)}${allowAdd ? '' : dueBadge(s)}</div>${allowAdd ? dueInput(s) : ''}${noteButtons[i]}${allowAdd ? subtaskMoveBtn_(tid, s) : ''}<button type="button" class="icon-btn subtask-del" title="Eliminar subtarea" aria-label="Eliminar subtarea ${escapeHtml(s.text)}"><span class="material-icons">delete</span></button></li>`).join('')}</ul>` +
+    `<ul class="subtask-list">${pending.map((s, i) => `<li data-sid="${escapeHtml(s.id)}" data-sort-id="${escapeHtml(s.id)}">${allowAdd ? sortHandle_('subtask-drag', `active-sub:${host.id}:${s.id}`, 'subtarea', s.text) : ''}<div class="sub-label"><input type="checkbox" class="subtask-check" aria-label="Marcar como hecha">${subTextSpan(s.text, allowAdd)}${allowAdd ? '' : dueBadge(s)}</div>${allowAdd ? dueInput(s) : ''}${noteButtons[i]}${allowAdd ? subtaskMoveBtn_(tid, s) : ''}<button type="button" class="icon-btn subtask-del" title="Eliminar subtarea" aria-label="Eliminar subtarea ${escapeHtml(s.text)}"><span class="material-icons">delete</span></button>${showNotes ? inlineNotesHtml(subKeys[i], { onColor: true }) : ''}</li>`).join('')}</ul>` +
     (allowAdd ? SUBTASK_ADD_FORM : '');
   host.querySelectorAll('.subtask-check').forEach(cb => cb.onchange = () => {
     const sid = cb.closest('li').dataset.sid;
@@ -9262,6 +9337,21 @@ function renderPendingSubtasks() {
     });
   }
   const order = pendingSubsLabelFilter ? allOrder.filter(lid => lid === selectedLid) : allOrder;
+  const visibleNotes = new Set();
+  order.forEach(lid => groups.get(lid).forEach(({ t, s }) => {
+    notesForTarget(noteKey('subtask', t.id, s.id)).forEach(n => visibleNotes.add(n.id));
+    panelNotes_(noteKey('task', t.id), { direct: true }).forEach(n => visibleNotes.add(n.id));
+  }));
+  syncNotesToggle_($('#pending-subs-notes-toggle'), pendingSubsShowNotes, visibleNotes.size);
+  // Con notas activadas, las de la tarea se muestran una vez, bajo su primera subtarea visible.
+  const taskNotesShown = new Set();
+  const liNotes = (t, s) => {
+    if (!pendingSubsShowNotes) return '';
+    const sub = inlineNotesHtml(noteKey('subtask', t.id, s.id), { title: 'Notas de la subtarea' });
+    if (taskNotesShown.has(t.id)) return sub;
+    taskNotesShown.add(t.id);
+    return sub + inlineNotesHtml(noteKey('task', t.id), { direct: true, title: `Notas de la tarea · ${t.name}` });
+  };
   if (!order.length) {
     const labelSuffix = pendingSubsLabelFilter ? ` en "${escapeHtml(selectedLid ? labelName(selectedLid) : 'Sin etiqueta')}"` : '';
     host.innerHTML = `<div class="empty-row">No hay subtareas ${pendingSubsDueFilter ? DUE_FILTER_EMPTY[pendingSubsDueFilter] : (pendingSubsShowDone ? '' : 'pendientes')}${labelSuffix}.</div>`;
@@ -9273,7 +9363,7 @@ function renderPendingSubtasks() {
     const pendingCount = items.filter(x => !x.s.done).length;
     return `<div class="pending-subs-group"><h4>${chip}<span class="count">${pendingCount}</span></h4><ul class="subtask-list">${items.map(({ t, s }) =>
       `<li class="${s.done ? 'done' : ''}" data-tid="${escapeHtml(t.id)}" data-sid="${escapeHtml(s.id)}"><div class="sub-label"><input type="checkbox" class="subtask-check" ${s.done ? 'checked' : ''} aria-label="${s.done ? 'Marcar como pendiente' : 'Marcar como hecha'}"><span class="pending-subs-body">${subTextSpan(s.text)} <span class="pending-subs-task">${escapeHtml(t.name)}</span></span></div>${!s.done && s.due ? dueInput(s) : ''}
-        ${pendingActions_(t.id, s)}</li>`).join('')}</ul></div>`;
+        ${pendingActions_(t.id, s)}${liNotes(t, s)}</li>`).join('')}</ul></div>`;
   }).join('');
   host.querySelectorAll('.subtask-check').forEach(cb => cb.onchange = () => {
     const { tid, sid } = cb.closest('li').dataset;
