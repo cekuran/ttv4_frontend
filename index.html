@@ -3692,8 +3692,8 @@ async function revealNotesFor(button, key) {
   } else if (scope && scope.closest('#timer-details-modal') && !timerNotesOn) {
     setTimerNotes_(true);
   } else if (scope && scope.matches('#pending-subs-list li')) {
-    if (!pendingSubsShowNotes) setPendingSubsNotes_(true);
     const { tid: ltid, sid } = scope.dataset;
+    if (!pendingSubNotesShown_(key)) { pendingNotesOverride.add(key); renderPendingSubtasks(); }
     scope = $(`#pending-subs-list li[data-tid="${CSS.escape(ltid)}"][data-sid="${CSS.escape(sid)}"]`);
   }
   const panel = scope && (scope.querySelector(`[data-notes-panel="${CSS.escape(key)}"]`) || scope.querySelector('[data-notes-panel]'));
@@ -7284,6 +7284,9 @@ function renderActiveNotes(host, optional = false) {
 // Notas opcionales en el modal de la sesión activa y en "Subtareas pendientes" (preferencia persistida).
 let timerNotesOn = localStorage.getItem('tasktime_timer_notes') === '1';
 let pendingSubsShowNotes = localStorage.getItem('tasktime_pending_subs_notes') === '1';
+// Subtareas cuyas notas se muestran/ocultan al revés que el interruptor general (desde "… → Ver/Ocultar notas").
+const pendingNotesOverride = new Set();
+const pendingSubNotesShown_ = key => pendingSubsShowNotes !== pendingNotesOverride.has(key);
 function setTimerNotes_(on) {
   timerNotesOn = on;
   localStorage.setItem('tasktime_timer_notes', on ? '1' : '0');
@@ -7291,6 +7294,7 @@ function setTimerNotes_(on) {
 }
 function setPendingSubsNotes_(on) {
   pendingSubsShowNotes = on;
+  pendingNotesOverride.clear();
   localStorage.setItem('tasktime_pending_subs_notes', on ? '1' : '0');
   renderPendingSubtasks();
 }
@@ -9346,9 +9350,10 @@ function renderPendingSubtasks() {
   // Con notas activadas, las de la tarea se muestran una vez, bajo su primera subtarea visible.
   const taskNotesShown = new Set();
   const liNotes = (t, s) => {
-    if (!pendingSubsShowNotes) return '';
-    const sub = inlineNotesHtml(noteKey('subtask', t.id, s.id), { title: 'Notas de la subtarea' });
-    if (taskNotesShown.has(t.id)) return sub;
+    const key = noteKey('subtask', t.id, s.id);
+    if (!pendingSubNotesShown_(key)) return '';
+    const sub = inlineNotesHtml(key, { title: 'Notas de la subtarea' });
+    if (!pendingSubsShowNotes || taskNotesShown.has(t.id)) return sub;
     taskNotesShown.add(t.id);
     return sub + inlineNotesHtml(noteKey('task', t.id), { direct: true, title: `Notas de la tarea · ${t.name}` });
   };
@@ -9378,15 +9383,32 @@ function renderPendingSubtasks() {
     setSubtaskDue(tid, sid, inp.value);
   });
   bindSubtaskTextEdit(host, li => ({ tid: li.dataset.tid, sid: li.dataset.sid }));
+  host.querySelectorAll('[data-pending-notes]').forEach(btn => btn.onclick = () => {
+    const key = btn.dataset.pendingNotes;
+    if (pendingNotesOverride.has(key)) pendingNotesOverride.delete(key); else pendingNotesOverride.add(key);
+    renderPendingSubtasks();
+    const [, tid, sid] = JSON.parse(key);
+    const li = $(`#pending-subs-list li[data-tid="${CSS.escape(tid)}"][data-sid="${CSS.escape(sid)}"]`);
+    if (!li) return;
+    const notes = li.querySelector('.li-notes');
+    if (notes) notes.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    li.querySelector('.pending-actions').open = true;
+    li.querySelector('[data-pending-notes]')?.focus({ preventScroll: true });
+  });
 }
 
 function pendingActions_(tid, s) {
   const key = noteKey('subtask', tid, s.id), count = notesForTarget(key).length;
+  const shown = pendingSubNotesShown_(key);
+  const notesBtn = count
+    ? `<button type="button" class="chip-filter${shown ? ' active' : ''}" data-pending-notes="${escapeHtml(key)}" aria-pressed="${shown}">${shown ? 'Ocultar notas' : `Ver notas (${count})`}</button>
+      <button type="button" class="chip-filter" data-add-note="${escapeHtml(key)}">Añadir nota</button>`
+    : `<button type="button" class="chip-filter" data-note-open="${escapeHtml(key)}">Añadir nota</button>`;
   return `<details class="pending-actions" name="pending-actions">
     <summary aria-label="Acciones de ${escapeHtml(s.text)}" title="Acciones de subtarea"><span class="material-icons" aria-hidden="true">more_horiz</span></summary>
     <div>
       ${s.done || s.due ? '' : '<span class="chip-filter subtask-due">Añadir fecha<input type="date" class="subtask-due-input" aria-label="Añadir fecha límite"></span>'}
-      <button type="button" class="chip-filter" data-note-open="${escapeHtml(key)}">${count ? `Notas (${count})` : 'Añadir nota'}</button>
+      ${notesBtn}
       <button type="button" class="chip-filter subtask-move" data-move-tid="${escapeHtml(tid)}" data-move-sid="${escapeHtml(s.id)}">Mover</button>
       <button type="button" class="chip-filter subtask-del">Eliminar</button>
     </div>
