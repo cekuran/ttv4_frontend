@@ -1807,16 +1807,16 @@
   }
   /* Mismo menú "…" en el modal de la sesión activa, sobre el color de la etiqueta */
   .active-subtasks .subtask-list li.has-actions { position: relative; flex-wrap: wrap; padding-right: 40px; min-height: 44px; }
-  #timer-details-subtasks .pending-actions summary { top: 3px; color: inherit; }
-  #timer-details-subtasks .pending-actions[open] summary, #timer-details-subtasks .pending-actions summary:hover { background: rgba(255,255,255,0.18); color: inherit; }
-  #timer-details-subtasks .pending-actions summary:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
-  #timer-details-subtasks .pending-actions > div { padding: 4px 0 2px 24px; }
-  #timer-details-subtasks .pending-actions .pa-btn { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.3); color: inherit; opacity: 1; }
-  #timer-details-subtasks .pending-actions .pa-btn:hover, #timer-details-subtasks .pending-actions .pa-btn:focus-within { background: rgba(255,255,255,0.26); border-color: #fff; color: inherit; }
-  #timer-details-subtasks .pending-actions .pa-btn:focus-visible { outline-color: #fff; }
-  #timer-details-subtasks .pending-actions .pa-btn[aria-pressed="true"] { background: #fff; border-color: #fff; color: var(--primary); }
-  #timer-details-subtasks .pending-actions .pa-btn.subtask-del:hover { background: rgba(186,26,26,0.45); border-color: transparent; }
-  #timer-details-subtasks .pending-actions .pa-badge { background: #fff; color: var(--primary); }
+  .active-subtasks .pending-actions summary { top: 3px; color: inherit; }
+  .active-subtasks .pending-actions[open] summary, .active-subtasks .pending-actions summary:hover { background: rgba(255,255,255,0.18); color: inherit; }
+  .active-subtasks .pending-actions summary:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+  .active-subtasks .pending-actions > div { padding: 4px 0 2px 24px; }
+  .active-subtasks .pending-actions .pa-btn { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.3); color: inherit; opacity: 1; }
+  .active-subtasks .pending-actions .pa-btn:hover, .active-subtasks .pending-actions .pa-btn:focus-within { background: rgba(255,255,255,0.26); border-color: #fff; color: inherit; }
+  .active-subtasks .pending-actions .pa-btn:focus-visible { outline-color: #fff; }
+  .active-subtasks .pending-actions .pa-btn[aria-pressed="true"] { background: #fff; border-color: #fff; color: var(--primary); }
+  .active-subtasks .pending-actions .pa-btn.subtask-del:hover { background: rgba(186,26,26,0.45); border-color: transparent; }
+  .active-subtasks .pending-actions .pa-badge { background: #fff; color: var(--primary); }
   .subtask-add input { flex: 1; min-width: 0; padding: 6px 10px; font-size: 13px; border: 1px solid var(--outline-variant); border-radius: var(--r-sm); font-family: inherit; }
 
   /* === Deadlines de subtareas === */
@@ -3715,10 +3715,12 @@ async function revealNotesFor(button, key) {
   if (scope && scope.classList.contains('task-card')) {
     if (!expandedTaskNotes.has(tid)) { expandedTaskNotes.add(tid); await renderTasksView(); }
     scope = $(`#task-table-wrap .task-card[data-tid="${CSS.escape(tid)}"]`);
-  } else if (scope && scope.closest('#timer-details-modal')) {
-    if (kind === 'subtask' ? !timerSubNotesShown_(key) : !timerNotesOn) {
-      if (kind === 'subtask') { timerNotesOverride.add(key); renderActiveWidget(); } else setTimerNotes_(true);
-    }
+  } else if (scope && scope.classList.contains('active-card')) {
+    const inModal = !!scope.closest('#timer-details-modal');
+    if (kind === 'subtask' && !(inModal ? timerSubNotesShown_ : cardSubNotesShown_)(key)) {
+      (inModal ? timerNotesOverride : cardNotesOverride).add(key);
+      if (inModal) renderActiveWidget(); else renderActiveCard();
+    } else if (kind !== 'subtask' && inModal && !timerNotesOn) setTimerNotes_(true);
   } else if (scope && scope.matches('#pending-subs-list li')) {
     const { tid: ltid, sid } = scope.dataset;
     if (!pendingSubNotesShown_(key)) { pendingNotesOverride.add(key); renderPendingSubtasks(); }
@@ -7298,9 +7300,9 @@ function renderActiveNotes(host, optional = false) {
   if (!host) return;
   const task = state.activeTimer && taskById(state.activeTimer.taskId);
   const key = task && (!optional || timerNotesOn) ? noteKey('task', task.id) : '';
-  // En el modal, las notas de las subtareas pendientes que se muestran en línea no se repiten aquí.
-  const exclude = key && optional ? new Set(parseSubtasks(task).filter(s => !s.done)
-    .map(s => noteKey('subtask', task.id, s.id)).filter(timerSubNotesShown_)
+  // Las notas de subtareas que ya se muestran en línea no se repiten en el panel de la tarea.
+  const exclude = key ? new Set(parseSubtasks(task).filter(s => !s.done)
+    .map(s => noteKey('subtask', task.id, s.id)).filter(optional ? timerSubNotesShown_ : cardSubNotesShown_)
     .flatMap(k => notesForTarget(k).map(n => n.id))) : null;
   const sig = key ? JSON.stringify([notesPanelSig(key), exclude && [...exclude]]) : '';
   if (host.dataset.sig === sig) return;
@@ -7318,6 +7320,9 @@ const pendingNotesOverride = new Set();
 const pendingSubNotesShown_ = key => pendingSubsShowNotes !== pendingNotesOverride.has(key);
 const timerNotesOverride = new Set();
 const timerSubNotesShown_ = key => timerNotesOn !== timerNotesOverride.has(key);
+// Tarjeta "Active session" del dashboard: sin interruptor general, solo "… → Ver notas" por subtarea.
+const cardNotesOverride = new Set();
+const cardSubNotesShown_ = key => cardNotesOverride.has(key);
 function setTimerNotes_(on) {
   timerNotesOn = on;
   timerNotesOverride.clear();
@@ -8192,22 +8197,18 @@ function renderActiveSubtasks(host, allowAdd = true, modal = false) {
   const tid = state.activeTimer ? state.activeTimer.taskId : '';
   const pending = tid ? parseSubtasks(taskById(tid)).filter(s => !s.done) : [];
   const subKeys = pending.map(s => noteKey('subtask', tid, s.id));
-  // Modal: acciones en menú "…" de iconos (como Subtareas pendientes) y notas por subtarea.
-  const shown = subKeys.map(k => modal && timerSubNotesShown_(k));
-  const actions = modal
-    ? pending.map((s, i) => pendingActions_(tid, s, { shown: shown[i], group: 'timer-sub-actions' }))
-    : subKeys.map(k => noteTargetButton(k, true));
-  const sig = JSON.stringify([tid, pending, actions, modal && notesSig_(subKeys.filter((k, i) => shown[i]))]);
+  // Acciones en menú "…" de iconos (como Subtareas pendientes) y notas en línea por subtarea.
+  const shown = subKeys.map(modal ? timerSubNotesShown_ : cardSubNotesShown_);
+  const actions = pending.map((s, i) => pendingActions_(tid, s, { shown: shown[i], group: `${host.id}-actions` }));
+  const sig = JSON.stringify([tid, pending, actions, notesSig_(subKeys.filter((k, i) => shown[i]))]);
   if (host.dataset.sig === sig) return;
   host.dataset.sig = sig;
   host.hidden = !tid || (!allowAdd && !pending.length);
-  const row = (s, i) => modal
-    ? `<li class="has-actions" data-sid="${escapeHtml(s.id)}"><div class="sub-label"><input type="checkbox" class="subtask-check" aria-label="Marcar como hecha">${subTextSpan(s.text)}</div>${s.due ? dueInput(s) : ''}${actions[i]}${shown[i] ? inlineNotesHtml(subKeys[i], { onColor: true }) : ''}</li>`
-    : `<li data-sid="${escapeHtml(s.id)}" data-sort-id="${escapeHtml(s.id)}">${allowAdd ? sortHandle_('subtask-drag', `active-sub:${host.id}:${s.id}`, 'subtarea', s.text) : ''}<div class="sub-label"><input type="checkbox" class="subtask-check" aria-label="Marcar como hecha">${subTextSpan(s.text, allowAdd)}${allowAdd ? '' : dueBadge(s)}</div>${allowAdd ? dueInput(s) : ''}${actions[i]}${allowAdd ? subtaskMoveBtn_(tid, s) : ''}<button type="button" class="icon-btn subtask-del" title="Eliminar subtarea" aria-label="Eliminar subtarea ${escapeHtml(s.text)}"><span class="material-icons">delete</span></button></li>`;
+  const row = (s, i) => `<li class="has-actions" data-sid="${escapeHtml(s.id)}" data-sort-id="${escapeHtml(s.id)}">${allowAdd ? sortHandle_('subtask-drag', `active-sub:${host.id}:${s.id}`, 'subtarea', s.text) : ''}<div class="sub-label"><input type="checkbox" class="subtask-check" aria-label="Marcar como hecha">${subTextSpan(s.text)}</div>${s.due ? dueInput(s) : ''}${actions[i]}${shown[i] ? inlineNotesHtml(subKeys[i], { onColor: true }) : ''}</li>`;
   host.innerHTML = `<div class="active-subtasks-hdr">Subtareas${pending.length ? ` · ${pending.length} pendiente${pending.length === 1 ? '' : 's'}` : ''}</div>` +
     `<ul class="subtask-list">${pending.map(row).join('')}</ul>` +
     (allowAdd ? SUBTASK_ADD_FORM : '');
-  if (modal) bindSubNotesToggle_(host, timerNotesOverride, renderActiveWidget,
+  bindSubNotesToggle_(host, modal ? timerNotesOverride : cardNotesOverride, modal ? renderActiveWidget : renderActiveCard,
     (_, sid) => host.querySelector(`li[data-sid="${CSS.escape(sid)}"]`));
   host.querySelectorAll('.subtask-check').forEach(cb => cb.onchange = () => {
     const sid = cb.closest('li').dataset.sid;
