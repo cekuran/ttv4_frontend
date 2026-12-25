@@ -574,6 +574,67 @@
   .login-card .err { color: var(--error); font-size: 13px; margin-top: 12px; min-height: 1.2em; }
   .login-card .hint { font-size: 12px; color: var(--outline); margin-top: 16px; text-align: center; }
 
+  #login-screen {
+    overflow-y: auto; align-items: flex-start; padding: clamp(16px, 4vw, 40px);
+    background: radial-gradient(ellipse at 20% 10%, #dceaff, transparent 60%),
+                radial-gradient(ellipse at 90% 95%, #e3e1ff, transparent 58%), var(--surface);
+  }
+  #login-form {
+    display: block; margin: auto; max-width: 440px; min-width: 0;
+    --inset: clamp(20px, 6vw, 38px);
+    padding: 0 var(--inset) 28px; border: 0;
+    box-shadow: 0 20px 60px rgba(16,43,138,.13), var(--shadow-1);
+  }
+  .login-banner {
+    position: relative; margin: 0 calc(-1 * var(--inset)) 26px;
+    border-radius: var(--r-xl) var(--r-xl) 0 0; overflow: hidden;
+    background: linear-gradient(115deg, #102b8a, #586bd7 60%, #b5adfc);
+  }
+  .login-banner > svg { display: block; width: 100%; }
+  .login-brand {
+    position: absolute; left: var(--inset); top: 22%; color: white;
+    display: flex; align-items: center; gap: 10px;
+    font: 700 1.25rem/1 'Hanken Grotesk', sans-serif; letter-spacing: -.03em;
+  }
+  #login-form h1 { font: 700 1.875rem/1.2 'Hanken Grotesk', sans-serif; letter-spacing: -.035em; }
+  #login-form .sub { font-size: .9rem; margin: 6px 0 24px; }
+  #login-form label {
+    margin: 18px 0 6px; color: var(--on-surface); font-size: .875rem;
+    text-transform: none; letter-spacing: normal;
+  }
+  .login-field { position: relative; }
+  .login-field > svg {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    pointer-events: none; color: var(--outline);
+  }
+  .login-field:focus-within > svg { color: var(--primary); }
+  #login-form input { padding: 12px 14px 12px 44px; font-size: 1rem; min-height: 50px; }
+  #login-form input:not(:focus) { border-color: #8591a5; }
+  #login-form input::placeholder { color: #647189; }
+  #login-form #login-pass { padding-right: 52px; }
+  #login-form .pw-toggle { width: 48px; height: 48px; right: 1px; border-radius: 11px; }
+  #login-form button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+  #login-form button[type="submit"] {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin-top: 24px; font-size: 1rem; min-height: 50px; box-shadow: var(--shadow-2);
+  }
+  #login-form button:disabled { cursor: wait; background: var(--primary-container); }
+  #login-form button:disabled svg { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    #login-form button:disabled::after {
+      content: ''; width: 14px; height: 14px; border: 2px solid #ffffff70;
+      border-top-color: white; border-radius: 50%; animation: spin .8s linear infinite;
+    }
+  }
+  #login-err { min-height: 0; margin: 0; overflow-wrap: anywhere; }
+  #login-err:not(:empty) { margin-top: 16px; padding: 10px 14px; background: #fff1ef; border-radius: 10px; }
+  #login-form .hint { color: var(--on-surface-variant); font-size: .8125rem; }
+  @media (max-height: 540px) {
+    .login-banner { margin-bottom: 16px; }
+    .login-banner > svg { height: 64px; object-fit: cover; }
+    #login-form .sub { display: none; }
+  }
+
   /* ==== Admin (Stitch-style: tabs + data tables) ==== */
   .ac-tabs {
     display: flex; gap: 0;
@@ -2489,20 +2550,49 @@
 </div>
 
 <!-- ==== Login ==== -->
-<div class="login-screen" id="login-screen" hidden>
-  <form class="login-card" id="login-form" autocomplete="on">
-    <h1>Time Tracker</h1>
-    <div class="sub">Inicia sesión para continuar</div>
-    <label for="login-user">Usuario</label>
-    <input type="text" id="login-user" autocomplete="username" required>
-    <label for="login-pass">Contraseña</label>
-    <div class="pw-wrap">
-      <input type="password" id="login-pass" autocomplete="current-password" required>
-      <button type="button" class="pw-toggle" data-pw="login-pass" aria-label="Mostrar contraseña" onclick="togglePw(this)"></button>
+<div class="login-screen" id="login-screen" lang="es" hidden>
+  <form class="login-card" id="login-form" method="post" autocomplete="on" aria-labelledby="login-title">
+    <div class="login-banner">
+      <svg viewBox="0 0 440 128" aria-hidden="true">
+        <circle cx="343" cy="75" r="66" fill="#fff" opacity=".08"/>
+        <circle cx="343" cy="75" r="49" fill="#fff" opacity=".14"/>
+        <circle cx="343" cy="75" r="33" fill="#ffe3ad"/>
+        <path fill="#999eea" d="M0 111L100 75 152 88 222 58 261 74 285 66 345 94 440 51V128H0Z"/>
+        <path fill="#535ec2" d="M0 83L72 69 179 101 251 81 301 92 411 60 440 74V128H0Z"/>
+        <path fill="#303fa2" d="M0 92Q85 76 196 111T440 76V128H0Z"/>
+        <path fill="#152a81" d="M0 108Q62 88 154 116T364 106L440 86V128H0Z"/>
+        <path stroke="white" stroke-linecap="round" d="M239 24v8m-4-4h8m151 6v6m-3-3h6m-119 8v4m-2-2h4"/>
+      </svg>
+      <div class="login-brand">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="16" cy="16" r="14"/><path d="M16 7v9l6 4"/>
+        </svg>
+        Time Tracker
+      </div>
     </div>
-    <button type="submit">Entrar</button>
-    <div class="err" id="login-err"></div>
-    <div class="hint" id="login-hint"></div>
+    <h1 id="login-title">Inicia sesión</h1>
+    <div class="sub">Accede a tus tareas y registros de tiempo.</div>
+    <label for="login-user">Usuario</label>
+    <div class="login-field">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/>
+      </svg>
+      <input type="text" id="login-user" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Tu nombre de usuario" required>
+    </div>
+    <label for="login-pass">Contraseña</label>
+    <div class="login-field pw-wrap">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/>
+      </svg>
+      <input type="password" id="login-pass" name="password" autocomplete="current-password" enterkeyhint="done" placeholder="Tu contraseña" required>
+      <button type="button" class="pw-toggle" data-pw="login-pass" aria-label="Mostrar contraseña"></button>
+    </div>
+    <div class="err" id="login-err" role="alert"></div>
+    <button type="submit">
+      <span aria-live="polite">Iniciar sesión</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+    </button>
+    <div class="hint">¿Olvidaste tu contraseña? Contacta con tu administrador.</div>
   </form>
 </div>
 
@@ -4798,19 +4888,40 @@ async function startApp(boot) {
 }
 
 function bindLogin() {
-  $('#login-form').addEventListener('submit', async (ev) => {
+  const form = $('#login-form');
+  const submit = form.querySelector('button[type="submit"]');
+  const status = submit.querySelector('span');
+  const password = $('#login-pass');
+  const toggle = form.querySelector('.pw-toggle');
+  const error = $('#login-err');
+  toggle.addEventListener('click', () => togglePw(toggle));
+  form.addEventListener('input', () => { error.textContent = ''; });
+  form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
+    if (submit.disabled) return;
     const user = $('#login-user').value.trim();
-    const pass = $('#login-pass').value;
-    $('#login-err').textContent = '';
+    if (!user) {
+      error.textContent = 'Escribe tu nombre de usuario.';
+      $('#login-user').focus();
+      return;
+    }
+    error.textContent = '';
+    submit.disabled = true;
+    status.textContent = 'Iniciando sesión…';
+    if (password.type === 'text') togglePw(toggle);
     try {
-      const res = await call('loginUsuario', user, pass);
+      const res = await call('loginUsuario', user, password.value);
+      password.value = '';
       setAuthToken(res.token);
       writeSession({ user: res.user, rol: res.rol });
       await startApp();
     } catch (e) {
-      $('#login-err').textContent = e.message;
-      $('#login-pass').select();
+      error.textContent = e.message;
+      password.focus();
+      password.select();
+    } finally {
+      submit.disabled = false;
+      status.textContent = 'Iniciar sesión';
     }
   });
 }
