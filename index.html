@@ -1805,6 +1805,18 @@
     position: absolute; top: -4px; right: -4px; min-width: 16px; padding: 0 4px; border-radius: 9999px;
     background: var(--primary); color: var(--on-primary); font-size: 10px; font-weight: 700; line-height: 16px; text-align: center;
   }
+  /* Mismo menú "…" en el modal de la sesión activa, sobre el color de la etiqueta */
+  .active-subtasks .subtask-list li.has-actions { position: relative; flex-wrap: wrap; padding-right: 40px; min-height: 44px; }
+  #timer-details-subtasks .pending-actions summary { top: 3px; color: inherit; }
+  #timer-details-subtasks .pending-actions[open] summary, #timer-details-subtasks .pending-actions summary:hover { background: rgba(255,255,255,0.18); color: inherit; }
+  #timer-details-subtasks .pending-actions summary:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+  #timer-details-subtasks .pending-actions > div { padding: 4px 0 2px 24px; }
+  #timer-details-subtasks .pending-actions .pa-btn { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.3); color: inherit; opacity: 1; }
+  #timer-details-subtasks .pending-actions .pa-btn:hover, #timer-details-subtasks .pending-actions .pa-btn:focus-within { background: rgba(255,255,255,0.26); border-color: #fff; color: inherit; }
+  #timer-details-subtasks .pending-actions .pa-btn:focus-visible { outline-color: #fff; }
+  #timer-details-subtasks .pending-actions .pa-btn[aria-pressed="true"] { background: #fff; border-color: #fff; color: var(--primary); }
+  #timer-details-subtasks .pending-actions .pa-btn.subtask-del:hover { background: rgba(186,26,26,0.45); border-color: transparent; }
+  #timer-details-subtasks .pending-actions .pa-badge { background: #fff; color: var(--primary); }
   .subtask-add input { flex: 1; min-width: 0; padding: 6px 10px; font-size: 13px; border: 1px solid var(--outline-variant); border-radius: var(--r-sm); font-family: inherit; }
 
   /* === Deadlines de subtareas === */
@@ -3703,8 +3715,10 @@ async function revealNotesFor(button, key) {
   if (scope && scope.classList.contains('task-card')) {
     if (!expandedTaskNotes.has(tid)) { expandedTaskNotes.add(tid); await renderTasksView(); }
     scope = $(`#task-table-wrap .task-card[data-tid="${CSS.escape(tid)}"]`);
-  } else if (scope && scope.closest('#timer-details-modal') && !timerNotesOn) {
-    setTimerNotes_(true);
+  } else if (scope && scope.closest('#timer-details-modal')) {
+    if (kind === 'subtask' ? !timerSubNotesShown_(key) : !timerNotesOn) {
+      if (kind === 'subtask') { timerNotesOverride.add(key); renderActiveWidget(); } else setTimerNotes_(true);
+    }
   } else if (scope && scope.matches('#pending-subs-list li')) {
     const { tid: ltid, sid } = scope.dataset;
     if (!pendingSubNotesShown_(key)) { pendingNotesOverride.add(key); renderPendingSubtasks(); }
@@ -7284,9 +7298,10 @@ function renderActiveNotes(host, optional = false) {
   if (!host) return;
   const task = state.activeTimer && taskById(state.activeTimer.taskId);
   const key = task && (!optional || timerNotesOn) ? noteKey('task', task.id) : '';
-  // En el modal, las notas de subtareas pendientes ya se ven bajo cada subtarea.
+  // En el modal, las notas de las subtareas pendientes que se muestran en línea no se repiten aquí.
   const exclude = key && optional ? new Set(parseSubtasks(task).filter(s => !s.done)
-    .flatMap(s => notesForTarget(noteKey('subtask', task.id, s.id)).map(n => n.id))) : null;
+    .map(s => noteKey('subtask', task.id, s.id)).filter(timerSubNotesShown_)
+    .flatMap(k => notesForTarget(k).map(n => n.id))) : null;
   const sig = key ? JSON.stringify([notesPanelSig(key), exclude && [...exclude]]) : '';
   if (host.dataset.sig === sig) return;
   host.dataset.sig = sig;
@@ -7301,8 +7316,11 @@ let pendingSubsShowNotes = localStorage.getItem('tasktime_pending_subs_notes') =
 // Subtareas cuyas notas se muestran/ocultan al revés que el interruptor general (desde "… → Ver/Ocultar notas").
 const pendingNotesOverride = new Set();
 const pendingSubNotesShown_ = key => pendingSubsShowNotes !== pendingNotesOverride.has(key);
+const timerNotesOverride = new Set();
+const timerSubNotesShown_ = key => timerNotesOn !== timerNotesOverride.has(key);
 function setTimerNotes_(on) {
   timerNotesOn = on;
+  timerNotesOverride.clear();
   localStorage.setItem('tasktime_timer_notes', on ? '1' : '0');
   renderActiveWidget();
 }
@@ -7372,7 +7390,7 @@ function renderActiveWidget() {
       $('#timer-details-elapsed').textContent = hms;
       const st = state.activeTimer.startTime;
       $('#timer-details-start').textContent = `Inicio: ${fmtDate(st)} · ${fmtTime(st)}`;
-      renderActiveSubtasks($('#timer-details-subtasks'), false, timerNotesOn);
+      renderActiveSubtasks($('#timer-details-subtasks'), false, true);
       renderActiveNotes($('#timer-details-notes'), true);
       syncNotesToggle_($('#timer-details-notes-toggle'), timerNotesOn, notesForTarget(noteKey('task', state.activeTimer.taskId)).length);
       // ponytail: tintar el card del modal con el color de la etiqueta
@@ -8169,19 +8187,28 @@ async function moveSubtaskTo_(fromTid, sid, toTid) {
   rerender();
 }
 // Pendientes de la tarea con timer activo; firma evita re-pintar (y perder foco) sin cambios.
-function renderActiveSubtasks(host, allowAdd = true, showNotes = false) {
+function renderActiveSubtasks(host, allowAdd = true, modal = false) {
   if (!host) return;
   const tid = state.activeTimer ? state.activeTimer.taskId : '';
   const pending = tid ? parseSubtasks(taskById(tid)).filter(s => !s.done) : [];
   const subKeys = pending.map(s => noteKey('subtask', tid, s.id));
-  const noteButtons = subKeys.map(k => noteTargetButton(k, true));
-  const sig = JSON.stringify([tid, pending, noteButtons, showNotes && notesSig_(subKeys)]);
+  // Modal: acciones en menú "…" de iconos (como Subtareas pendientes) y notas por subtarea.
+  const shown = subKeys.map(k => modal && timerSubNotesShown_(k));
+  const actions = modal
+    ? pending.map((s, i) => pendingActions_(tid, s, { shown: shown[i], group: 'timer-sub-actions' }))
+    : subKeys.map(k => noteTargetButton(k, true));
+  const sig = JSON.stringify([tid, pending, actions, modal && notesSig_(subKeys.filter((k, i) => shown[i]))]);
   if (host.dataset.sig === sig) return;
   host.dataset.sig = sig;
   host.hidden = !tid || (!allowAdd && !pending.length);
+  const row = (s, i) => modal
+    ? `<li class="has-actions" data-sid="${escapeHtml(s.id)}"><div class="sub-label"><input type="checkbox" class="subtask-check" aria-label="Marcar como hecha">${subTextSpan(s.text)}</div>${s.due ? dueInput(s) : ''}${actions[i]}${shown[i] ? inlineNotesHtml(subKeys[i], { onColor: true }) : ''}</li>`
+    : `<li data-sid="${escapeHtml(s.id)}" data-sort-id="${escapeHtml(s.id)}">${allowAdd ? sortHandle_('subtask-drag', `active-sub:${host.id}:${s.id}`, 'subtarea', s.text) : ''}<div class="sub-label"><input type="checkbox" class="subtask-check" aria-label="Marcar como hecha">${subTextSpan(s.text, allowAdd)}${allowAdd ? '' : dueBadge(s)}</div>${allowAdd ? dueInput(s) : ''}${actions[i]}${allowAdd ? subtaskMoveBtn_(tid, s) : ''}<button type="button" class="icon-btn subtask-del" title="Eliminar subtarea" aria-label="Eliminar subtarea ${escapeHtml(s.text)}"><span class="material-icons">delete</span></button></li>`;
   host.innerHTML = `<div class="active-subtasks-hdr">Subtareas${pending.length ? ` · ${pending.length} pendiente${pending.length === 1 ? '' : 's'}` : ''}</div>` +
-    `<ul class="subtask-list">${pending.map((s, i) => `<li data-sid="${escapeHtml(s.id)}" data-sort-id="${escapeHtml(s.id)}">${allowAdd ? sortHandle_('subtask-drag', `active-sub:${host.id}:${s.id}`, 'subtarea', s.text) : ''}<div class="sub-label"><input type="checkbox" class="subtask-check" aria-label="Marcar como hecha">${subTextSpan(s.text, allowAdd)}${allowAdd ? '' : dueBadge(s)}</div>${allowAdd ? dueInput(s) : ''}${noteButtons[i]}${allowAdd ? subtaskMoveBtn_(tid, s) : ''}<button type="button" class="icon-btn subtask-del" title="Eliminar subtarea" aria-label="Eliminar subtarea ${escapeHtml(s.text)}"><span class="material-icons">delete</span></button>${showNotes ? inlineNotesHtml(subKeys[i], { onColor: true }) : ''}</li>`).join('')}</ul>` +
+    `<ul class="subtask-list">${pending.map(row).join('')}</ul>` +
     (allowAdd ? SUBTASK_ADD_FORM : '');
+  if (modal) bindSubNotesToggle_(host, timerNotesOverride, renderActiveWidget,
+    (_, sid) => host.querySelector(`li[data-sid="${CSS.escape(sid)}"]`));
   host.querySelectorAll('.subtask-check').forEach(cb => cb.onchange = () => {
     const sid = cb.closest('li').dataset.sid;
     saveSubtasks(tid, parseSubtasks(taskById(tid)).map(s => s.id === sid ? { ...s, done: true } : s));
@@ -9397,32 +9424,37 @@ function renderPendingSubtasks() {
     setSubtaskDue(tid, sid, inp.value);
   });
   bindSubtaskTextEdit(host, li => ({ tid: li.dataset.tid, sid: li.dataset.sid }));
-  host.querySelectorAll('[data-pending-notes]').forEach(btn => btn.onclick = () => {
-    const key = btn.dataset.pendingNotes;
-    if (pendingNotesOverride.has(key)) pendingNotesOverride.delete(key); else pendingNotesOverride.add(key);
-    renderPendingSubtasks();
+  bindSubNotesToggle_(host, pendingNotesOverride, renderPendingSubtasks,
+    (tid, sid) => $(`#pending-subs-list li[data-tid="${CSS.escape(tid)}"][data-sid="${CSS.escape(sid)}"]`));
+}
+
+// "… → Ver/Ocultar notas" de una subtarea: invierte el interruptor general solo para ella y deja el menú abierto.
+function bindSubNotesToggle_(host, override, rerender, findLi) {
+  host.querySelectorAll('[data-sub-notes]').forEach(btn => btn.onclick = () => {
+    const key = btn.dataset.subNotes;
+    if (override.has(key)) override.delete(key); else override.add(key);
+    rerender();
     const [, tid, sid] = JSON.parse(key);
-    const li = $(`#pending-subs-list li[data-tid="${CSS.escape(tid)}"][data-sid="${CSS.escape(sid)}"]`);
+    const li = findLi(tid, sid);
     if (!li) return;
     const notes = li.querySelector('.li-notes');
     if (notes) notes.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     li.querySelector('.pending-actions').open = true;
-    li.querySelector('[data-pending-notes]')?.focus({ preventScroll: true });
+    li.querySelector('[data-sub-notes]')?.focus({ preventScroll: true });
   });
 }
 
-function pendingActions_(tid, s) {
+function pendingActions_(tid, s, { shown = pendingSubNotesShown_(noteKey('subtask', tid, s.id)), group = 'pending-actions' } = {}) {
   const key = noteKey('subtask', tid, s.id), count = notesForTarget(key).length;
-  const shown = pendingSubNotesShown_(key);
   const name = escapeHtml(s.text);
   const btn = (attrs, icon, label, extra = '', cls = '') =>
     `<button type="button" class="icon-btn pa-btn${cls ? ' ' + cls : ''}" ${attrs} title="${label}" aria-label="${label}: ${name}"><span class="material-icons" aria-hidden="true">${icon}</span>${extra}</button>`;
   const notesBtn = count
-    ? btn(`data-pending-notes="${escapeHtml(key)}" aria-pressed="${shown}"`, shown ? 'speaker_notes_off' : 'sticky_note_2',
+    ? btn(`data-sub-notes="${escapeHtml(key)}" aria-pressed="${shown}"`, shown ? 'speaker_notes_off' : 'sticky_note_2',
         shown ? 'Ocultar notas' : `Ver notas (${count})`, shown ? '' : `<span class="pa-badge" aria-hidden="true">${count}</span>`)
       + btn(`data-add-note="${escapeHtml(key)}"`, 'note_add', 'Añadir nota')
     : btn(`data-note-open="${escapeHtml(key)}"`, 'note_add', 'Añadir nota');
-  return `<details class="pending-actions" name="pending-actions">
+  return `<details class="pending-actions" name="${group}">
     <summary aria-label="Acciones de ${name}" title="Acciones de subtarea"><span class="material-icons" aria-hidden="true">more_horiz</span></summary>
     <div role="group" aria-label="Acciones de ${name}">
       ${s.done || s.due ? '' : `<span class="icon-btn pa-btn subtask-due" title="Añadir fecha límite"><span class="material-icons" aria-hidden="true">event</span><input type="date" class="subtask-due-input" aria-label="Añadir fecha límite: ${name}"></span>`}
